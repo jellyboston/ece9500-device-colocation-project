@@ -136,7 +136,10 @@ void loop()
 #elif ROLE == ROLE_RX
 
 // ESP32 TX (full CSI). Printed at the TX board's boot: "# TX node ..."
-static const uint8_t ESP_TX_MAC[6] = {0xD8, 0x85, 0xAC, 0x60, 0x00, 0x9C};
+// Original Tx1: d8:85:ac:60:00:9c
+// static const uint8_t ESP_TX_MAC[6] = {0xD8, 0x85, 0xAC, 0x60, 0x00, 0x9C};
+// Temp Tx1: 38:3e:51:ce:09:14
+static const uint8_t ESP_TX_MAC[6] = {0x38, 0x3E, 0x51, 0xCE, 0x09, 0x14};
 #define TX_LABEL "ESP"
 
 // ---- Everything below is RSSI only. Laptops AND mock ESP32s go here. ----
@@ -147,13 +150,17 @@ struct KnownDev
     uint8_t mac[6];
 };
 static const KnownDev KNOWN[] = {
-    // 7A:77:D2:97:16:FB (Jake)
-    {"LAP1", {0x7A, 0x77, 0xD2, 0x97, 0x16, 0xFB}},
-    // 30:89:4a:6f:b5:71 (Cindy)
-    {"LAP2", {0x30, 0x89, 0x4A, 0x6F, 0xB5, 0x71}},
+    // 7A:77:D2:97:16:FB (Hotspot) (Jake) E2:C8:65:62:81:0F (YaleSecure)
+    {"LAP1", {0xE2, 0xC8, 0x65, 0x62, 0x81, 0x0F}},
+    // 30:89:4a:6f:b5:71 (Cindy) 84:B1:E2:5D:C2:96 (Dixon)
+    {"LAP2", {0x84, 0xB1, 0xE2, 0x5D, 0xC2, 0x96}},
+    // Cindy Phone: AC:C0:48:68:46:F1 (YaleSecure)
+    {"PH1", {0xAC, 0xC0, 0x48, 0x68, 0x46, 0xF1}},
+    // Jake Phone: 7A:2C:47:70:DF:C2 (YaleSecure)
+    {"PH2", {0x7A, 0x2C, 0x47, 0x70, 0xDF, 0xC2}},
     // mock "mobile" ESP32s: paste the MAC each prints at boot ("# MOCK node ...")
-    {"MOCK1", {0xD8, 0x85, 0xAC, 0x60, 0x3B, 0x64}}, // <-- set me
-    {"MOCK2", {0x30, 0xED, 0xA0, 0xE7, 0xF1, 0x88}}, // <-- set me
+    {"MOCK1", {0xD8, 0x85, 0xAC, 0x60, 0x3B, 0x64}},
+    {"MOCK2", {0x30, 0xED, 0xA0, 0xE7, 0xF1, 0x88}},
 };
 #define N_KNOWN (sizeof(KNOWN) / sizeof(KNOWN[0]))
 

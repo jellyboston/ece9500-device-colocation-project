@@ -7,9 +7,9 @@ import time
 import serial
 
 # --- CONFIGURATION ---
-PORT = "COM6"          # Change to your ESP32 port (e.g., "/dev/ttyUSB0" on Linux/Mac)
+PORT = "COM15"          # Change to your ESP32 port (e.g., "/dev/ttyUSB0" on Linux/Mac)
 BAUD_RATE = 921600     # Matches your Serial.begin(921600)
-OUTPUT_FILE = "esp32_csi_data2.csv"
+OUTPUT_FILE = "esp32_csi_data1130.csv"
 # ---------------------
 
 def main():

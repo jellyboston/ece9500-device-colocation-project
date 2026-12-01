@@ -1,5 +1,96 @@
 # Changelog
 
+## 2.2.1
+
+### Bug Fixes
+
+- Local control: wait for the end of provisioning only when necessary. Before, it waited
+  whenever provisioning ran, for up to 30 minutes. It now waits only in two cases: the network
+  under provisioning has connected and provisioning ends soon, or SoftAP provisioning holds
+  `protocomm_httpd`. In other cases, for example an Ethernet IP during BLE provisioning, it
+  starts at once. A failed `esp_local_ctrl_start()` no longer aborts. The node logs an error
+  and continues to the MQTT connection without local control.
+
+## 2.2.0
+
+### New Features
+
+- Local control during BLE provisioning (`CONFIG_ESP_RMAKER_ENABLE_PROV_LOCAL_CTRL`) extends the existing
+  `get_params` and `set_params` endpoints instead of adding new ones.
+    - `rmaker_extra` stays at version `1.0`. When `CONFIG_ESP_RMAKER_PROV_LOCAL_CTRL_SET_FRAG` is enabled, its
+      `cap` list adds `set_frag` beside `ch_resp` and `local_ctrl`. Apps that do not see `set_frag` keep sending
+      one JSON body to `set_params` and reading every parameter from `get_params`.
+    - `set_params`: JSON bodies starting with `{` behave as before. Otherwise the body is `RMakerLocalCtrlPayload`
+      with `CmdSetData` / `RespSetData` fragments (optional `MaxLen` in the response). Each `Payload` is at most
+      200 bytes; `TotalLen` is bounded by `CONFIG_ESP_RMAKER_PROV_LOCAL_CTRL_SET_FRAG_MAX_LEN` (default 8192).
+    - The optional `CmdGetData.ParamsFilter` field filters `get_params` at offset 0.
+      For example, `{"params":{"Light":["Power"],"Schedule":true}}` selects `Light.Power` and every
+      `Schedule` parameter. The filter is limited to 384 bytes so it fits in one BLE write.
+      Unknown device, service and parameter names are skipped with a warning. The response uses
+      chunked `RespGetData` with an optional timestamp and signature.
+
+## 2.1.1
+
+### Bug Fixes
+
+- AWS credentials: stop logging the credential provider's response, which holds the secret key and
+  session token. Only its size is logged.
+
+## 2.1.0
+
+### New Features
+
+- OTA (topics): option to report 'failed' instead of 'rejected' for any rollback before the new
+  firmware is validated (power cut, crash, reset before the MQTT connection), so that the OTA job
+  stays open and is offered again.
+    - Enable via `CONFIG_ESP_RMAKER_OTA_ROLLBACK_REPORT_FAILED_EARLY` (under
+      `CONFIG_ESP_RMAKER_OTA_ROLLBACK_REPORT_FAILED`).
+    - The new firmware stores the 'failed' information in NVS as soon as it boots, instead of only
+      on the MQTT timeout. Works with previous firmware on esp_rainmaker 1.9.0 or later.
+    - New API `esp_rmaker_ota_arm_rollback_report()` lets the application do this right after
+      `nvs_flash_init()`, before `esp_rmaker_ota_enable()`, for an even smaller window.
+    - At most `CONFIG_ESP_RMAKER_OTA_ROLLBACK_RETRY_COUNT` (default 3) rollbacks per job are reported
+      'failed'; the next one is reported 'rejected'.
+    - A rollback via `esp_rmaker_ota_mark_invalid()` (including a failed `ota_diag` check) is
+      reported 'rejected'.
+    - The firmware that is rolled back to, if built with this option, also reports 'failed' (within
+      the same per-job count) for rollbacks where the new firmware had not stored this information,
+      e.g. a reset early in boot or a new firmware without this option.
+
+## 2.0.0
+
+### Breaking Changes
+
+- Requires `json_parser` 2.0.0 and `json_generator` 2.1.0. The generator escapes strings on output
+  and the parser returns them decoded, so the claim code no longer escapes the CSR or unescapes the
+  certificate by hand.
+- String param values, scene and schedule names now reach the application decoded (for example, `\"`
+  arrives as `"`). Applications that unescaped these values by hand must stop. Values that an
+  application saved in its own storage with an earlier version are still escaped.
+- Boolean params accept only `true` and `false`; `1` and `0` are rejected.
+
+### Bug Fixes
+
+- Params: report the required buffer size when the params JSON does not fit, so that the buffer is
+  reallocated instead of failing.
+- Params: ignore a NUL byte at the end of a set-params payload, so that schedule and scene actions
+  still parse with json_parser 2.0.0.
+- Param command-response: return an error when the response JSON does not fit the buffer, instead of
+  reporting a length larger than the buffer.
+- Params: store string param values in NVS JSON-escaped and decode them on load, the same format as
+  earlier versions. Values saved before an OTA update no longer show extra backslashes, and a
+  downgrade still reads them.
+
+## 1.17.1
+
+### Bug Fixes
+
+- On-network challenge-response: fix the build when `CONFIG_ESP_PROTOCOMM_SUPPORT_SECURITY_VERSION_0`
+  or `_1` is disabled. `esp_rmaker_on_network_chal_resp_start()` now returns `ESP_ERR_NOT_SUPPORTED`
+  before it starts protocomm if the requested security version is not enabled.
+- Challenge-response mDNS / Thread SRP TXT records: advertise `pop_required=true` for Sec2, which
+  uses the PoP as the SRP password. An empty Sec1 PoP now advertises `pop_required=false`.
+
 ## 1.17.0
 
 ### Changes

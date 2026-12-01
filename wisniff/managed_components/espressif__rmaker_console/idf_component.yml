@@ -7,7 +7,7 @@ dependencies:
 description: ESP RainMaker firmware agent - Console component
 repository: git://github.com/espressif/esp-rainmaker-common.git
 repository_info:
-  commit_sha: 3eec9bc9c9b5f9a0fbcbf95c5492c38e55558d6e
+  commit_sha: 37d9cb9db80bccf76b09b6cf80413a390d17b7b4
   path: components/rmaker_console
 url: https://github.com/espressif/esp-rainmaker-common/tree/master/components/rmaker_console
-version: 1.0.1
+version: 1.2.0

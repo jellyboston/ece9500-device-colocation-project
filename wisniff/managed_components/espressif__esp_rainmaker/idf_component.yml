@@ -6,9 +6,9 @@ dependencies:
   espressif/esp_secure_cert_mgr:
     version: ^2.2.1
   espressif/json_generator:
-    version: ~1.1.1
+    version: ~2.1.0
   espressif/json_parser:
-    version: ~1.0.3
+    version: ~2.0.0
   espressif/mdns:
     version: ^1.9.0
   espressif/network_provisioning:
@@ -25,7 +25,7 @@ documentation: https://rainmaker.espressif.com/
 issues: https://github.com/espressif/esp-rainmaker/issues
 repository: git://github.com/espressif/esp-rainmaker.git
 repository_info:
-  commit_sha: a98d0fed4894c683759ef027e423b6ba401297f8
+  commit_sha: 72b8dce6d931d3aa24b62e56a2e684935409b626
   path: components/esp_rainmaker
 url: https://github.com/espressif/esp-rainmaker/tree/master/components/esp_rainmaker
-version: 1.17.0
+version: 2.2.1
