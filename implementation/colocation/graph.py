@@ -10,6 +10,7 @@ from urllib.parse import quote
 import networkx as nx
 
 from .models import StateEdge
+from .rwr import compute_rwr_scores
 
 
 def device_node_id(device_id: str) -> str:
@@ -22,7 +23,7 @@ def state_node_id(trial_id: str, receiver_id: str, pose_id: str, bin_index: int)
     return "S:" + ":".join(quote(part, safe="") for part in parts)
 
 
-def build_bipartite_graph(edges: Iterable[StateEdge]) -> nx.Graph:
+def build_bipartite_graph(edges: Iterable[StateEdge], *, namespace: str = "") -> nx.Graph:
     """Sum duplicate associations, then normalize incident weights per device.
 
     The normalized value is stored on one undirected edge and is reused in
@@ -56,6 +57,8 @@ def build_bipartite_graph(edges: Iterable[StateEdge]) -> nx.Graph:
         graph.add_node(device_node_id(device), kind="device", bipartite=0, device_id=device)
     for (trial, device, receiver, pose, bin_index), weight in sorted(raw.items()):
         state = state_node_id(trial, receiver, pose, bin_index)
+        if namespace:
+            state = quote(namespace, safe="") + ":" + state
         graph.add_node(
             state, kind="state", bipartite=1, trial_id=trial,
             receiver_id=receiver, pose_id=pose, bin_index=bin_index,
@@ -64,3 +67,10 @@ def build_bipartite_graph(edges: Iterable[StateEdge]) -> nx.Graph:
             device_node_id(device), state, weight=weight / totals[device], raw_weight=weight,
         )
     return graph
+
+
+def score_states(edges, restart_probability, tolerance=1e-10, max_iterations=1000, *, namespace=""):
+    """Shared state associations → weighted graph → directed device scores."""
+    graph = build_bipartite_graph(edges, namespace=namespace)
+    scores = compute_rwr_scores(graph, restart_probability, tolerance, max_iterations)
+    return graph, scores

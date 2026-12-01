@@ -1,4 +1,28 @@
-# Report #1 offline analysis
+# Offline colocation analysis
+
+## Report 2 CSI quick start
+
+Run from `implementation/` with the analysis virtual environment active. For the December T3 recording, the following commands use the stop intervals supplied with the capture. Choose a new output directory for each inference. The example profile declares channel 6 and assumes the firmware order of 52 subcarriers. Confirm that order with the hardware team before interpreting the bands physically.
+
+```sh
+capture=../t3dec1_20261201-092011/canonical
+result=outputs/t3_walkthrough
+python -m colocation.cli prepare-windows --input "$capture/observations.jsonl" \
+  --poses "$capture/poses.jsonl" --out "$result/windows.json"
+python -m colocation.cli infer-csi --input "$capture/observations.jsonl" \
+  --window-map "$result/windows.json" --profile config/csi_profile.example.json \
+  --config config/report2_csi.json --out "$result/csi"
+python -m colocation.cli evaluate-csi --predictions "$result/csi/groups.json" \
+  --truth "$capture/truth.jsonl" --out "$result/evaluation.json"
+```
+
+The window map records the input file hash and the assignment or exclusion for every original sample index. An RSSI run can consume the same file with `infer --window-map ...`. The native reader discovers a sibling `devices.jsonl` or `devices.json`. Use `--devices` to override it. For exploratory receiver-time windows, replace `--poses ...` with `--time-ms 1000`. A decreasing receiver timestamp requires splitting the recording into clock epochs. T2 contains two such decreases. For the older prefixed November CSV, use `convert-merged-csi --help` to produce native JSONL before assigning windows.
+
+Read `coverage.json` for RSSI and CSI packet counts by device and window. Read `features.json` for the median subcarrier shape, four continuous band medians, and four categories (0 = low, 1 = medium, 2 = high). `packet_means.json` keeps the original scales by sample index. The original input retains the packet magnitudes and timestamps. `groups.json` contains the RWwR and direct predictions, including abstentions, ties, scores, ranks, nominations and shared windows for every pair. `summary.json` records settings, exclusions and input provenance. Missing CSI counts toward RSSI coverage. Malformed CSI fields carry rejection reasons. A malformed packet identity, timestamp or invalid JSON stops ingestion with an error.
+
+For a reproducible four-device run with independent truth, run `python -m pytest -q tests/test_csi_pipeline.py`. The integration test uses both the hand-calculated fixture and a seed-9500 trial with gain and noise. The December recordings supply usable CSI for the reference transmitter only. On T3 the pipeline produces twelve reference fingerprints and abstains on cross-device grouping. See the [CSI low-level design](../report2_steering/Report2_csi_lld.md).
+
+## Report 1 RSSI analysis
 
 This package implements the RSSI-only software deliverable in the [implementation spec](../report1_steering/ECE9500_Report1_Low_Level_Spec_v2.md). The [teammate guide](../Report1_README.md) describes the command flags and experiment settings. The original report environment uses Python **3.11**; Python **3.13** uses a separate NumPy pin for compatibility.
 

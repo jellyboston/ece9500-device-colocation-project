@@ -7,6 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 import sys
 
+from . import csi_commands, legacy_csi, windows
 from .capture import ingest_capture, load_pose_events, load_pose_manifest, parse_capture_samples
 from .config import load_config
 from .evaluate import score_groups
@@ -20,9 +21,9 @@ from .synthetic import generate_synthetic
 
 def _check_output_paths(args) -> None:
     """Protect explicit inputs and discovered sidecars before any output write."""
-    input_paths = [getattr(args, name, None) for name in ("input", "config", "predictions", "truth", "events", "poses", "devices")]
+    input_paths = [getattr(args, name, None) for name in ("input", "config", "predictions", "truth", "events", "poses", "devices", "window_map", "profile")]
     if args.command == "infer":
-        input_paths.extend(path for name in ("devices.json", "poses.json", "provenance.json", "ingest_report.json") if (path := args.input.parent / name).exists())
+        input_paths.extend(path for name in ("devices.json", "devices.jsonl", "poses.json", "provenance.json", "ingest_report.json") if (path := args.input.parent / name).exists())
     inputs = [Path(path).resolve() for path in input_paths if path is not None]
     files_by_command = {
         "synthesize": ["observations.jsonl", "devices.json", "poses.json", "truth.json", "trial.json", "config_used.json", "provenance.json"],
@@ -73,6 +74,8 @@ def _parser() -> argparse.ArgumentParser:
     capture.add_argument("--device-id")
     capture.add_argument("--config", required=True, type=Path)
     capture.add_argument("--out", required=True, type=Path)
+    infer.add_argument("--window-map", type=Path, help="Use shared receiver-clock assignments")
+    csi_commands.add_commands(actions)
     return parser
 
 
@@ -99,12 +102,20 @@ def _infer(args) -> None:
             raise ValueError("ingest_report.json must contain a capture-quality object")
         if capture_quality.get("status") == "rejected":
             raise ValueError("capture ingestion was rejected; fix the inputs and rerun ingest-capture before infer")
-    observations = load_observations(args.input)
+    observations = load_observations(args.input, csi_errors={} if args.window_map else None)
     device_path = args.devices if args.devices is not None else args.input.parent / "devices.json"
-    devices = load_devices(device_path) if args.devices is not None or device_path.exists() else None
+    devices = windows.devices_for(args.input, args.devices) if args.window_map else (
+        load_devices(device_path) if args.devices is not None or device_path.exists() else None)
+    if args.window_map:
+        device_path = windows.manifest_path(args.input, args.devices)
+        all_ids = {d.device_id for d in devices}
+        devices.extend(Device(trial_id=r.trial_id, device_id=d) for d,r in
+                       {r.device_id:r for r in observations if r.device_id not in all_ids}.items())
+        observations, mapping = windows.mapped(observations, args.input, args.window_map)
+
     result = infer_observations(observations, config, devices)
     pose_path = args.input.parent / "poses.json"
-    poses = load_poses(pose_path) if pose_path.exists() else None
+    poses = load_poses(pose_path) if pose_path.exists() and not args.window_map else None
     if poses is not None:
         if any(pose.trial_id != result.trial_id for pose in poses):
             raise ValueError("pose manifest and observation trial IDs do not match")
@@ -117,7 +128,10 @@ def _infer(args) -> None:
     })
     write_json(args.out / "observations_summary.json", result.summary)
     write_json(args.out / "config_used.json", config)
-    provenance = {"input_file": str(args.input), "devices_file": str(device_path) if devices is not None else None}
+    provenance = {"input_file": str(args.input), "devices_file": str(device_path) if devices is not None and device_path else None}
+    if args.window_map:
+        provenance.update(window_map_sha256=windows.digest(args.window_map), window_type=mapping["window_type"],
+                          recording_sha256=mapping["recording_sha256"])
     source_provenance = args.input.parent / "provenance.json"
     if source_provenance.exists():
         provenance["input_provenance"] = read_json(source_provenance)
@@ -130,7 +144,7 @@ def _infer(args) -> None:
         for method, scores in (("rwr", result.rwr_scores), ("pearson", result.pearson_scores)):
             for (source, target), score in sorted(scores.items()):
                 writer.writerow([result.trial_id, source, target, method, repr(score)])
-    save_inference_figures(result, args.out, poses)
+    save_inference_figures(result, args.out, poses, window_type=mapping["window_type"] if args.window_map else "pose")
     print(f"Predicted {len(result.groups)} groups from {len(result.devices)} devices: {result.groups}")
     for warning in result.summary["quality"]["warnings"]:
         print(f"Warning: {warning}")
@@ -205,12 +219,14 @@ def _ingest_capture(args) -> None:
 def main(argv=None) -> int:
     args = _parser().parse_args(argv)
     commands = {"synthesize": _synthesize, "infer": _infer, "evaluate": _evaluate, "summarize-wisniff": _summarize_wisniff, "ingest-csi": _ingest_csi, "ingest-capture": _ingest_capture}
+    commands.update({"convert-merged-csi": legacy_csi.convert, "prepare-windows": windows.prepare, "infer-csi": csi_commands.run_inference,
+                     "evaluate-csi": csi_commands.evaluate})
     paths_checked = False
     try:
         _check_output_paths(args)
         paths_checked = True
         commands[args.command](args)
-    except (OSError, ValueError, TypeError, RuntimeError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError) as exc:
         if args.command == "ingest-capture" and paths_checked:
             try:
                 write_json(args.out / "ingest_report.json", {"status": "rejected", "trial_id": args.trial_id, "source_file": str(args.input), "error": str(exc), "counts_by_reason": {"invalid_input": 1}, "note": "Ingestion stopped at the first validation error; invalid_input counts failures, not sample rows."})

@@ -7,10 +7,9 @@ import networkx as nx
 from .baseline import pearson_similarity
 from .config import validate_config
 from .features import aggregate_by_pose, encode_rssi_states
-from .graph import build_bipartite_graph
+from .graph import score_states
 from .grouping import clique_constellations, mutual_topk
 from .models import Device, Observation, PoseRSSI
-from .rwr import compute_rwr_scores
 
 
 @dataclass
@@ -52,9 +51,9 @@ def infer_observations(
     quality["per_device"] = dict(sorted(quality["per_device"].items()))
     if devices is None:
         quality["warnings"].append("No device manifest: fully unseen transmitters cannot be discovered")
-    graph = build_bipartite_graph(encode_rssi_states(pose_rssi, config))
     rwr = config["rwr"]
-    scores = compute_rwr_scores(graph, rwr["restart_probability"], rwr["tolerance"], rwr["max_iterations"])
+    graph, scores = score_states(encode_rssi_states(pose_rssi, config), rwr["restart_probability"],
+                                 rwr["tolerance"], rwr["max_iterations"])
     grouping = config["grouping"]
     similarity_graph = mutual_topk(scores, grouping["max_devices_per_group"], grouping["min_directional_similarity"])
     groups = clique_constellations(similarity_graph, all_devices, grouping["max_devices_per_group"])

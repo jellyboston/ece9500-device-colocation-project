@@ -32,7 +32,7 @@ def write_observations(path: str | Path, observations: list[Observation]) -> Non
             stream.write(json.dumps(asdict(row), sort_keys=True, allow_nan=False) + "\n")
 
 
-def load_observations(path: str | Path) -> list[Observation]:
+def load_observations(path: str | Path, *, csi_errors: dict | None = None) -> list[Observation]:
     observations = []
     with Path(path).open(encoding="utf-8") as stream:
         for line_number, line in enumerate(stream, 1):
@@ -42,7 +42,22 @@ def load_observations(path: str | Path) -> list[Observation]:
                 record = json.loads(line)
                 if not isinstance(record, dict):
                     raise ValueError("each observation must be an object")
-                observations.append(Observation(**record))
+                try:
+                    row = Observation(**record)
+                except ValueError as exc:
+                    if csi_errors is None or record.get("csi_magnitudes") is None:
+                        raise
+                    # Keep a valid RSSI observation if only its CSI field is malformed.
+                    row = Observation(**{**record, "csi_magnitudes": None})
+                    csi_errors[row.sample_index] = {"line": line_number, "reason": str(exc)}
+                if csi_errors is not None and row.csi_magnitudes is not None:
+                    values = row.csi_magnitudes
+                    reason = ("wrong_subcarrier_count" if len(values) != 52 else
+                              "magnitude_out_of_range" if max(values) > 255 else
+                              "zero_packet_mean" if not any(values) else None)
+                    if reason:
+                        csi_errors[row.sample_index] = {"line": line_number, "reason": reason}
+                observations.append(row)
             except (TypeError, ValueError) as exc:
                 raise ValueError(f"{path}, line {line_number}: {exc}") from exc
     return observations

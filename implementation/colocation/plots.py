@@ -22,7 +22,7 @@ def _save(fig, path) -> None:
     plt.close(fig)
 
 
-def plot_rssi_by_pose(rows, path, poses=None) -> None:
+def plot_rssi_by_pose(rows, path, poses=None, *, window_type="pose") -> None:
     fig, ax = plt.subplots(figsize=(9, 5))
     pose_ids = sorted({row.pose_id for row in rows})
     if poses:
@@ -39,7 +39,9 @@ def plot_rssi_by_pose(rows, path, poses=None) -> None:
     else:
         ax.text(0.5, 0.5, "No pose cells passed the packet-count gate", ha="center", transform=ax.transAxes)
     ax.set_xticks(range(len(pose_ids)), pose_ids, rotation=45)
-    ax.set(xlabel="Receiver pose (manifest order when available)", ylabel="Median RSSI (dBm)", title="RSSI trajectory by receiver pose")
+    axis = "Receiver-time window (exploratory)" if window_type == "time" else "Receiver pose (manifest order when available)"
+    title = "RSSI trajectory by receiver-time window" if window_type == "time" else "RSSI trajectory by receiver pose"
+    ax.set(xlabel=axis, ylabel="Median RSSI (dBm)", title=title)
     ax.grid(alpha=0.25)
     _save(fig, path)
 
@@ -95,9 +97,9 @@ def plot_rssi_histogram(observations, path) -> None:
     _save(fig, path)
 
 
-def save_inference_figures(result, directory, poses=None) -> None:
+def save_inference_figures(result, directory, poses=None, *, window_type="pose") -> None:
     directory = Path(directory)
-    plot_rssi_by_pose(result.pose_rssi, directory / "rssi_by_pose.png", poses)
+    plot_rssi_by_pose(result.pose_rssi, directory / "rssi_by_pose.png", poses, window_type=window_type)
     plot_bipartite_graph(result.bipartite_graph, directory / "rssistate_graph.png")
     plot_similarity_heatmap(result.rwr_scores, result.devices, directory / "similarity_heatmap.png")
     plot_similarity_graph(result.similarity_graph, result.devices, result.groups, directory / "device_similarity_graph.png")
