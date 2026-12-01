@@ -9,14 +9,14 @@
 // 0 = TX (steady pinger, full CSI)
 // 1 = RX (capture)
 // 2 = MOCK (fake mobile device: irregular transmissions, RSSI only at the RX)
-#define ROLE 1
+#define ROLE 0
 
 #define ROLE_TX 0
 #define ROLE_RX 1
 #define ROLE_MOCK 2
 
 #undef CSI_CHANNEL
-#define CSI_CHANNEL 1 // must match the hotspot's channel
+#define CSI_CHANNEL 6 // must match the hotspot's channel
 
 #undef TX_INTERVAL_MS
 #define TX_INTERVAL_MS 10 // 100 Hz, matches Wi-CaL
@@ -151,13 +151,13 @@ struct KnownDev
 };
 static const KnownDev KNOWN[] = {
     // 7A:77:D2:97:16:FB (Hotspot) (Jake) E2:C8:65:62:81:0F (YaleSecure)
-    {"LAP1", {0xE2, 0xC8, 0x65, 0x62, 0x81, 0x0F}},
+    {"LAP1", {0x7A, 0x77, 0xD2, 0x97, 0x16, 0xFB}},
     // 30:89:4a:6f:b5:71 (Cindy) 84:B1:E2:5D:C2:96 (Dixon)
     {"LAP2", {0x84, 0xB1, 0xE2, 0x5D, 0xC2, 0x96}},
-    // Cindy Phone: AC:C0:48:68:46:F1 (YaleSecure)
-    {"PH1", {0xAC, 0xC0, 0x48, 0x68, 0x46, 0xF1}},
-    // Jake Phone: 7A:2C:47:70:DF:C2 (YaleSecure)
-    {"PH2", {0x7A, 0x2C, 0x47, 0x70, 0xDF, 0xC2}},
+    // Cindy Phone: AC:C0:48:68:46:F1 (YaleSecure) Dixon (9A:BF:C5:5C:54 DB)
+    {"PH1", {0x9A, 0xBF, 0xC5, 0x5C, 0x54, 0xDB}},
+    // Jake Phone: 7A:2C:47:70:DF:C2 (YaleSecure) B6:E7:C1:32:07:D7
+    {"PH2", {0xB6, 0xE7, 0xC1, 0x32, 0x07, 0xD7}},
     // mock "mobile" ESP32s: paste the MAC each prints at boot ("# MOCK node ...")
     {"MOCK1", {0xD8, 0x85, 0xAC, 0x60, 0x3B, 0x64}},
     {"MOCK2", {0x30, 0xED, 0xA0, 0xE7, 0xF1, 0x88}},

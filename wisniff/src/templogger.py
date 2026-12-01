@@ -3,7 +3,7 @@
 walk_session.py - laptop-side logger + walking cues for a hand-moved RX (no Pi, no encoders).
 Writes meta.json, raw_RX1.log, raw_UNO.log (what canonicalize.py reads) and coverage_live.jsonl.
 
-  python walk_session.py --trial line01 --rx COM5 --poses poses.csv \
+  python walk_session.py --trial line01 --rx COM5 --poses poses.csv
       --expect ESP LAP1 LAP2 MOCK1 MOCK2 --ref ESP [--arrive-key]
   python canonicalize.py trials/<trial_id> --devices devices.csv --poses poses.csv --guard-ms 500
   python device_table.py trials/<trial_id>/canonical --expect ESP LAP1 LAP2 MOCK1 MOCK2 --ref ESP
