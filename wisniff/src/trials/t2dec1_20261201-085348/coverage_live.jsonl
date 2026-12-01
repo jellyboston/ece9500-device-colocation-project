@@ -1,0 +1,12 @@
+{"pose": "0", "capture_s": 21.0, "extended_s": 10.0, "counts": {"ESP": 2126, "LAP1": 93, "PH1": 17, "PH2": 199}, "warnings": ["below 10 packets: LAP2=0"]}
+{"pose": "1", "capture_s": 21.0, "extended_s": 10.0, "counts": {"ESP": 2155, "LAP1": 89, "PH2": 211, "PH1": 9}, "warnings": ["below 10 packets: LAP2=0, PH1=9"]}
+{"pose": "2", "capture_s": 21.0, "extended_s": 10.0, "counts": {"ESP": 2111, "PH2": 2168, "LAP1": 24, "PH1": 326}, "warnings": ["below 10 packets: LAP2=0"]}
+{"pose": "3", "capture_s": 21.0, "extended_s": 10.0, "counts": {"PH2": 1025, "ESP": 1907, "PH1": 308, "LAP1": 85, "LAP2": 9}, "warnings": ["below 10 packets: LAP2=9"]}
+{"pose": "4", "capture_s": 21.0, "extended_s": 10.0, "counts": {"ESP": 1861, "PH2": 918, "LAP1": 98, "PH1": 502}, "warnings": ["below 10 packets: LAP2=0"]}
+{"pose": "5", "capture_s": 21.0, "extended_s": 10.0, "counts": {"PH2": 1062, "ESP": 2092, "PH1": 420, "LAP1": 40, "LAP2": 1}, "warnings": ["below 10 packets: LAP2=1", "ESP RSSI drifted -5.0 dB (moving?)"]}
+{"pose": "6", "capture_s": 21.0, "extended_s": 10.0, "counts": {"ESP": 2158, "LAP1": 105, "PH2": 1217, "PH1": 372}, "warnings": ["below 10 packets: LAP2=0"]}
+{"pose": "8", "capture_s": 21.0, "extended_s": 10.0, "counts": {"ESP": 2141, "LAP1": 82, "PH2": 1322, "PH1": 276}, "warnings": ["below 10 packets: LAP2=0"]}
+{"pose": "9", "capture_s": 21.0, "extended_s": 10.0, "counts": {"ESP": 2185, "PH1": 559, "LAP1": 86, "PH2": 1062}, "warnings": ["below 10 packets: LAP2=0"]}
+{"pose": "10", "capture_s": 21.0, "extended_s": 10.0, "counts": {"ESP": 2173, "PH2": 500, "LAP1": 85, "PH1": 8}, "warnings": ["below 10 packets: LAP2=0, PH1=8"]}
+{"pose": "11", "capture_s": 21.0, "extended_s": 10.0, "counts": {"ESP": 2176, "LAP1": 117, "PH2": 98, "PH1": 9}, "warnings": ["below 10 packets: LAP2=0, PH1=9"]}
+{"pose": "12", "capture_s": 21.0, "extended_s": 10.0, "counts": {"ESP": 2184, "PH2": 443, "LAP1": 63, "PH1": 52, "LAP2": 2}, "warnings": ["below 10 packets: LAP2=2"]}

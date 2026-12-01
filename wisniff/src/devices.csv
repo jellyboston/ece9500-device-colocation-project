@@ -1,0 +1,6 @@
+device_id,device_kind,group_id
+ESP,reference_tx,
+LAP1,laptop,A
+PH2,mobile,A
+LAP2,laptop,B
+PH1,mobile,B

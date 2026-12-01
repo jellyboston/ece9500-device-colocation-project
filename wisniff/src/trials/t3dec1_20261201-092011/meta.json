@@ -1,0 +1,45 @@
+{
+ "trial_id": "t3dec1_20261201-092011",
+ "mono_start_ns": 1642954649873700,
+ "utc_start": "2026-12-01T14:20:14.053584+00:00",
+ "ntp_synchronized": null,
+ "clock": "perf_counter_ns",
+ "completed": true,
+ "config": {
+  "trial": "t3dec1",
+  "rx": "COM15",
+  "baud": 921600,
+  "poses": "poses.csv",
+  "walk": 8,
+  "settle": 2,
+  "capture": 11,
+  "arrive_key": true,
+  "expect": [
+   "ESP",
+   "LAP1",
+   "LAP2",
+   "PH1",
+   "PH2"
+  ],
+  "ref": "ESP",
+  "ref_rate": 100,
+  "min_packets": 10,
+  "extend": 2,
+  "max_extend": 10,
+  "drift_db": 3.0,
+  "preflight": 20,
+  "tail": 2,
+  "out": "trials"
+ },
+ "streams": {
+  "RX1": {
+   "kind": "rx",
+   "port": "COM15"
+  },
+  "UNO": {
+   "kind": "uno",
+   "port": "walk_session.py"
+  }
+ },
+ "mono_end_ns": 1643406158866300
+}

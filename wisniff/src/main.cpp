@@ -9,7 +9,7 @@
 // 0 = TX (steady pinger, full CSI)
 // 1 = RX (capture)
 // 2 = MOCK (fake mobile device: irregular transmissions, RSSI only at the RX)
-#define ROLE 0
+#define ROLE 1
 
 #define ROLE_TX 0
 #define ROLE_RX 1
@@ -49,7 +49,7 @@ static void wifiCommon()
     WiFi.mode(WIFI_STA);
     WiFi.disconnect();
     WiFi.setSleep(false);
-    check(esp_wifi_set_bandwidth(WIFI_IF_STA, WIFI_BW_HT20), "bandwidth");
+    check(esp_wifi_set_bandwidth(WIFI_IF_STA, WIFI_BW20), "bandwidth");
     check(esp_wifi_set_channel(CSI_CHANNEL, WIFI_SECOND_CHAN_NONE), "channel");
 }
 
@@ -287,8 +287,21 @@ static void sniffCb(void *buf, wifi_promiscuous_pkt_type_t type)
     const wifi_promiscuous_pkt_t *pkt = (const wifi_promiscuous_pkt_t *)buf;
     if (pkt->rx_ctrl.sig_len < 24)
         return;
-    if (classify(pkt->payload + 10) < 0)
+    int idx = classify(pkt->payload + 10);
+    if (idx < 0)
+    {
         otherCount++;
+        return;
+    }
+    Event p = {};
+    p.type = EV_PKT;
+    p.ts_ms = millis();
+    p.rssi = pkt->rx_ctrl.rssi;
+    p.ch = pkt->rx_ctrl.channel;
+    p.dev = (uint8_t)idx;
+    devCount[idx]++;
+    if (xQueueSend(evQueue, &p, 0) != pdTRUE)
+        dropCount++;
 }
 
 static void startCsi()

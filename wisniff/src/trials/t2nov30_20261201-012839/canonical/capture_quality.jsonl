@@ -1,0 +1,1 @@
+{"trial_id":"t2nov30_20261201-012839","source_file":"raw_RX1.log,raw_UNO.log","total_rows":34986,"accepted_rows":34986,"excluded_rows":0,"counts_by_reason":{},"per_pose_counts":{},"warnings":["RX1: 34986 rows had no checksum; only structural checks applied","RX1: no pose events; every observation will have pose_id null"]}
