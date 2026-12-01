@@ -1,10 +1,14 @@
 # Report #1 software evidence
 
-Reproduce these artifacts from an activated Python 3.11 environment inside `analysis/`:
+Reproduce these artifacts from an activated Python 3.11 environment inside `implementation/`:
 
 ```bash
 python run_report1.py
 ```
+
+The runner writes fresh results to `implementation/report1_evidence/` relative to
+the repository root. The saved artifacts reviewed here are stored separately in
+`implementation/experiments/four_device_rssi/synthetic_tests/report1_evidence/`.
 
 The [acceptance summary](acceptance_summary.json) records full configurations, seed **9500**, Python **3.11.6**, package versions, transformations, groups, coverage diagnostics, metrics, and input-order determinism checks. All six scenarios produced valid partitions and the same results after observations and device manifests were reordered.
 

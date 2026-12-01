@@ -99,7 +99,7 @@ loosening that parser without versioning would mix two different formats.
 5. Set `CSI_CHANNEL=N` in the RX and both ESP32 TX builds. The current
    `wisniff/platformio.ini` explicitly supplies `-DCSI_CHANNEL=6`, so changing
    only the C++ fallback default is insufficient.
-6. From analysis/, copy `config/report1.json` to `config/real_hotspot.json` and
+6. From implementation/, copy `config/report1.json` to `config/real_hotspot.json` and
    change `capture.expected_channel` to N. Keep K=2 and the original bins for
    this first prespecified experiment. This is a prototype config, not a real-RF
    calibration. Record it and do not retune on the evaluation run.
@@ -116,7 +116,7 @@ it does not generate RSSI values or simulated measurements.
 On the Pi, from the repository root, start a UDP traffic sink:
 
 ```bash
-python3 analysis/experiments/four_device_rssi/traffic.py receive
+python3 implementation/experiments/four_device_rssi/traffic.py receive
 ```
 
 Find the Pi's hotspot IP with `hostname -I`. It may differ from the old campus IP.
@@ -251,11 +251,11 @@ The ten-location manifest is supplied here as `poses.csv`. The separate
 `truth_real001.json` template is valid only for the baseline LAP1+ESP1/LAP2+ESP2
 layout and trial ID real001. It asserts measured setup labels, not personal ownership.
 
-From analysis/, after recording and after fixing the live writer:
+From implementation/, after recording and after fixing the live writer:
 
 ```bash
 source .venv/bin/activate
-# Replace with the actual directory printed by the collector, relative to analysis/.
+# Replace with the actual directory printed by the collector, relative to implementation/.
 RUN_DIR="data/raw/REPLACE_WITH_ACTUAL_CAPTURE_DIRECTORY"
 
 python -m colocation.cli ingest-capture \

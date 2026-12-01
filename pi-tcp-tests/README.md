@@ -22,5 +22,5 @@ Optional Linux pseudo-terminal check for the retained serial command (requires
 `pyserial` from the analysis environment):
 
 ```sh
-analysis/.venv/bin/python pi-tcp-tests/serial_smoke.py
+implementation/.venv/bin/python pi-tcp-tests/serial_smoke.py
 ```

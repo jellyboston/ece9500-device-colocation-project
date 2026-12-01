@@ -14,7 +14,7 @@ example unit until an actual port is configured.
 Install and start from the repository root:
 
 ```sh
-install -d -m 700 /home/xrpi4/ece9500-repo/analysis/data/raw
+install -d -m 700 /home/xrpi4/ece9500-repo/implementation/data/raw
 sudo install -m 644 wisniff/tools/systemd/ece9500-csi.service /etc/systemd/system/ece9500-csi.service
 sudo systemctl daemon-reload
 sudo systemctl start ece9500-csi.service

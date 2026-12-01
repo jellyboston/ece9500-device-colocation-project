@@ -69,18 +69,18 @@ Use the Pi's analysis environment and install its requirements, including pyseri
 for Uno input. Find the Uno's USB port:
 
 ```bash
-analysis/.venv/bin/python -m serial.tools.list_ports -v
+implementation/.venv/bin/python -m serial.tools.list_ports -v
 ```
 
 From the repository root, replace UNO_PORT with the actual path, preferably a stable
 `/dev/serial/by-id/...` path. Channel 1 must match the hotspot:
 
 ```bash
-analysis/.venv/bin/python wisniff/tools/csi_data.py \
+implementation/.venv/bin/python wisniff/tools/csi_data.py \
   --transport tcp --host 0.0.0.0 --port 9000 \
   --protocol rssi-labeled-v1 --receiver-id RX1 --channel 1 \
   --uno-port UNO_PORT --uno-baud 115200 --headless \
-  --output-dir analysis/data/raw
+  --output-dir implementation/data/raw
 ```
 
 Stop any other listener/service on port 9000 first. The supplied systemd unit selects
@@ -151,8 +151,8 @@ master CSV directly into the strict observed-csv adapter.
 ## 6. Verification
 
 ```bash
-analysis/.venv/bin/python -m unittest discover -s pi-tcp-tests -v
-cd analysis
+implementation/.venv/bin/python -m unittest discover -s pi-tcp-tests -v
+cd implementation
 .venv/bin/python -m pytest -q
 ```
 

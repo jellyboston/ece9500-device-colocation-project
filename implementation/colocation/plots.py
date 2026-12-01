@@ -55,7 +55,7 @@ def plot_similarity_heatmap(scores, devices, path) -> None:
     _save(fig, path)
 
 
-def plot_bipartite_graph(graph, path) -> None:
+def plot_bipartite_graph(graph, path, *, title="Weighted device–RSSI-state graph (edge weights normalized per device)") -> None:
     devices = sorted(node for node, attrs in graph.nodes(data=True) if attrs.get("kind") == "device")
     states = sorted(set(graph.nodes) - set(devices))
     fig, ax = plt.subplots(figsize=(12, max(5, min(18, len(states) * 0.24))))
@@ -69,13 +69,13 @@ def plot_bipartite_graph(graph, path) -> None:
         ax.text(x + (0.025 if node in states else -0.025), y, label, fontsize=6, ha="left" if node in states else "right", va="center")
     if not graph:
         ax.text(0.5, 0.5, "No eligible RF-state edges", ha="center", transform=ax.transAxes)
-    ax.set_title("Weighted device–RSSI-state graph (edge weights normalized per device)")
+    ax.set_title(title)
     ax.set_xlim(-0.25, 2.1)
     ax.axis("off")
     _save(fig, path)
 
 
-def plot_similarity_graph(graph, devices, groups, path) -> None:
+def plot_similarity_graph(graph, devices, groups, path, *, title="Predicted constellations from mutual RWwR matches") -> None:
     graph = graph.copy()
     graph.add_nodes_from(devices)
     pos = nx.spring_layout(graph, seed=9500)
@@ -83,7 +83,7 @@ def plot_similarity_graph(graph, devices, groups, path) -> None:
     colors = {device: palette(index % 10) for index, group in enumerate(groups) for device in group}
     fig, ax = plt.subplots(figsize=(7, 6))
     nx.draw_networkx(graph, pos, ax=ax, node_color=[colors[node] for node in graph.nodes], node_size=1400, font_size=9, edge_color="#64748b", width=2)
-    ax.set_title("Predicted constellations from mutual RWwR matches")
+    ax.set_title(title)
     ax.axis("off")
     _save(fig, path)
 

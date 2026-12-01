@@ -1,13 +1,13 @@
 # Report #1 offline analysis
 
-This package implements the RSSI-only software deliverable in the root [implementation spec](../ECE9500_Report1_Low_Level_Spec_v2.md). The [teammate guide](../Report1_README.md) describes the command flags and experiment settings. The original report environment uses Python **3.11**; Python **3.13** uses a separate NumPy pin for compatibility.
+This package implements the RSSI-only software deliverable in the [implementation spec](../report1_steering/ECE9500_Report1_Low_Level_Spec_v2.md). The [teammate guide](../Report1_README.md) describes the command flags and experiment settings. The original report environment uses Python **3.11**; Python **3.13** uses a separate NumPy pin for compatibility.
 
 ## Set up and run
 
 From the repository root:
 
 ```bash
-cd analysis
+cd implementation
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -18,7 +18,7 @@ python -m colocation.cli infer --input data/processed/synth001/observations.json
 python -m colocation.cli evaluate --predictions outputs/synth001/groups.json --truth data/processed/synth001/truth.json --out outputs/synth001/metrics.json
 ```
 
-Windows PowerShell activation: `.venv\Scripts\Activate.ps1`. On Windows, `py -3.11 -m venv .venv` selects Python 3.11. Dependencies are pinned in `requirements.txt`: Python 3.11/3.12 selects NumPy 1.26.4, while Python 3.13 selects NumPy 2.2.6. Keep commands in `analysis/`; `python -m colocation.cli --help` and each subcommand's `--help` show the accepted flags. Generated outputs, local virtual environments, caches, and private raw captures are ignored by Git.
+Windows PowerShell activation: `.venv\Scripts\Activate.ps1`. On Windows, `py -3.11 -m venv .venv` selects Python 3.11. Dependencies are pinned in `requirements.txt`: Python 3.11/3.12 selects NumPy 1.26.4, while Python 3.13 selects NumPy 2.2.6. Keep commands in `implementation/`; `python -m colocation.cli --help` and each subcommand's `--help` show the accepted flags. Generated outputs, local virtual environments, caches, and private raw captures are ignored by Git.
 
 ### Raspberry Pi 4: Debian 13, ARM64, Python 3.13
 
@@ -29,7 +29,7 @@ sudo apt update
 sudo apt install -y git python3-venv
 ```
 
-Transfer the updated project source to the Pi, then run from its `analysis/` directory:
+Transfer the updated project source to the Pi, then run from its `implementation/` directory:
 
 ```bash
 python3 -m venv .venv
@@ -47,7 +47,7 @@ To reproduce the full documented CLI workflow, generalization scenarios, and tra
 python run_report1.py
 ```
 
-This writes the machine-readable [acceptance summary](report1_evidence/acceptance_summary.json) and anonymized figures under `report1_evidence/`. Read its [evidence notes](report1_evidence/README.md) for results and limitations. It does not perform a hardware capture.
+This writes a fresh acceptance summary and anonymized figures under `implementation/report1_evidence/` (relative to the repository root). The saved [acceptance summary](experiments/four_device_rssi/synthetic_tests/report1_evidence/acceptance_summary.json) and [evidence notes](experiments/four_device_rssi/synthetic_tests/report1_evidence/README.md) are stored separately under `experiments/four_device_rssi/synthetic_tests/report1_evidence/`. It does not perform a hardware capture.
 
 ## Data flow
 
@@ -133,6 +133,6 @@ For empty positive-pair sets, precision is 1 only when **both** predicted and tr
 
 ## Evidence and limits
 
-The tracked [`report1_evidence/`](report1_evidence/) artifacts contain anonymized software results and figures, with configuration and seeds. Full reproducible runs live in ignored `outputs/` and `data/processed/`. Tests cover schema failures, the supplied exploratory captures, exact bin boundaries, graph normalization and convergence, pairing/clique policy, arbitrary IDs/counts, missing coverage, negative controls, and source equivalence.
+The tracked [`experiments/four_device_rssi/synthetic_tests/report1_evidence/`](experiments/four_device_rssi/synthetic_tests/report1_evidence/) artifacts contain anonymized software results and figures, with configuration and seeds. Full reproducible runs live in ignored `outputs/` and `data/processed/`. Tests cover schema failures, the supplied exploratory captures, exact bin boundaries, graph normalization and convergence, pairing/clique policy, arbitrary IDs/counts, missing coverage, negative controls, and source equivalence.
 
 Successful synthetic grouping demonstrates this implementation on a designed model. Controlled hardware measurements are still required to test RF colocation. Physical proximity does not establish common ownership, and observable device groups do not establish total crowd size.

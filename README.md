@@ -25,7 +25,7 @@ Project Root
 
 ## Report #1 offline analysis
 
-See [Report1_README.md](Report1_README.md) for Python setup, synthetic experiments, controlled-capture file ingestion, and evaluation. Developer notes are in [analysis/README.md](analysis/README.md).
+See [Report1_README.md](Report1_README.md) for Python setup, synthetic experiments, controlled-capture file ingestion, and evaluation. Developer notes are in [implementation/README.md](implementation/README.md).
 
 ## Pi-Integration
 
@@ -39,10 +39,10 @@ logger to the actual hotspot channel.
 From the repository root on the Pi:
 
 ```bash
-analysis/.venv/bin/python wisniff/tools/csi_data.py \
+implementation/.venv/bin/python wisniff/tools/csi_data.py \
   --transport tcp --protocol rssi-labeled-v1 \
   --host 0.0.0.0 --port 9000 --receiver-id RX1 --channel 1 \
-  --headless --output-dir analysis/data/raw
+  --headless --output-dir implementation/data/raw
 ```
 
 For simultaneous Uno movement notifications, append `--uno-port UNO_PORT
