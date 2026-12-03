@@ -1,0 +1,1 @@
+{"trial_id":"dec2t3_3poses_20261202-231304","source_file":"raw_RX1.log,raw_UNO.log","total_rows":21310,"accepted_rows":21310,"excluded_rows":0,"counts_by_reason":{},"per_pose_counts":{"0":1875,"3":1406,"7":2544,"11":1465},"warnings":["RX1: 21292 rows had no checksum; only structural checks applied"]}
