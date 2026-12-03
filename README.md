@@ -6,7 +6,7 @@ Course project for ECE 9500 taught by Professor Tara Boroushaki FA 2026. Project
 To ssh: `xrpi4@10.66.56.138`  
 When asked for password: `wvkbd`
 
-`yale@10.65.89.63`
+`yale@10.66.183.79` 
 `9500pass`
 
 
