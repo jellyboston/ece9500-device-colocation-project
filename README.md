@@ -6,6 +6,9 @@ Course project for ECE 9500 taught by Professor Tara Boroushaki FA 2026. Project
 To ssh: `xrpi4@10.66.56.138`  
 When asked for password: `wvkbd`
 
+`yale@10.65.89.63`
+`9500pass`
+
 
 ## Setting up ESP32
 Install and setup Platformio following the [tutorial](https://docs.platformio.org/en/stable/integration/ide/vscode.html). Then open a project using the WiSniff folder. It may take ages to setup. This is normal. Just let it run it's course. Afterwards, all should be setup.  
