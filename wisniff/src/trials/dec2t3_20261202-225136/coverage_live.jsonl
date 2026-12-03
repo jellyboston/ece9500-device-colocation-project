@@ -1,0 +1,12 @@
+{"pose": "0", "capture_s": 13.0, "extended_s": 2.0, "counts": {"ESP": 1010, "LAP1": 38, "PH1": 306, "PH2": 83, "TB": 12}, "warnings": []}
+{"pose": "1", "capture_s": 11.0, "extended_s": 0.0, "counts": {"ESP": 1050, "LAP1": 59, "PH2": 590, "TB": 23, "PH1": 35}, "warnings": []}
+{"pose": "2", "capture_s": 11.0, "extended_s": 0.0, "counts": {"ESP": 1029, "TB": 27, "LAP1": 34, "PH2": 1036, "PH1": 244}, "warnings": []}
+{"pose": "3", "capture_s": 19.0, "extended_s": 8.0, "counts": {"ESP": 1836, "TB": 13, "LAP1": 57, "PH1": 73, "PH2": 152}, "warnings": []}
+{"pose": "4", "capture_s": 15.0, "extended_s": 4.0, "counts": {"ESP": 1493, "PH2": 452, "TB": 15, "LAP1": 52, "PH1": 10}, "warnings": []}
+{"pose": "5", "capture_s": 21.0, "extended_s": 10.0, "counts": {"ESP": 2011, "LAP1": 68, "PH2": 518, "TB": 9, "PH1": 8}, "warnings": ["below 10 packets: PH1=8, TB=9"]}
+{"pose": "6", "capture_s": 19.0, "extended_s": 8.0, "counts": {"ESP": 1837, "TB": 43, "LAP1": 84, "PH2": 406, "PH1": 34}, "warnings": []}
+{"pose": "7", "capture_s": 21.0, "extended_s": 10.0, "counts": {"ESP": 2125, "LAP1": 72, "PH1": 29, "TB": 4, "PH2": 147}, "warnings": ["below 10 packets: TB=4"]}
+{"pose": "8", "capture_s": 11.0, "extended_s": 0.0, "counts": {"ESP": 1095, "PH1": 34, "TB": 10, "PH2": 211, "LAP1": 39}, "warnings": ["ESP RSSI drifted -4.0 dB (moving?)"]}
+{"pose": "9", "capture_s": 15.0, "extended_s": 4.0, "counts": {"ESP": 1519, "PH2": 460, "LAP1": 664, "PH1": 21, "TB": 15}, "warnings": []}
+{"pose": "10", "capture_s": 17.0, "extended_s": 6.0, "counts": {"ESP": 1703, "PH2": 574, "LAP1": 1810, "PH1": 77, "TB": 14}, "warnings": []}
+{"pose": "11", "capture_s": 11.0, "extended_s": 0.0, "counts": {"ESP": 1097, "LAP1": 1590, "TB": 19, "PH2": 59, "PH1": 237}, "warnings": []}

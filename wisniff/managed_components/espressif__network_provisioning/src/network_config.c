@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2018-2024 Espressif Systems (Shanghai) CO LTD
+ * SPDX-FileCopyrightText: 2018-2025 Espressif Systems (Shanghai) CO LTD
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -29,7 +29,7 @@ static esp_err_t cmd_set_config_handler(NetworkConfigPayload *req,
                                         NetworkConfigPayload *resp, void *priv_data);
 
 static esp_err_t cmd_apply_config_handler(NetworkConfigPayload *req,
-        NetworkConfigPayload *resp, void *priv_data);
+                                          NetworkConfigPayload *resp, void *priv_data);
 
 static network_prov_config_cmd_t cmd_table[] = {
     {
@@ -104,7 +104,7 @@ static esp_err_t cmd_get_status_handler(NetworkConfigPayload *req,
 
                     connected->bssid.len  = sizeof(resp_data.conn_info.bssid);
                     connected->bssid.data = (uint8_t *) strndup(resp_data.conn_info.bssid,
-                                            sizeof(resp_data.conn_info.bssid));
+                                                                sizeof(resp_data.conn_info.bssid));
                     if (connected->bssid.data == NULL) {
                         free(connected->ip4_addr);
                         free(connected);
@@ -133,6 +133,19 @@ static esp_err_t cmd_get_status_handler(NetworkConfigPayload *req,
                     } else if (resp_data.fail_reason == NETWORK_PROV_WIFI_STA_AP_NOT_FOUND) {
                         resp_payload->wifi_fail_reason = WIFI_CONNECT_FAILED_REASON__WifiNetworkNotFound;
                     }
+                } else if (resp_data.wifi_state == NETWORK_PROV_WIFI_STA_CONN_ATTEMPT_FAILED) {
+                    resp_payload->wifi_sta_state = WIFI_STATION_STATE__Connecting;
+                    resp_payload->state_case = RESP_GET_WIFI_STATUS__STATE_ATTEMPT_FAILED;
+                    WifiAttemptFailed *attempt_failed = (WifiAttemptFailed *)(
+                                                            calloc(1, sizeof(WifiAttemptFailed)));
+                    if (!attempt_failed) {
+                        free(resp_payload);
+                        ESP_LOGE(TAG, "Error allocating memory");
+                        return ESP_ERR_NO_MEM;
+                    }
+                    wifi_attempt_failed__init(attempt_failed);
+                    attempt_failed->attempts_remaining = resp_data.connecting_info.attempts_remaining;
+                    resp_payload->attempt_failed = attempt_failed;
                 }
                 resp_payload->status = STATUS__Success;
             } else {
@@ -233,6 +246,13 @@ static esp_err_t cmd_set_config_handler(NetworkConfigPayload *req,
             return ESP_ERR_NO_MEM;
         }
         resp_set_wifi_config__init(resp_payload);
+
+        if (req->payload_case != NETWORK_CONFIG_PAYLOAD__PAYLOAD_CMD_SET_WIFI_CONFIG || !req->cmd_set_wifi_config) {
+            ESP_LOGE(TAG, "Invalid set WiFi config command");
+            resp->resp_set_wifi_config = resp_payload;
+            return ESP_ERR_INVALID_ARG;
+        }
+
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
         network_prov_config_set_wifi_data_t req_data;
         memset(&req_data, 0, sizeof(req_data));
@@ -253,7 +273,7 @@ static esp_err_t cmd_set_config_handler(NetworkConfigPayload *req,
         } else {
             /* The received SSID and Passphrase are not NULL terminated so
              * we memcpy over zeroed out arrays. Above length checks ensure
-             * that there is atleast 1 extra byte for null termination */
+             * that there is at least 1 extra byte for null termination */
             memcpy(req_data.ssid, req->cmd_set_wifi_config->ssid.data,
                    req->cmd_set_wifi_config->ssid.len);
             memcpy(req_data.password, req->cmd_set_wifi_config->passphrase.data,
@@ -279,20 +299,28 @@ static esp_err_t cmd_set_config_handler(NetworkConfigPayload *req,
             return ESP_ERR_NO_MEM;
         }
         resp_set_thread_config__init(resp_payload);
+
+        if (req->payload_case != NETWORK_CONFIG_PAYLOAD__PAYLOAD_CMD_SET_THREAD_CONFIG || !req->cmd_set_thread_config) {
+            ESP_LOGE(TAG, "Invalid set Thread config command");
+            resp->resp_set_thread_config = resp_payload;
+            return ESP_ERR_INVALID_ARG;
+        }
+
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
         network_prov_config_set_thread_data_t req_data;
         memset(&req_data, 0, sizeof(req_data));
         resp_payload->status = STATUS__InvalidArgument;
         if (req->cmd_set_thread_config->dataset.len > sizeof(req_data.dataset)) {
             ESP_LOGD(TAG, "Received invalid dataset");
-        }
-        memcpy(req_data.dataset, req->cmd_set_thread_config->dataset.data,
-               req->cmd_set_thread_config->dataset.len);
-        req_data.length = req->cmd_set_thread_config->dataset.len;
-        if (h->thread_set_config_handler(&req_data, &h->ctx) == ESP_OK) {
-            resp_payload->status = STATUS__Success;
         } else {
-            resp_payload->status = STATUS__InternalError;
+            memcpy(req_data.dataset, req->cmd_set_thread_config->dataset.data,
+                   req->cmd_set_thread_config->dataset.len);
+            req_data.length = req->cmd_set_thread_config->dataset.len;
+            if (h->thread_set_config_handler(&req_data, &h->ctx) == ESP_OK) {
+                resp_payload->status = STATUS__Success;
+            } else {
+                resp_payload->status = STATUS__InternalError;
+            }
         }
 #else // CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
         resp_payload->status = STATUS__InvalidArgument;
@@ -304,7 +332,7 @@ static esp_err_t cmd_set_config_handler(NetworkConfigPayload *req,
 }
 
 static esp_err_t cmd_apply_config_handler(NetworkConfigPayload *req,
-        NetworkConfigPayload *resp, void  *priv_data)
+                                          NetworkConfigPayload *resp, void  *priv_data)
 {
     ESP_LOGD(TAG, "Enter cmd_apply_config_handler");
     network_prov_config_handlers_t *h = (network_prov_config_handlers_t *) priv_data;
@@ -370,6 +398,9 @@ static void network_prov_config_command_cleanup(NetworkConfigPayload *resp, void
 
     switch (resp->msg) {
     case NETWORK_CONFIG_MSG_TYPE__TypeRespGetWifiStatus: {
+        if (!resp->resp_get_wifi_status) {
+            break;
+        }
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
         switch (resp->resp_get_wifi_status->wifi_sta_state) {
         case WIFI_STATION_STATE__Connecting:
@@ -398,6 +429,9 @@ static void network_prov_config_command_cleanup(NetworkConfigPayload *resp, void
     }
     break;
     case NETWORK_CONFIG_MSG_TYPE__TypeRespGetThreadStatus: {
+        if (!resp->resp_get_thread_status) {
+            break;
+        }
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
         switch (resp->resp_get_thread_status->thread_state) {
         case THREAD_NETWORK_STATE__Attaching:
@@ -443,7 +477,7 @@ static void network_prov_config_command_cleanup(NetworkConfigPayload *resp, void
 }
 
 static esp_err_t network_prov_config_command_dispatcher(NetworkConfigPayload *req,
-        NetworkConfigPayload *resp, void *priv_data)
+                                                        NetworkConfigPayload *resp, void *priv_data)
 {
     esp_err_t ret;
 
@@ -465,7 +499,7 @@ static esp_err_t network_prov_config_command_dispatcher(NetworkConfigPayload *re
 }
 
 esp_err_t network_prov_config_data_handler(uint32_t session_id, const uint8_t *inbuf, ssize_t inlen,
-        uint8_t **outbuf, ssize_t *outlen, void *priv_data)
+                                           uint8_t **outbuf, ssize_t *outlen, void *priv_data)
 {
     NetworkConfigPayload *req;
     NetworkConfigPayload resp;
@@ -478,28 +512,35 @@ esp_err_t network_prov_config_data_handler(uint32_t session_id, const uint8_t *i
     }
 
     network_config_payload__init(&resp);
+    /* Validate req->msg before arithmetic to avoid signed overflow on attacker-controlled
+     * wire values. For unknown commands the dispatcher returns ESP_FAIL without calling
+     * any handler, so nothing is allocated and resp.msg = 0 is safe for cleanup. */
+    if (lookup_cmd_handler(req->msg) >= 0) {
+        resp.msg = req->msg + 1;
+    }
     ret = network_prov_config_command_dispatcher(req, &resp, priv_data);
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Proto command dispatcher error %d", ret);
-        return ESP_FAIL;
+        ret = ESP_FAIL;
+        goto exit;
     }
-
-    resp.msg = req->msg + 1; /* Response is request + 1 */
-    network_config_payload__free_unpacked(req, NULL);
 
     *outlen = network_config_payload__get_packed_size(&resp);
     if (*outlen <= 0) {
         ESP_LOGE(TAG, "Invalid encoding for response");
-        return ESP_FAIL;
+        ret = ESP_FAIL;
+        goto exit;
     }
 
     *outbuf = (uint8_t *) malloc(*outlen);
     if (!*outbuf) {
         ESP_LOGE(TAG, "System out of memory");
-        return ESP_ERR_NO_MEM;
+        ret = ESP_ERR_NO_MEM;
+        goto exit;
     }
     network_config_payload__pack(&resp, *outbuf);
+exit:
+    network_config_payload__free_unpacked(req, NULL);
     network_prov_config_command_cleanup(&resp, priv_data);
-
-    return ESP_OK;
+    return ret;
 }

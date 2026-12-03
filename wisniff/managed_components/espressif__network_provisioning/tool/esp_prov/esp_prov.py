@@ -40,9 +40,9 @@ def on_except(err):
         print(err)
 
 
-def get_security(secver, username, password, pop='', verbose=False):
+def get_security(secver, sec_patch_ver, username, password, pop='', verbose=False):
     if secver == 2:
-        return security.Security2(username, password, verbose)
+        return security.Security2(sec_patch_ver, username, password, verbose)
     elif secver == 1:
         return security.Security1(pop, verbose)
     elif secver == 0:
@@ -59,7 +59,7 @@ def get_thread_dataset_tlvs(network_info, network_key):
     return dataset_tlvs
 
 
-async def get_transport(sel_transport, service_name):
+async def get_transport(sel_transport, service_name, ble_adapter=transport.DEFAULT_BLE_ADAPTER):
     try:
         tp = None
         if (sel_transport in ['softap', 'httpd']):
@@ -76,7 +76,7 @@ async def get_transport(sel_transport, service_name):
             # will fallback to using the provided UUIDs instead
             nu_lookup = {'prov-session': 'ff51', 'prov-config': 'ff52', 'proto-ver': 'ff53'}
             tp = transport.Transport_BLE(service_uuid='021a9004-0382-4aea-bff4-6b3f1c5adfb4',
-                                         nu_lookup=nu_lookup)
+                                         nu_lookup=nu_lookup, ble_adapter=ble_adapter)
             await tp.connect(devname=service_name)
         elif (sel_transport == 'console'):
             tp = transport.Transport_Console()
@@ -157,6 +157,27 @@ async def get_version(tp):
         on_except(e)
         response = ''
     return response
+
+
+async def get_sec_patch_ver(tp, verbose=False):
+    response = await get_version(tp)
+
+    if verbose:
+        print('proto-ver response : ', response)
+
+    try:
+        # Interpret this as JSON structure containing
+        # information with security version information
+        info = json.loads(response)
+        try:
+            sec_patch_ver = info['prov']['sec_patch_ver']
+        except KeyError:
+            sec_patch_ver = 0
+        return sec_patch_ver
+
+    except ValueError:
+        # If decoding as JSON fails, we assume default patch level
+        return 0
 
 
 async def establish_session(tp, sec):
@@ -533,6 +554,11 @@ async def main():
 
     parser.add_argument('-v','--verbose', help='Increase output verbosity', action='store_true')
 
+    parser.add_argument('--ble_adapter', dest='ble_adapter', type=str, default=transport.DEFAULT_BLE_ADAPTER,
+                        help=desc_format(
+                            f'HCI adapter to use for BLE (default: {transport.DEFAULT_BLE_ADAPTER}).',
+                            'Use with vhci_bridge for emulated devices, e.g. --ble_adapter hci1'))
+
     args = parser.parse_args()
 
     if args.secver == 2 and args.sec2_gen_cred:
@@ -543,11 +569,12 @@ async def main():
         security.sec2_gen_salt_verifier(args.sec2_usr, args.sec2_pwd, args.sec2_salt_len)
         sys.exit()
 
-    obj_transport = await get_transport(args.mode.lower(), args.name)
+    obj_transport = await get_transport(args.mode.lower(), args.name, args.ble_adapter)
     if obj_transport is None:
         raise RuntimeError('Failed to establish connection')
 
     try:
+        sec_patch_ver = 0
         # If security version not specified check in capabilities
         if args.secver is None:
             # First check if capabilities are supported or not
@@ -569,13 +596,14 @@ async def main():
                 args.sec1_pop = ''
 
         if (args.secver == 2):
+            sec_patch_ver = await get_sec_patch_ver(obj_transport, args.verbose)
             if len(args.sec2_usr) == 0:
                 args.sec2_usr = input('Security Scheme 2 - SRP6a Username required: ')
             if len(args.sec2_pwd) == 0:
                 prompt_str = 'Security Scheme 2 - SRP6a Password required: '
                 args.sec2_pwd = getpass(prompt_str)
 
-        obj_security = get_security(args.secver, args.sec2_usr, args.sec2_pwd, args.sec1_pop, args.verbose)
+        obj_security = get_security(args.secver, sec_patch_ver, args.sec2_usr, args.sec2_pwd, args.sec1_pop, args.verbose)
         if obj_security is None:
             raise ValueError('Invalid Security Version')
 
@@ -593,7 +621,7 @@ async def main():
 
         if await has_capability(obj_transport, 'thread_prov'):
             if args.reset:
-                print('==== Reseting Thread====')
+                print('==== Resetting Thread====')
                 await reset_thread(obj_transport, obj_security)
                 sys.exit()
 
@@ -659,7 +687,7 @@ async def main():
                 print('The device might be using previous wifi_provisioning in ESP-IDF')
 
             if args.reset:
-                print('==== Reseting WiFi====')
+                print('==== Resetting WiFi====')
                 await reset_wifi(obj_transport, obj_security)
                 sys.exit()
 

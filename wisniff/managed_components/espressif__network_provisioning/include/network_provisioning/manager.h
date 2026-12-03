@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2019-2024 Espressif Systems (Shanghai) CO LTD
+ * SPDX-FileCopyrightText: 2019-2025 Espressif Systems (Shanghai) CO LTD
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -41,6 +41,13 @@ typedef enum {
      */
     NETWORK_PROV_START,
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
+    /**
+     * Emitted before accepting the wifi credentials to
+     * set the wifi configurations according to requirement.
+     * NOTE - In this case event_data shall be populated with a pointer to `wifi_config_t`.
+     */
+    NETWORK_PROV_SET_WIFI_STA_CONFIG,
+
     /**
      * Emitted when Wi-Fi AP credentials are received via `protocomm`
      * endpoint `network_config`. The event data in this case is a pointer
@@ -120,6 +127,17 @@ typedef struct {
 } network_prov_event_handler_t;
 
 /**
+ * @brief   Structure holding the configuration related to Wi-Fi provisioning
+ */
+typedef struct {
+    /**
+     * Maximum number of allowed connection attempts for Wi-Fi. If value 0
+     * same as legacy behavior of infinite connection attempts.
+     */
+    uint32_t wifi_conn_attempts;
+} network_prov_wifi_conn_cfg_t;
+
+/**
  * @brief Event handler can be set to none if not used
  */
 #define NETWORK_PROV_EVENT_HANDLER_NONE { \
@@ -142,38 +160,38 @@ typedef struct network_prov_scheme {
      * start the provisioning service associated with a protocomm instance
      * and a scheme specific configuration
      */
-    esp_err_t (*prov_start) (protocomm_t *pc, void *config);
+    esp_err_t (*prov_start)(protocomm_t *pc, void *config);
 
     /**
      * Function which is to be called by the manager to stop the
      * provisioning service previously associated with a protocomm instance
      */
-    esp_err_t (*prov_stop) (protocomm_t *pc);
+    esp_err_t (*prov_stop)(protocomm_t *pc);
 
     /**
      * Function which is to be called by the manager to generate
      * a new configuration for the provisioning service, that is
      * to be passed to prov_start()
      */
-    void *(*new_config) (void);
+    void *(*new_config)(void);
 
     /**
      * Function which is to be called by the manager to delete a
      * configuration generated using new_config()
      */
-    void (*delete_config) (void *config);
+    void (*delete_config)(void *config);
 
     /**
      * Function which is to be called by the manager to set the
      * service name and key values in the configuration structure
      */
-    esp_err_t (*set_config_service) (void *config, const char *service_name, const char *service_key);
+    esp_err_t (*set_config_service)(void *config, const char *service_name, const char *service_key);
 
     /**
      * Function which is to be called by the manager to set a protocomm endpoint
      * with an identifying name and UUID in the configuration structure
      */
-    esp_err_t (*set_config_endpoint) (void *config, const char *endpoint_name, uint16_t uuid);
+    esp_err_t (*set_config_endpoint)(void *config, const char *endpoint_name, uint16_t uuid);
 
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
     /**
@@ -185,6 +203,57 @@ typedef struct network_prov_scheme {
     wifi_mode_t wifi_mode;
 #endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
 } network_prov_scheme_t;
+
+/**
+ * @brief   Operating mode of the provisioning manager
+ */
+typedef enum {
+    /**
+     * Full provisioning mode (default, backward compatible).
+     * The manager registers all provisioning endpoints (prov-session, proto-ver,
+     * prov-config, prov-scan, prov-ctrl) and runs the full provisioning state
+     * machine.
+     */
+    NETWORK_PROV_MODE_FULL = 0,
+
+    /**
+     * Session-only mode: the provisioning transport is kept alive after
+     * provisioning completes (and on already-provisioned boots) so that
+     * the application can reuse the protocomm session for its own purposes.
+     * Only prov-session and proto-ver are registered by default; no
+     * provisioning endpoints or state machine are active.
+     *
+     * Call network_prov_mgr_enable_provisioning() between init() and
+     * start_provisioning() to optionally layer provisioning on top.
+     *
+     * Without it, network_prov_mgr_start_provisioning() only brings the
+     * transport up: NETWORK_PROV_START is delivered, the state machine is
+     * idle right away (network_prov_mgr_wait() returns at once and
+     * network_prov_mgr_is_sm_idle() is true) and NETWORK_PROV_END is never
+     * sent.
+     *
+     * With it, any non-blocking stop (auto-stop on completion,
+     * network_prov_mgr_done(), network_prov_mgr_stop_provisioning()) ends the
+     * provisioning state machine and removes the provisioning endpoints and
+     * capabilities, but keeps the transport and the protocomm session running.
+     *
+     * In both cases application endpoints can still be added and removed with
+     * network_prov_mgr_endpoint_register() / network_prov_mgr_endpoint_unregister().
+     * Only network_prov_mgr_deinit() tears the transport down. While the
+     * transport is alive, network_prov_mgr_start_provisioning(),
+     * network_prov_mgr_enable_provisioning() and network_prov_mgr_set_app_info()
+     * return ESP_ERR_INVALID_STATE, so provisioning again requires deinit()
+     * followed by init().
+     *
+     * Capabilities such as no_pop/no_sec are still set automatically based
+     * on the security parameters passed to start_provisioning(). Provisioning
+     * capabilities (wifi_scan, wifi_prov, etc.) are added only if
+     * enable_provisioning() has been called.
+     *
+     * Only supported with the BLE scheme (network_prov_scheme_ble).
+     */
+    NETWORK_PROV_MODE_SESSION_ONLY,
+} network_prov_mode_t;
 
 /**
  * @brief   Structure for specifying the manager configuration
@@ -215,6 +284,22 @@ typedef struct {
      * specific behavior. Use NETWORK_PROV_EVENT_HANDLER_NONE when not used.
      */
     network_prov_event_handler_t app_event_handler;
+#ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
+    /**
+     * This config holds the Wi-Fi provisioning related configurations.
+     */
+    network_prov_wifi_conn_cfg_t network_prov_wifi_conn_cfg;
+#endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
+
+    /**
+     * Operating mode. Set to NETWORK_PROV_MODE_SESSION_ONLY to keep the
+     * transport alive after provisioning for application reuse of the
+     * protocomm session. Default (0) = NETWORK_PROV_MODE_FULL.
+     *
+     * Deliberately the last field, so that existing positional initializers
+     * of this structure keep working.
+     */
+    network_prov_mode_t mode;
 } network_prov_mgr_config_t;
 
 /**
@@ -245,6 +330,9 @@ typedef enum network_prov_security {
      *  + AES-GCM encryption/decryption
      */
     NETWORK_PROV_SECURITY_2 = 2
+#endif
+#if !CONFIG_ESP_PROTOCOMM_SUPPORT_SECURITY_VERSION_0 && !CONFIG_ESP_PROTOCOMM_SUPPORT_SECURITY_VERSION_1 && !CONFIG_ESP_PROTOCOMM_SUPPORT_SECURITY_VERSION_2
+#error "All of the protocomm security versions are disabled. Make sure to enable at least one security version."
 #endif
 } network_prov_security_t;
 
@@ -289,8 +377,13 @@ esp_err_t network_prov_mgr_init(network_prov_mgr_config_t config);
  * If provisioning service is  still active when this API is called,
  * it first stops the service, hence emitting NETWORK_PROV_END, and
  * then performs the de-initialization
+ *
+ * @return
+ *  - ESP_OK         : Success
+ *  - ESP_FAIL       : Failed to post event NETWORK_PROV_DEINIT or NETWORK_PROV_END
+ *  - ESP_ERR_NO_MEM : Out of memory (as may be returned by esp_event_post)
  */
-void network_prov_mgr_deinit(void);
+esp_err_t network_prov_mgr_deinit(void);
 
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
 /**
@@ -362,6 +455,10 @@ bool network_prov_mgr_is_sm_idle(void);
  *
  * Event NETWORK_PROV_START is emitted right after provisioning starts without failure
  *
+ * In NETWORK_PROV_MODE_SESSION_ONLY without network_prov_mgr_enable_provisioning()
+ * only the transport is started: the state machine is idle as soon as this
+ * returns and NETWORK_PROV_END is never emitted (see network_prov_mode_t).
+ *
  * @note   This API will start provisioning service even if device is found to be
  *         already provisioned, i.e. network_prov_mgr_is_wifi_provisioned() yields true
  *
@@ -379,6 +476,9 @@ bool network_prov_mgr_is_sm_idle(void);
  *                          and network_prov_security2_params_t for protocomm security 2 respectively.
  *                          This pointer and its contents should be valid till the provisioning service is
  *                          running and has not been stopped or de-inited.
+ *                          In NETWORK_PROV_MODE_SESSION_ONLY the security handler keeps
+ *                          serving new sessions after provisioning stops, so the
+ *                          parameters must stay valid until network_prov_mgr_deinit().
  * @param[in] service_name  Unique name of the service. This translates to:
  *                              - Wi-Fi SSID when provisioning mode is softAP
  *                              - Device name when provisioning mode is BLE
@@ -390,7 +490,8 @@ bool network_prov_mgr_is_sm_idle(void);
  * @return
  *  - ESP_OK      : Provisioning started successfully
  *  - ESP_FAIL    : Failed to start provisioning service
- *  - ESP_ERR_INVALID_STATE : Provisioning manager not initialized or already started
+ *  - ESP_ERR_INVALID_STATE : Provisioning manager not initialized or already started,
+ *                            or the transport is kept alive in NETWORK_PROV_MODE_SESSION_ONLY
  */
 esp_err_t network_prov_mgr_start_provisioning(network_prov_security_t security, const void *network_prov_sec_params, const char *service_name, const char *service_key);
 
@@ -489,13 +590,52 @@ esp_err_t network_prov_mgr_disable_auto_stop(uint32_t cleanup_delay);
  *
  * @return
  *  - ESP_OK : Success
- *  - ESP_ERR_INVALID_STATE : Manager not initialized or
- *                            provisioning service already started
+ *  - ESP_ERR_INVALID_STATE : Manager not initialized, provisioning service
+ *                            already started, or the transport is kept alive
+ *                            in NETWORK_PROV_MODE_SESSION_ONLY
  *  - ESP_ERR_NO_MEM : Failed to allocate memory for version string
- *  - ESP_ERR_INVALID_ARG : Null argument
+ *  - ESP_ERR_INVALID_ARG : Null argument, or a string that is not valid UTF-8
  */
 esp_err_t network_prov_mgr_set_app_info(const char *label, const char *version,
                                         const char **capabilities, size_t total_capabilities);
+
+/**
+ * @brief   Enable provisioning endpoints in SESSION_ONLY mode
+ *
+ * In NETWORK_PROV_MODE_SESSION_ONLY, the manager does not register the
+ * provisioning endpoints (prov-config, prov-scan, prov-ctrl) or run the
+ * provisioning state machine by default. Call this API between
+ * network_prov_mgr_init() and network_prov_mgr_start_provisioning() to
+ * opt-in to full provisioning on this boot.
+ *
+ * After this call, start_provisioning() behaves identically to
+ * NETWORK_PROV_MODE_FULL: it registers all provisioning handlers, adds
+ * wifi_scan/wifi_prov capabilities to proto-ver, and runs the state machine.
+ *
+ * Has no effect (returns ESP_OK) in NETWORK_PROV_MODE_FULL, since
+ * provisioning is always enabled in that mode.
+ *
+ * Must be called while the manager is in the idle state (after init, before
+ * start_provisioning). Once the transport has been started, or is being kept
+ * alive after a stop, it is too late: deinit() and init() again first.
+ *
+ * @return
+ *  - ESP_OK              : Success
+ *  - ESP_ERR_INVALID_STATE : Manager not initialized, already started, or the
+ *                            transport from an earlier session is still alive
+ */
+esp_err_t network_prov_mgr_enable_provisioning(void);
+
+/**
+ * @brief   Get the provisioning manager mode configured at initialization
+ *
+ * May be called from any provisioning event handler, including NETWORK_PROV_DEINIT
+ * (where the manager context has already been freed). In that case the cached
+ * mode from the last initialization is returned.
+ *
+ * @return  NETWORK_PROV_MODE_FULL or NETWORK_PROV_MODE_SESSION_ONLY
+ */
+network_prov_mode_t network_prov_mgr_get_mode(void);
 
 /**
  * @brief   Create an additional endpoint and allocate internal resources for it
@@ -520,6 +660,13 @@ esp_err_t network_prov_mgr_set_app_info(const char *label, const char *version,
  *
  * @param[in] ep_name  unique name of the endpoint
  *
+ * @note    In NETWORK_PROV_MODE_SESSION_ONLY, endpoints must be created before
+ *          the first call to network_prov_mgr_start_provisioning(). The transport
+ *          takes its endpoint table when it starts and keeps running after
+ *          provisioning stops, so this API fails while the session is alive.
+ *          Only endpoints created before the start can be registered or
+ *          unregistered later.
+ *
  * @return
  *  - ESP_OK      : Success
  *  - ESP_FAIL    : Failure
@@ -543,6 +690,10 @@ esp_err_t network_prov_mgr_endpoint_create(const char *ep_name);
  *          because once Wi-Fi/Thread configuration finishes the provisioning service is
  *          stopped and hence all endpoints are unregistered
  *
+ * @note    In NETWORK_PROV_MODE_SESSION_ONLY the endpoints stay registered after
+ *          provisioning stops, and this API can also be called on the kept-alive
+ *          session, for endpoints created before the transport was started
+ *
  * @param[in] ep_name   Name of the endpoint
  * @param[in] handler   Endpoint handler function
  * @param[in] user_ctx  User data
@@ -552,8 +703,8 @@ esp_err_t network_prov_mgr_endpoint_create(const char *ep_name);
  *  - ESP_FAIL    : Failure
  */
 esp_err_t network_prov_mgr_endpoint_register(const char *ep_name,
-        protocomm_req_handler_t handler,
-        void *user_ctx);
+                                             protocomm_req_handler_t handler,
+                                             void *user_ctx);
 
 /**
  * @brief   Unregister the handler for an endpoint
@@ -753,7 +904,6 @@ esp_err_t network_prov_mgr_reset_thread_sm_state_on_failure(void);
 esp_err_t network_prov_mgr_reset_thread_sm_state_for_reprovision(void);
 
 #endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
-
 
 #ifdef __cplusplus
 }

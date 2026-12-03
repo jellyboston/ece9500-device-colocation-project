@@ -15,7 +15,7 @@ dependencies:
     rules:
     - if: idf_version >= 5.1
     - if: target not in [linux]
-    version: '>=1.*'
+    version: '>=1.4.0'
   espressif/rmaker_common:
     version: '>=1.9.0'
   idf: '>=5.1'
@@ -25,7 +25,7 @@ documentation: https://rainmaker.espressif.com/
 issues: https://github.com/espressif/esp-rainmaker/issues
 repository: git://github.com/espressif/esp-rainmaker.git
 repository_info:
-  commit_sha: 72b8dce6d931d3aa24b62e56a2e684935409b626
+  commit_sha: 4e66bc060e82e750407833e50cba32c9ecccd911
   path: components/esp_rainmaker
 url: https://github.com/espressif/esp-rainmaker/tree/master/components/esp_rainmaker
-version: 2.2.1
+version: 2.3.0

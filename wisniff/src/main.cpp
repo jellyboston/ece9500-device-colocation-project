@@ -152,11 +152,11 @@ struct KnownDev
 static const KnownDev KNOWN[] = {
     // 7A:77:D2:97:16:FB (Hotspot) (Jake) E2:C8:65:62:81:0F (YaleSecure)
     {"LAP1", {0x7A, 0x77, 0xD2, 0x97, 0x16, 0xFB}},
-    // 30:89:4a:6f:b5:71 (Cindy) 84:B1:E2:5D:C2:96 (Dixon)
-    {"LAP2", {0x84, 0xB1, 0xE2, 0x5D, 0xC2, 0x96}},
-    // Cindy Phone: AC:C0:48:68:46:F1 (YaleSecure) Dixon (9A:BF:C5:5C:54 DB)
-    {"PH1", {0x9A, 0xBF, 0xC5, 0x5C, 0x54, 0xDB}},
-    // Jake Phone: 7A:2C:47:70:DF:C2 (YaleSecure) B6:E7:C1:32:07:D7
+    // 30:89:4a:6f:b5:71 (Cindy) 84:B1:E2:5D:C2:96 (Dixon) Jake IPad 92:1D:74:C0:B8:94
+    {"TB", {0x92, 0x1D, 0x74, 0xC0, 0xB8, 0x94}},
+    // Cindy Phone: AC:C0:48:68:46:F1 (YaleSecure) Dixon (9A:BF:C5:5C:54 DB) Will AA:96:FD:F1:41:B4
+    {"PH1", {0xAA, 0x96, 0xFD, 0xF1, 0x41, 0xB4}},
+    // Jake Phone: 7A:2C:47:70:DF:C2 (YaleSecure) B6:E7:C1:32:07:D7 
     {"PH2", {0xB6, 0xE7, 0xC1, 0x32, 0x07, 0xD7}},
     // mock "mobile" ESP32s: paste the MAC each prints at boot ("# MOCK node ...")
     {"MOCK1", {0xD8, 0x85, 0xAC, 0x60, 0x3B, 0x64}},

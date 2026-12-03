@@ -1,0 +1,7 @@
+{"pose": "0", "capture_s": 11.0, "extended_s": 0.0, "counts": {"ESP": 992, "LAP1": 73, "PH1": 461, "PH2": 61, "TB": 10}, "warnings": []}
+{"pose": "1", "capture_s": 11.0, "extended_s": 0.0, "counts": {"PH2": 251, "ESP": 1048, "PH1": 23, "LAP1": 42, "TB": 12}, "warnings": ["ESP RSSI drifted -6.0 dB (moving?)"]}
+{"pose": "3", "capture_s": 21.0, "extended_s": 10.0, "counts": {"ESP": 2069, "LAP1": 75, "PH1": 42, "PH2": 219, "TB": 8}, "warnings": ["below 10 packets: TB=8"]}
+{"pose": "5", "capture_s": 21.0, "extended_s": 10.0, "counts": {"ESP": 2124, "LAP1": 89, "PH2": 743, "PH1": 375, "TB": 6}, "warnings": ["below 10 packets: TB=6"]}
+{"pose": "7", "capture_s": 15.0, "extended_s": 4.0, "counts": {"ESP": 1478, "PH1": 10, "LAP1": 76, "TB": 10, "PH2": 384}, "warnings": []}
+{"pose": "9", "capture_s": 17.0, "extended_s": 6.0, "counts": {"ESP": 1709, "LAP1": 73, "PH2": 328, "TB": 12, "PH1": 46}, "warnings": []}
+{"pose": "11", "capture_s": 21.0, "extended_s": 10.0, "counts": {"ESP": 2146, "LAP1": 122, "PH2": 269, "PH1": 43, "TB": 4}, "warnings": ["below 10 packets: TB=4"]}

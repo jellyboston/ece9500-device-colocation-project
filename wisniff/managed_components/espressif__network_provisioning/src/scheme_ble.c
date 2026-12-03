@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2019-2024 Espressif Systems (Shanghai) CO LTD
+ * SPDX-FileCopyrightText: 2019-2025 Espressif Systems (Shanghai) CO LTD
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -22,6 +22,10 @@ static const char *TAG = "network_prov_scheme_ble";
 extern const network_prov_scheme_t network_prov_scheme_ble;
 
 static uint8_t *custom_service_uuid;
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 4, 0)
+static uint8_t *custom_ble_addr;
+static uint8_t custom_keep_ble_on;
+#endif
 
 static uint8_t *custom_manufacturer_data;
 static size_t custom_manufacturer_data_len;
@@ -40,6 +44,10 @@ static esp_err_t prov_start(protocomm_t *pc, void *config)
 
     protocomm_ble_config_t *ble_config = (protocomm_ble_config_t *) config;
 
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 4, 0)
+    ble_config->keep_ble_on = custom_keep_ble_on;
+#endif
+
 #if defined(CONFIG_NETWORK_PROV_BLE_BONDING)
     ble_config->ble_bonding = 1;
 #endif
@@ -51,6 +59,10 @@ static esp_err_t prov_start(protocomm_t *pc, void *config)
 #if defined(CONFIG_NETWORK_PROV_BLE_FORCE_ENCRYPTION)
     ble_config->ble_link_encryption = 1;
 #endif
+
+#if defined(CONFIG_NETWORK_PROV_BLE_NOTIFY)
+    ble_config->ble_notify = 1;
+#endif
     /* Start protocomm as BLE service */
     if (protocomm_ble_start(pc, ble_config) != ESP_OK) {
         ESP_LOGE(TAG, "Failed to start protocomm BLE service");
@@ -58,6 +70,34 @@ static esp_err_t prov_start(protocomm_t *pc, void *config)
     }
     return ESP_OK;
 }
+
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 4, 0)
+esp_err_t network_prov_scheme_ble_set_random_addr(const uint8_t *addr)
+{
+    if (!addr) {
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    custom_ble_addr = (uint8_t *) malloc(BLE_ADDR_LEN);
+    if (custom_ble_addr == NULL) {
+        ESP_LOGE(TAG, "Error allocating memory for random address");
+        return ESP_ERR_NO_MEM;
+    }
+
+    memcpy(custom_ble_addr, addr, BLE_ADDR_LEN);
+    return ESP_OK;
+}
+
+esp_err_t network_prov_mgr_keep_ble_on(uint8_t is_on_after_ble_stop)
+{
+    if (!is_on_after_ble_stop) {
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    custom_keep_ble_on = is_on_after_ble_stop;
+    return ESP_OK;
+}
+#endif // ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 4, 0)
 
 esp_err_t network_prov_scheme_ble_set_service_uuid(uint8_t *uuid128)
 {
@@ -142,22 +182,35 @@ static esp_err_t set_config_service(void *config, const char *service_name, cons
     /* Set manufacturer data if it is provided by app */
     if (custom_manufacturer_data) {
         size_t mfg_data_len = custom_manufacturer_data_len;
-        /* Manufacturer Data Length + 2 Byte header + BLE Device name + 2 Byte
-         * header <= 31 Bytes */
-        if (mfg_data_len > (MAX_BLE_MANUFACTURER_DATA_LEN - sizeof(ble_config->device_name) - 2)) {
-            ESP_LOGE(TAG, "Manufacturer data length is more than the max allowed size; expect truncated mfg_data ");
-            /* XXX Does it even make any sense to set truncated mfg_data ? The
-             * only reason to not return failure from here is provisioning
-             * should continue as it is with error prints for mfg_data length */
-            mfg_data_len = MAX_BLE_MANUFACTURER_DATA_LEN - sizeof(ble_config->device_name) - 2;
-        }
+        size_t dev_name_len = strnlen(ble_config->device_name, MAX_BLE_DEVNAME_LEN);
 
-        ble_config->manufacturer_data = custom_manufacturer_data;
-        ble_config->manufacturer_data_len = mfg_data_len;
+        if ((dev_name_len + 2) >= MAX_BLE_MANUFACTURER_DATA_LEN) {
+            /* No space left for manufacturer data */
+            ESP_LOGE(TAG, "No space left for Manufacturer data ");
+            ble_config->manufacturer_data = NULL;
+            ble_config->manufacturer_data_len = 0;
+        } else {
+            if ((mfg_data_len + (dev_name_len ? (dev_name_len + 2) : 0)) > MAX_BLE_MANUFACTURER_DATA_LEN) {
+                ESP_LOGE(TAG, "Manufacturer data length is more than the max allowed size; expect truncated mfg_data ");
+                /* Truncate the mfg_data to fit in the available length */
+                mfg_data_len = MAX_BLE_MANUFACTURER_DATA_LEN - (dev_name_len ? (dev_name_len + 2) : 0);
+            }
+
+            ble_config->manufacturer_data = custom_manufacturer_data;
+            ble_config->manufacturer_data_len = mfg_data_len;
+        }
     } else {
         ble_config->manufacturer_data = NULL;
         ble_config->manufacturer_data_len = 0;
     }
+
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 4, 0)
+    if (custom_ble_addr) {
+        ble_config->ble_addr = custom_ble_addr;
+    } else {
+        ble_config->ble_addr = NULL;
+    }
+#endif // ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 4, 0)
 
     return ESP_OK;
 }
@@ -183,9 +236,10 @@ static esp_err_t set_config_endpoint(void *config, const char *endpoint_name, ui
     }
 
     protocomm_ble_name_uuid_t *lookup_table = (
-                realloc(ble_config->nu_lookup, (ble_config->nu_lookup_count + 1) * sizeof(protocomm_ble_name_uuid_t)));
+                                                  realloc(ble_config->nu_lookup, (ble_config->nu_lookup_count + 1) * sizeof(protocomm_ble_name_uuid_t)));
     if (!lookup_table) {
         ESP_LOGE(TAG, "Error allocating memory for EP-UUID lookup table");
+        free(copy_ep_name);
         return ESP_ERR_NO_MEM;
     }
 
@@ -199,10 +253,10 @@ static esp_err_t set_config_endpoint(void *config, const char *endpoint_name, ui
 /* Used when both BT and BLE are not needed by application */
 void network_prov_scheme_ble_event_cb_free_btdm(void *user_data, network_prov_cb_event_t event, void *event_data)
 {
+#ifdef CONFIG_BT_CONTROLLER_ENABLED
     esp_err_t err;
     switch (event) {
     case NETWORK_PROV_INIT:
-#ifdef CONFIG_BT_CONTROLLER_ENABLED
         /* Release BT memory, as we need only BLE */
         err = esp_bt_mem_release(ESP_BT_MODE_CLASSIC_BT);
         if (err != ESP_OK) {
@@ -210,12 +264,10 @@ void network_prov_scheme_ble_event_cb_free_btdm(void *user_data, network_prov_cb
         } else {
             ESP_LOGI(TAG, "BT memory released");
         }
-#endif
         break;
 
     case NETWORK_PROV_DEINIT:
 #ifndef CONFIG_NETWORK_PROV_KEEP_BLE_ON_AFTER_PROV
-#ifdef CONFIG_BT_CONTROLLER_ENABLED
         /* Release memory used by BLE and Bluedroid host stack */
         err = esp_bt_mem_release(ESP_BT_MODE_BTDM);
         if (err != ESP_OK) {
@@ -223,21 +275,21 @@ void network_prov_scheme_ble_event_cb_free_btdm(void *user_data, network_prov_cb
         } else {
             ESP_LOGI(TAG, "BTDM memory released");
         }
-#endif
-#endif
+#endif /* !CONFIG_NETWORK_PROV_KEEP_BLE_ON_AFTER_PROV */
         break;
 
     default:
         break;
     }
+#endif /* CONFIG_BT_CONTROLLER_ENABLED */
 }
 
 /* Used when BT is not needed by application */
 void network_prov_scheme_ble_event_cb_free_bt(void *user_data, network_prov_cb_event_t event, void *event_data)
 {
+#ifdef CONFIG_BT_CONTROLLER_ENABLED
     esp_err_t err;
     switch (event) {
-#ifdef CONFIG_BT_CONTROLLER_ENABLED
     case NETWORK_PROV_INIT:
         /* Release BT memory, as we need only BLE */
         err = esp_bt_mem_release(ESP_BT_MODE_CLASSIC_BT);
@@ -246,36 +298,36 @@ void network_prov_scheme_ble_event_cb_free_bt(void *user_data, network_prov_cb_e
         } else {
             ESP_LOGI(TAG, "BT memory released");
         }
-#endif
         break;
 
     default:
         break;
     }
+#endif /* CONFIG_BT_CONTROLLER_ENABLED */
 }
 
 /* Used when BLE is not needed by application */
 void network_prov_scheme_ble_event_cb_free_ble(void *user_data, network_prov_cb_event_t event, void *event_data)
 {
-    esp_err_t err;
-    switch (event) {
-    case NETWORK_PROV_DEINIT:
-#ifndef CONFIG_NETWORK_PROV_KEEP_BLE_ON_AFTER_PROV
 #ifdef CONFIG_BT_CONTROLLER_ENABLED
+    switch (event) {
+    case NETWORK_PROV_DEINIT: {
+#ifndef CONFIG_NETWORK_PROV_KEEP_BLE_ON_AFTER_PROV
         /* Release memory used by BLE stack */
-        err = esp_bt_mem_release(ESP_BT_MODE_BLE);
+        esp_err_t err = esp_bt_mem_release(ESP_BT_MODE_BLE);
         if (err != ESP_OK) {
             ESP_LOGE(TAG, "bt_mem_release of BLE failed %d", err);
         } else {
             ESP_LOGI(TAG, "BLE memory released");
         }
-#endif
-#endif
+#endif /* !CONFIG_NETWORK_PROV_KEEP_BLE_ON_AFTER_PROV */
         break;
+    }
 
     default:
         break;
     }
+#endif /* CONFIG_BT_CONTROLLER_ENABLED */
 }
 
 const network_prov_scheme_t network_prov_scheme_ble = {

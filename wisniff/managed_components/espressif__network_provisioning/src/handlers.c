@@ -1,5 +1,5 @@
 /*
- * SPDX-FileCopyrightText: 2019-2024 Espressif Systems (Shanghai) CO LTD
+ * SPDX-FileCopyrightText: 2019-2025 Espressif Systems (Shanghai) CO LTD
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -23,6 +23,7 @@
 #include "network_provisioning/manager.h"
 #include "network_provisioning_priv.h"
 
+#if defined(CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI) || defined(CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD)
 static const char *TAG = "network_prov_handlers";
 
 /* Provide definition of network_prov_ctx_t */
@@ -40,6 +41,7 @@ static void free_network_prov_ctx(network_prov_ctx_t **ctx)
     free(*ctx);
     *ctx = NULL;
 }
+#endif
 
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
 static wifi_config_t *get_wifi_config(network_prov_ctx_t **ctx)
@@ -72,12 +74,11 @@ static esp_err_t wifi_get_status_handler(network_prov_config_get_wifi_data_t *re
         esp_netif_get_ip_info(esp_netif_get_handle_from_ifkey("WIFI_STA_DEF"), &ip_info);
         esp_ip4addr_ntoa(&ip_info.ip, resp_data->conn_info.ip_addr, sizeof(resp_data->conn_info.ip_addr));
 
-
         /* AP information to which STA is connected */
         wifi_ap_record_t ap_info;
         esp_wifi_sta_get_ap_info(&ap_info);
         memcpy(resp_data->conn_info.bssid, (char *)ap_info.bssid, sizeof(ap_info.bssid));
-        memcpy(resp_data->conn_info.ssid,  (char *)ap_info.ssid,  sizeof(ap_info.ssid));
+        memcpy(resp_data->conn_info.ssid, (char *)ap_info.ssid,  sizeof(ap_info.ssid));
         resp_data->conn_info.channel   = ap_info.primary;
         resp_data->conn_info.auth_mode = ap_info.authmode;
 
@@ -89,6 +90,10 @@ static esp_err_t wifi_get_status_handler(network_prov_config_get_wifi_data_t *re
         /* If disconnected, convey reason */
         network_prov_mgr_get_wifi_disconnect_reason(&resp_data->fail_reason);
     } else {
+        if (network_prov_mgr_get_wifi_remaining_conn_attempts(&resp_data->connecting_info.attempts_remaining) != ESP_OK) {
+            ESP_LOGW(TAG, "network provisioning manager not running");
+            return ESP_ERR_INVALID_STATE;
+        }
         ESP_LOGD(TAG, "Got state : connecting");
     }
     return ESP_OK;
@@ -240,7 +245,6 @@ static esp_err_t thread_apply_config_handler(network_prov_ctx_t **ctx)
     return ret;
 }
 #endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
-
 
 esp_err_t get_network_prov_handlers(network_prov_config_handlers_t *ptr)
 {

@@ -1,8 +1,10 @@
 /*
- * SPDX-FileCopyrightText: 2019-2024 Espressif Systems (Shanghai) CO LTD
+ * SPDX-FileCopyrightText: 2019-2025 Espressif Systems (Shanghai) CO LTD
  *
  * SPDX-License-Identifier: Apache-2.0
  */
+
+#include <sdkconfig.h>
 
 #include <string.h>
 #include <sys/param.h>
@@ -11,7 +13,8 @@
 #include <freertos/semphr.h>
 #include <freertos/task.h>
 
-#include <cJSON.h>
+#include <stdlib.h>
+#include <json_generator.h>
 
 #include <esp_log.h>
 #include <esp_err.h>
@@ -92,6 +95,16 @@ struct network_prov_info {
 /**
  * @brief  Context data for provisioning manager
  */
+/* Application information registered through network_prov_mgr_set_app_info(),
+ * kept until the version string is generated when the service starts */
+struct app_info_entry {
+    char *label;
+    char *version;
+    char **capabilities;
+    size_t total_capabilities;
+    struct app_info_entry *next;
+};
+
 struct network_prov_mgr_ctx {
     /* Provisioning manager configuration */
     network_prov_mgr_config_t mgr_config;
@@ -102,8 +115,19 @@ struct network_prov_mgr_ctx {
     /* Provisioning scheme configuration */
     void *prov_scheme_config;
 
-    /* Protocomm handle */
+    /* Protocomm handle (active while the BLE transport is running) */
     protocomm_t *pc;
+
+    /* In SESSION_ONLY mode, when provisioning stops (auto-stop, done(),
+     * stop_provisioning()), the transport is kept alive for application reuse
+     * of the protocomm session. The pc handle is moved here; only deinit()
+     * stops it. */
+    protocomm_t *session_pc;
+
+    /* True when provisioning endpoints (prov-config, prov-scan, prov-ctrl)
+     * and the state machine are active. Always true in FULL mode; set by
+     * network_prov_mgr_enable_provisioning() in SESSION_ONLY mode. */
+    bool prov_endpoints_enabled;
 
     /* Type of security to use with protocomm */
     int security;
@@ -132,8 +156,8 @@ struct network_prov_mgr_ctx {
     /* Provisioning service information */
     struct network_prov_info mgr_info;
 
-    /* Application related information in JSON format */
-    cJSON *app_info_json;
+    /* Application related information, one entry per label */
+    struct app_info_entry *app_info;
 
     /* Delay after which resources will be cleaned up asynchronously
      * upon execution of network_prov_mgr_stop_provisioning() */
@@ -157,6 +181,9 @@ struct network_prov_mgr_ctx {
     wifi_ap_record_t *ap_list[14];
     wifi_ap_record_t *ap_list_sorted[MAX_SCAN_RESULTS];
     wifi_scan_config_t scan_cfg;
+
+    /* Total number of attempts done for connecting to Wi-Fi */
+    uint32_t connection_attempts_completed;
 #endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
 
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
@@ -180,12 +207,62 @@ struct network_prov_mgr_ctx {
  * and never deleted as network_prov_mgr is a singleton */
 static SemaphoreHandle_t prov_ctx_lock = NULL;
 
+/* Mode from the last network_prov_mgr_init() call.  Kept alive across deinit so
+ * that event handlers (e.g. NETWORK_PROV_DEINIT) can still query the mode after
+ * prov_ctx has been freed. */
+static network_prov_mode_t s_mgr_mode = NETWORK_PROV_MODE_FULL;
+
 /* Pointer to provisioning context data */
 static struct network_prov_mgr_ctx *prov_ctx;
 
+/* In SESSION_ONLY mode, any non-blocking stop (auto-stop on completion,
+ * network_prov_mgr_done(), network_prov_mgr_stop_provisioning()) keeps the
+ * transport and the protocomm session alive for the application. Only the
+ * blocking stop issued by network_prov_mgr_deinit() tears it down. This is
+ * the single predicate for that decision. prov_ctx_lock must be held. */
+static bool keep_transport_on_stop(bool blocking)
+{
+    return (prov_ctx->mgr_config.mode == NETWORK_PROV_MODE_SESSION_ONLY) && !blocking;
+}
+
+/* Free the security parameters owned by the manager (the internal copy of
+ * the PoP for security 1). Must only be called once the transport that uses
+ * them has been stopped. prov_ctx_lock must be held. */
+static void free_sec_params(void)
+{
+    if (!prov_ctx->protocomm_sec_params) {
+        return;
+    }
+    if (prov_ctx->security == 1) {
+        /* In case of security 1 we keep an internal copy of "pop" */
+        uint8_t *pop = (uint8_t *)((protocomm_security1_params_t *) prov_ctx->protocomm_sec_params)->data;
+        free(pop);
+    }
+    prov_ctx->protocomm_sec_params = NULL;
+}
+
+/* Protocomm instance on which application endpoints can currently be
+ * registered or unregistered: the running provisioning service, or the
+ * session kept alive after a stop in SESSION_ONLY mode. NULL otherwise.
+ * prov_ctx_lock must be held. */
+static protocomm_t *get_active_pc(void)
+{
+    if (!prov_ctx) {
+        return NULL;
+    }
+    if (prov_ctx->prov_state > NETWORK_PROV_STATE_STARTING &&
+            prov_ctx->prov_state < NETWORK_PROV_STATE_STOPPING) {
+        return prov_ctx->pc;
+    }
+    if (prov_ctx->prov_state == NETWORK_PROV_STATE_IDLE) {
+        return prov_ctx->session_pc;
+    }
+    return NULL;
+}
+
 /* This executes registered app_event_callback for a particular event
  *
- * NOTE : By the time this fucntion returns, it is possible that
+ * NOTE : By the time this function returns, it is possible that
  * the manager got de-initialized due to a call to network_prov_mgr_deinit()
  * either inside the event callbacks or from another thread. Therefore
  * post execution of execute_event_cb(), the validity of prov_ctx must
@@ -230,6 +307,95 @@ static void execute_event_cb(network_prov_cb_event_t event_id, void *event_data,
     }
 }
 
+static void app_info_entry_free(struct app_info_entry *entry)
+{
+    for (size_t i = 0; i < entry->total_capabilities; i++) {
+        free(entry->capabilities[i]);
+    }
+    free(entry->capabilities);
+    free(entry->version);
+    free(entry->label);
+    free(entry);
+}
+
+static void app_info_free_all(struct app_info_entry *entry)
+{
+    while (entry) {
+        struct app_info_entry *next = entry->next;
+        app_info_entry_free(entry);
+        entry = next;
+    }
+}
+
+/* Write one application's entry: "<label>":{"ver":"...","cap":[...]} */
+static void app_info_write_entry(json_gen_str_t *jstr, const struct app_info_entry *entry)
+{
+    json_gen_push_object(jstr, entry->label);
+    json_gen_obj_set_string(jstr, "ver", entry->version);
+    json_gen_push_array(jstr, "cap");
+    for (size_t i = 0; i < entry->total_capabilities; i++) {
+        json_gen_arr_set_string(jstr, entry->capabilities[i]);
+    }
+    json_gen_pop_array(jstr);
+    json_gen_pop_object(jstr);
+}
+
+/* Store a copy of the application information. The caller's strings need not
+ * outlive the call. Registering a label again replaces the earlier entry. */
+static esp_err_t app_info_add(const char *label, const char *version,
+                              const char **capabilities, size_t total_capabilities)
+{
+    struct app_info_entry *entry = calloc(1, sizeof(*entry));
+    if (!entry) {
+        return ESP_ERR_NO_MEM;
+    }
+    entry->label = strdup(label);
+    entry->version = strdup(version);
+    if (total_capabilities) {
+        entry->capabilities = calloc(total_capabilities, sizeof(char *));
+    }
+    if (!entry->label || !entry->version || (total_capabilities && !entry->capabilities)) {
+        goto no_mem;
+    }
+    for (size_t i = 0; i < total_capabilities; i++) {
+        if (!capabilities[i]) {
+            continue;
+        }
+        entry->capabilities[entry->total_capabilities] = strdup(capabilities[i]);
+        if (!entry->capabilities[entry->total_capabilities]) {
+            goto no_mem;
+        }
+        entry->total_capabilities++;
+    }
+
+    /* Strings the version document cannot carry (invalid UTF-8) are the
+     * caller's error; report them here rather than at service start */
+    json_gen_str_t jstr;
+    json_gen_str_start_measure(&jstr);
+    json_gen_start_object(&jstr);
+    app_info_write_entry(&jstr, entry);
+    json_gen_end_object(&jstr);
+    if (json_gen_str_end(&jstr) < 0) {
+        app_info_entry_free(entry);
+        return ESP_ERR_INVALID_ARG;
+    }
+
+    struct app_info_entry **link = &prov_ctx->app_info;
+    while (*link && strcmp((*link)->label, label) != 0) {
+        link = &(*link)->next;
+    }
+    if (*link) {
+        entry->next = (*link)->next;
+        app_info_entry_free(*link);
+    }
+    *link = entry;
+    return ESP_OK;
+
+no_mem:
+    app_info_entry_free(entry);
+    return ESP_ERR_NO_MEM;
+}
+
 esp_err_t network_prov_mgr_set_app_info(const char *label, const char *version,
                                         const char **capabilities, size_t total_capabilities)
 {
@@ -245,26 +411,11 @@ esp_err_t network_prov_mgr_set_app_info(const char *label, const char *version,
     esp_err_t ret = ESP_FAIL;
     ACQUIRE_LOCK(prov_ctx_lock);
 
-    if (prov_ctx && prov_ctx->prov_state == NETWORK_PROV_STATE_IDLE) {
-        if (!prov_ctx->app_info_json) {
-            prov_ctx->app_info_json = cJSON_CreateObject();
-        }
-
-        cJSON *new_entry_json = cJSON_CreateObject();
-        cJSON *capabilities_json = cJSON_CreateArray();
-        cJSON_AddItemToObject(prov_ctx->app_info_json, label, new_entry_json);
-
-        /* Version ("ver") */
-        cJSON_AddStringToObject(new_entry_json, "ver", version);
-
-        /* List of capabilities ("cap") */
-        cJSON_AddItemToObject(new_entry_json, "cap", capabilities_json);
-        for (unsigned int i = 0; i < total_capabilities; i++) {
-            if (capabilities[i]) {
-                cJSON_AddItemToArray(capabilities_json, cJSON_CreateString(capabilities[i]));
-            }
-        }
-        ret = ESP_OK;
+    /* Application information is published when the service starts. Once the
+     * transport is kept alive in SESSION_ONLY mode there is no further start,
+     * so reject it rather than accept data that would never be published */
+    if (prov_ctx && prov_ctx->prov_state == NETWORK_PROV_STATE_IDLE && !prov_ctx->session_pc) {
+        ret = app_info_add(label, version, capabilities, total_capabilities);
     } else {
         ret = ESP_ERR_INVALID_STATE;
     }
@@ -273,55 +424,100 @@ esp_err_t network_prov_mgr_set_app_info(const char *label, const char *version,
     return ret;
 }
 
-static cJSON *network_prov_get_info_json(void)
+/* Write the version document: one object per registered application, then
+ * the provisioning service's own information under "prov" */
+static void network_prov_write_info_json(json_gen_str_t *jstr)
 {
-    cJSON *full_info_json = prov_ctx->app_info_json ?
-                            cJSON_Duplicate(prov_ctx->app_info_json, 1) : cJSON_CreateObject();
-    cJSON *prov_info_json = cJSON_CreateObject();
-    cJSON *prov_capabilities = cJSON_CreateArray();
+    json_gen_start_object(jstr);
+
+    for (struct app_info_entry *entry = prov_ctx->app_info; entry; entry = entry->next) {
+        app_info_write_entry(jstr, entry);
+    }
 
     /* Use label "prov" to indicate provisioning related information */
-    cJSON_AddItemToObject(full_info_json, "prov", prov_info_json);
+    json_gen_push_object(jstr, "prov");
 
     /* Version field */
-    cJSON_AddStringToObject(prov_info_json, "ver", prov_ctx->mgr_info.version);
+    json_gen_obj_set_string(jstr, "ver", prov_ctx->mgr_info.version);
 
-    cJSON_AddNumberToObject(prov_info_json, "sec_ver", prov_ctx->security);
+    /* Security field */
+    json_gen_obj_set_int(jstr, "sec_ver", (int)prov_ctx->security);
+#ifdef CONFIG_ESP_PROTOCOMM_SUPPORT_SECURITY_PATCH_VERSION
+    int sec_ver = 0;
+    uint8_t sec_patch_ver = 0;
+    protocomm_get_sec_version(prov_ctx->pc, &sec_ver, &sec_patch_ver);
+    assert(sec_ver == prov_ctx->security);
+    json_gen_obj_set_int(jstr, "sec_patch_ver", sec_patch_ver);
+#endif
+
     /* Capabilities field */
-    cJSON_AddItemToObject(prov_info_json, "cap", prov_capabilities);
+    json_gen_push_array(jstr, "cap");
 
     /* If Security / Proof of Possession is not used, indicate in capabilities */
     if (prov_ctx->mgr_info.capabilities.no_sec) {
-        cJSON_AddItemToArray(prov_capabilities, cJSON_CreateString("no_sec"));
+        json_gen_arr_set_string(jstr, "no_sec");
     } else if (prov_ctx->mgr_info.capabilities.no_pop) {
-        cJSON_AddItemToArray(prov_capabilities, cJSON_CreateString("no_pop"));
+        json_gen_arr_set_string(jstr, "no_pop");
     }
 
+    /* Provisioning capabilities — only when provisioning endpoints are active.
+     * In SESSION_ONLY mode without enable_provisioning(), these are absent. */
+    if (prov_ctx->prov_endpoints_enabled) {
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
-    /* Indicate capability for performing Wi-Fi provision */
-    cJSON_AddItemToArray(prov_capabilities, cJSON_CreateString("wifi_prov"));
-    /* Indicate capability for performing Wi-Fi scan */
-    cJSON_AddItemToArray(prov_capabilities, cJSON_CreateString("wifi_scan"));
+        /* Indicate capability for performing Wi-Fi provision */
+        json_gen_arr_set_string(jstr, "wifi_prov");
+        /* Indicate capability for performing Wi-Fi scan */
+        json_gen_arr_set_string(jstr, "wifi_scan");
 #endif
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
-    /* Indicate capability for performing Thread provision */
-    cJSON_AddItemToArray(prov_capabilities, cJSON_CreateString("thread_prov"));
-    /* Indicate capability for performing Thread scan */
-    cJSON_AddItemToArray(prov_capabilities, cJSON_CreateString("thread_scan"));
+        /* Indicate capability for performing Thread provision */
+        json_gen_arr_set_string(jstr, "thread_prov");
+        /* Indicate capability for performing Thread scan */
+        json_gen_arr_set_string(jstr, "thread_scan");
 #endif
-    return full_info_json;
+    }
+    json_gen_pop_array(jstr);
+    json_gen_pop_object(jstr);
+    json_gen_end_object(jstr);
+}
+
+/* Returns the version document in a buffer of exactly the right size, which
+ * the caller frees, or NULL if out of memory (the strings were validated when
+ * they were registered) */
+static char *network_prov_get_info_json(void)
+{
+    json_gen_str_t jstr;
+
+    json_gen_str_start_measure(&jstr);
+    network_prov_write_info_json(&jstr);
+    int len = json_gen_str_end(&jstr);
+    if (len < 0) {
+        ESP_LOGE(TAG, "Failed to generate version information (%d)", len);
+        return NULL;
+    }
+
+    char *json = malloc(len);
+    if (!json) {
+        return NULL;
+    }
+    json_gen_str_start(&jstr, json, len, NULL, NULL);
+    network_prov_write_info_json(&jstr);
+    if (json_gen_str_end(&jstr) < 0) {
+        free(json);
+        return NULL;
+    }
+    return json;
 }
 
 /* Declare the internal event handler */
 static void network_prov_mgr_event_handler_internal(void *arg, esp_event_base_t event_base,
-        int32_t event_id, void *event_data);
+                                                    int32_t event_id, void *event_data);
 
 static esp_err_t network_prov_mgr_start_service(const char *service_name, const char *service_key)
 {
     const network_prov_scheme_t *scheme = &prov_ctx->mgr_config.scheme;
     esp_err_t ret;
 
-    /* Create new protocomm instance */
     prov_ctx->pc = protocomm_new();
     if (prov_ctx->pc == NULL) {
         ESP_LOGE(TAG, "Failed to create new protocomm instance");
@@ -332,27 +528,15 @@ static esp_err_t network_prov_mgr_start_service(const char *service_name, const 
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Failed to configure service");
         protocomm_delete(prov_ctx->pc);
+        prov_ctx->pc = NULL;
         return ret;
     }
 
-    /* Start provisioning */
     ret = scheme->prov_start(prov_ctx->pc, prov_ctx->prov_scheme_config);
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Failed to start service");
         protocomm_delete(prov_ctx->pc);
-        return ret;
-    }
-
-    /* Set version information / capabilities of provisioning service and application */
-    cJSON *version_json = network_prov_get_info_json();
-    char *version_str = cJSON_Print(version_json);
-    ret = protocomm_set_version(prov_ctx->pc, "proto-ver", version_str);
-    free(version_str);
-    cJSON_Delete(version_json);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to set version endpoint");
-        scheme->prov_stop(prov_ctx->pc);
-        protocomm_delete(prov_ctx->pc);
+        prov_ctx->pc = NULL;
         return ret;
     }
 
@@ -363,7 +547,7 @@ static esp_err_t network_prov_mgr_start_service(const char *service_name, const 
                                      &protocomm_security0, NULL);
 #else
         // Enable SECURITY_VERSION_0 in Protocomm configuration menu
-        return ESP_ERR_NOT_SUPPORTED;
+        ret = ESP_ERR_NOT_SUPPORTED;
 #endif
     } else if (prov_ctx->security == 1) {
 #ifdef CONFIG_ESP_PROTOCOMM_SUPPORT_SECURITY_VERSION_1
@@ -371,7 +555,7 @@ static esp_err_t network_prov_mgr_start_service(const char *service_name, const 
                                      &protocomm_security1, prov_ctx->protocomm_sec_params);
 #else
         // Enable SECURITY_VERSION_1 in Protocomm configuration menu
-        return ESP_ERR_NOT_SUPPORTED;
+        ret = ESP_ERR_NOT_SUPPORTED;
 #endif
     } else if (prov_ctx->security == 2) {
 #ifdef CONFIG_ESP_PROTOCOMM_SUPPORT_SECURITY_VERSION_2
@@ -379,7 +563,7 @@ static esp_err_t network_prov_mgr_start_service(const char *service_name, const 
                                      &protocomm_security2, prov_ctx->protocomm_sec_params);
 #else
         // Enable SECURITY_VERSION_2 in Protocomm configuration menu
-        return ESP_ERR_NOT_SUPPORTED;
+        ret = ESP_ERR_NOT_SUPPORTED;
 #endif
     } else {
         ESP_LOGE(TAG, "Unsupported protocomm security version %d", prov_ctx->security);
@@ -389,142 +573,168 @@ static esp_err_t network_prov_mgr_start_service(const char *service_name, const 
         ESP_LOGE(TAG, "Failed to set security endpoint");
         scheme->prov_stop(prov_ctx->pc);
         protocomm_delete(prov_ctx->pc);
+        prov_ctx->pc = NULL;
         return ret;
     }
 
-    prov_ctx->network_prov_handlers = malloc(sizeof(network_prov_config_handlers_t));
-    ret = get_network_prov_handlers(prov_ctx->network_prov_handlers);
-    if (ret != ESP_OK) {
-        ESP_LOGD(TAG, "Failed to allocate memory for provisioning handlers");
-        scheme->prov_stop(prov_ctx->pc);
-        protocomm_delete(prov_ctx->pc);
-        return ESP_ERR_NO_MEM;
+    /* Set version information / capabilities of provisioning service and application */
+    char *version_str = network_prov_get_info_json();
+    if (!version_str) {
+        ret = ESP_ERR_NO_MEM;
+    } else {
+        ret = protocomm_set_version(prov_ctx->pc, "proto-ver", version_str);
+        free(version_str);
     }
-
-    /* Add protocomm endpoint for network configuration */
-    ret = protocomm_add_endpoint(prov_ctx->pc, "prov-config",
-                                 network_prov_config_data_handler,
-                                 prov_ctx->network_prov_handlers);
     if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to set provisioning endpoint");
-        free(prov_ctx->network_prov_handlers);
+        ESP_LOGE(TAG, "Failed to set version endpoint");
         scheme->prov_stop(prov_ctx->pc);
         protocomm_delete(prov_ctx->pc);
+        prov_ctx->pc = NULL;
         return ret;
     }
 
-    prov_ctx->network_scan_handlers = malloc(sizeof(network_prov_scan_handlers_t));
-    ret = get_network_scan_handlers(prov_ctx->network_scan_handlers);
-    if (ret != ESP_OK) {
-        ESP_LOGD(TAG, "Failed to allocate memory for network scan handlers");
-        free(prov_ctx->network_prov_handlers);
-        scheme->prov_stop(prov_ctx->pc);
-        protocomm_delete(prov_ctx->pc);
-        return ESP_ERR_NO_MEM;
-    }
+    if (prov_ctx->prov_endpoints_enabled) {
+        /* Register the three provisioning endpoint handlers */
+        prov_ctx->network_prov_handlers = malloc(sizeof(network_prov_config_handlers_t));
+        ret = get_network_prov_handlers(prov_ctx->network_prov_handlers);
+        if (ret != ESP_OK) {
+            ESP_LOGD(TAG, "Failed to allocate memory for provisioning handlers");
+            scheme->prov_stop(prov_ctx->pc);
+            protocomm_delete(prov_ctx->pc);
+            prov_ctx->pc = NULL;
+            return ESP_ERR_NO_MEM;
+        }
 
-    /* Add endpoint for scanning networks and sending scan list */
-    ret = protocomm_add_endpoint(prov_ctx->pc, "prov-scan",
-                                 network_prov_scan_handler,
-                                 prov_ctx->network_scan_handlers);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to set network scan endpoint");
-        free(prov_ctx->network_scan_handlers);
-        free(prov_ctx->network_prov_handlers);
-        scheme->prov_stop(prov_ctx->pc);
-        protocomm_delete(prov_ctx->pc);
-        return ret;
-    }
+        ret = protocomm_add_endpoint(prov_ctx->pc, "prov-config",
+                                     network_prov_config_data_handler,
+                                     prov_ctx->network_prov_handlers);
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to set provisioning endpoint");
+            free(prov_ctx->network_prov_handlers);
+            scheme->prov_stop(prov_ctx->pc);
+            protocomm_delete(prov_ctx->pc);
+            prov_ctx->pc = NULL;
+            return ret;
+        }
 
-    prov_ctx->network_ctrl_handlers = malloc(sizeof(network_ctrl_handlers_t));
-    ret = get_network_ctrl_handlers(prov_ctx->network_ctrl_handlers);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to allocate memory for network ctrl handlers");
-        free(prov_ctx->network_prov_handlers);
-        scheme->prov_stop(prov_ctx->pc);
-        protocomm_delete(prov_ctx->pc);
-        return ESP_ERR_NO_MEM;
-    }
+        prov_ctx->network_scan_handlers = malloc(sizeof(network_prov_scan_handlers_t));
+        ret = get_network_scan_handlers(prov_ctx->network_scan_handlers);
+        if (ret != ESP_OK) {
+            ESP_LOGD(TAG, "Failed to allocate memory for network scan handlers");
+            free(prov_ctx->network_prov_handlers);
+            scheme->prov_stop(prov_ctx->pc);
+            protocomm_delete(prov_ctx->pc);
+            prov_ctx->pc = NULL;
+            return ESP_ERR_NO_MEM;
+        }
 
-    /* Add endpoint for controlling state of network provisioning */
-    ret = protocomm_add_endpoint(prov_ctx->pc, "prov-ctrl",
-                                 network_ctrl_handler,
-                                 prov_ctx->network_ctrl_handlers);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to set network ctrl endpoint");
-        free(prov_ctx->network_ctrl_handlers);
-        free(prov_ctx->network_prov_handlers);
-        scheme->prov_stop(prov_ctx->pc);
-        protocomm_delete(prov_ctx->pc);
-        return ret;
-    }
+        ret = protocomm_add_endpoint(prov_ctx->pc, "prov-scan",
+                                     network_prov_scan_handler,
+                                     prov_ctx->network_scan_handlers);
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to set network scan endpoint");
+            free(prov_ctx->network_scan_handlers);
+            free(prov_ctx->network_prov_handlers);
+            scheme->prov_stop(prov_ctx->pc);
+            protocomm_delete(prov_ctx->pc);
+            prov_ctx->pc = NULL;
+            return ret;
+        }
 
-    /* Register global event handler */
+        prov_ctx->network_ctrl_handlers = malloc(sizeof(network_ctrl_handlers_t));
+        ret = get_network_ctrl_handlers(prov_ctx->network_ctrl_handlers);
+        if (ret != ESP_OK) {
+            ESP_LOGD(TAG, "Failed to allocate memory for network ctrl handlers");
+            free(prov_ctx->network_prov_handlers);
+            scheme->prov_stop(prov_ctx->pc);
+            protocomm_delete(prov_ctx->pc);
+            prov_ctx->pc = NULL;
+            return ESP_ERR_NO_MEM;
+        }
+
+        ret = protocomm_add_endpoint(prov_ctx->pc, "prov-ctrl",
+                                     network_ctrl_handler,
+                                     prov_ctx->network_ctrl_handlers);
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to set network ctrl endpoint");
+            free(prov_ctx->network_ctrl_handlers);
+            free(prov_ctx->network_prov_handlers);
+            scheme->prov_stop(prov_ctx->pc);
+            protocomm_delete(prov_ctx->pc);
+            prov_ctx->pc = NULL;
+            return ret;
+        }
+
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
-    ret = esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID,
-                                     network_prov_mgr_event_handler_internal, NULL);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to register WiFi event handler");
-        free(prov_ctx->network_scan_handlers);
-        free(prov_ctx->network_ctrl_handlers);
-        free(prov_ctx->network_prov_handlers);
-        scheme->prov_stop(prov_ctx->pc);
-        protocomm_delete(prov_ctx->pc);
-        return ret;
-    }
+        ret = esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID,
+                                         network_prov_mgr_event_handler_internal, NULL);
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to register WiFi event handler");
+            free(prov_ctx->network_scan_handlers);
+            free(prov_ctx->network_ctrl_handlers);
+            free(prov_ctx->network_prov_handlers);
+            scheme->prov_stop(prov_ctx->pc);
+            protocomm_delete(prov_ctx->pc);
+            prov_ctx->pc = NULL;
+            return ret;
+        }
 
-    ret = esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP,
-                                     network_prov_mgr_event_handler_internal, NULL);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to register IP event handler");
-        esp_event_handler_unregister(WIFI_EVENT, ESP_EVENT_ANY_ID,
-                                     network_prov_mgr_event_handler_internal);
-        free(prov_ctx->network_scan_handlers);
-        free(prov_ctx->network_ctrl_handlers);
-        free(prov_ctx->network_prov_handlers);
-        scheme->prov_stop(prov_ctx->pc);
-        protocomm_delete(prov_ctx->pc);
-        return ret;
-    }
+        ret = esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP,
+                                         network_prov_mgr_event_handler_internal, NULL);
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to register IP event handler");
+            esp_event_handler_unregister(WIFI_EVENT, ESP_EVENT_ANY_ID,
+                                         network_prov_mgr_event_handler_internal);
+            free(prov_ctx->network_scan_handlers);
+            free(prov_ctx->network_ctrl_handlers);
+            free(prov_ctx->network_prov_handlers);
+            scheme->prov_stop(prov_ctx->pc);
+            protocomm_delete(prov_ctx->pc);
+            prov_ctx->pc = NULL;
+            return ret;
+        }
 #endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
 
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
-    ret = esp_event_handler_register(OPENTHREAD_EVENT, ESP_EVENT_ANY_ID,
-                                     network_prov_mgr_event_handler_internal, NULL);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to register OpenThread event handler");
-        free(prov_ctx->network_scan_handlers);
-        free(prov_ctx->network_ctrl_handlers);
-        free(prov_ctx->network_prov_handlers);
-        scheme->prov_stop(prov_ctx->pc);
-        protocomm_delete(prov_ctx->pc);
-        return ret;
-    }
+        ret = esp_event_handler_register(OPENTHREAD_EVENT, ESP_EVENT_ANY_ID,
+                                         network_prov_mgr_event_handler_internal, NULL);
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to register OpenThread event handler");
+            free(prov_ctx->network_scan_handlers);
+            free(prov_ctx->network_ctrl_handlers);
+            free(prov_ctx->network_prov_handlers);
+            scheme->prov_stop(prov_ctx->pc);
+            protocomm_delete(prov_ctx->pc);
+            prov_ctx->pc = NULL;
+            return ret;
+        }
 #endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
 
-    ret = esp_event_handler_register(NETWORK_PROV_MGR_PVT_EVENT, NETWORK_PROV_MGR_STOP,
-                                     network_prov_mgr_event_handler_internal, NULL);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to register provisioning event handler");
+        /* Used by the asynchronous stop path, which only runs when provisioning
+         * is enabled: without it the service is never stopped, only deinit()ed */
+        ret = esp_event_handler_register(NETWORK_PROV_MGR_PVT_EVENT, NETWORK_PROV_MGR_STOP,
+                                         network_prov_mgr_event_handler_internal, NULL);
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to register provisioning event handler");
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
-        esp_event_handler_unregister(WIFI_EVENT, ESP_EVENT_ANY_ID,
-                                     network_prov_mgr_event_handler_internal);
-        esp_event_handler_unregister(IP_EVENT, IP_EVENT_STA_GOT_IP,
-                                     network_prov_mgr_event_handler_internal);
-#endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
-
+            esp_event_handler_unregister(WIFI_EVENT, ESP_EVENT_ANY_ID,
+                                         network_prov_mgr_event_handler_internal);
+            esp_event_handler_unregister(IP_EVENT, IP_EVENT_STA_GOT_IP,
+                                         network_prov_mgr_event_handler_internal);
+#endif
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
-        esp_event_handler_unregister(OPENTHREAD_EVENT, ESP_EVENT_ANY_ID,
-                                     network_prov_mgr_event_handler_internal);
-#endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
-        free(prov_ctx->network_scan_handlers);
-        free(prov_ctx->network_ctrl_handlers);
-        free(prov_ctx->network_prov_handlers);
-        scheme->prov_stop(prov_ctx->pc);
-        protocomm_delete(prov_ctx->pc);
-        return ret;
-    }
-
+            esp_event_handler_unregister(OPENTHREAD_EVENT, ESP_EVENT_ANY_ID,
+                                         network_prov_mgr_event_handler_internal);
+#endif
+            free(prov_ctx->network_scan_handlers);
+            free(prov_ctx->network_ctrl_handlers);
+            free(prov_ctx->network_prov_handlers);
+            scheme->prov_stop(prov_ctx->pc);
+            protocomm_delete(prov_ctx->pc);
+            prov_ctx->pc = NULL;
+            return ret;
+        }
+    } /* prov_endpoints_enabled */
 
     ESP_LOGI(TAG, "Provisioning started with service name : %s ",
              service_name ? service_name : "<NULL>");
@@ -541,8 +751,12 @@ esp_err_t network_prov_mgr_endpoint_create(const char *ep_name)
     esp_err_t err = ESP_FAIL;
 
     ACQUIRE_LOCK(prov_ctx_lock);
+    /* Not possible once the transport has started, including while it is kept
+     * alive after a stop in SESSION_ONLY mode: the scheme takes its endpoint
+     * table when it starts, so a later entry could never be served */
     if (prov_ctx &&
-            prov_ctx->prov_state == NETWORK_PROV_STATE_IDLE) {
+            prov_ctx->prov_state == NETWORK_PROV_STATE_IDLE &&
+            !prov_ctx->session_pc) {
         err = prov_ctx->mgr_config.scheme.set_config_endpoint(
                   prov_ctx->prov_scheme_config, ep_name,
                   prov_ctx->endpoint_uuid_used + 1);
@@ -566,10 +780,9 @@ esp_err_t network_prov_mgr_endpoint_register(const char *ep_name, protocomm_req_
     esp_err_t err = ESP_FAIL;
 
     ACQUIRE_LOCK(prov_ctx_lock);
-    if (prov_ctx &&
-            prov_ctx->prov_state > NETWORK_PROV_STATE_STARTING &&
-            prov_ctx->prov_state < NETWORK_PROV_STATE_STOPPING) {
-        err = protocomm_add_endpoint(prov_ctx->pc, ep_name, handler, user_ctx);
+    protocomm_t *pc = get_active_pc();
+    if (pc) {
+        err = protocomm_add_endpoint(pc, ep_name, handler, user_ctx);
     }
     RELEASE_LOCK(prov_ctx_lock);
 
@@ -587,10 +800,9 @@ void network_prov_mgr_endpoint_unregister(const char *ep_name)
     }
 
     ACQUIRE_LOCK(prov_ctx_lock);
-    if (prov_ctx &&
-            prov_ctx->prov_state > NETWORK_PROV_STATE_STARTING &&
-            prov_ctx->prov_state < NETWORK_PROV_STATE_STOPPING) {
-        protocomm_remove_endpoint(prov_ctx->pc, ep_name);
+    protocomm_t *pc = get_active_pc();
+    if (pc) {
+        protocomm_remove_endpoint(pc, ep_name);
     }
     RELEASE_LOCK(prov_ctx_lock);
 }
@@ -619,39 +831,64 @@ static void prov_stop_and_notify(bool is_async)
         vTaskDelay(cleanup_delay / portTICK_PERIOD_MS);
     }
 
-    protocomm_remove_endpoint(prov_ctx->pc, "prov-ctrl");
+    bool prov_enabled = prov_ctx->prov_endpoints_enabled;
+    bool keep_transport = keep_transport_on_stop(!is_async);
+    if (!keep_transport) {
+        /* Stop the transport before tearing down protocomm state */
+        prov_ctx->mgr_config.scheme.prov_stop(prov_ctx->pc);
+    }
 
-    protocomm_remove_endpoint(prov_ctx->pc, "prov-scan");
+    if (prov_enabled) {
+        protocomm_remove_endpoint(prov_ctx->pc, "prov-ctrl");
+        protocomm_remove_endpoint(prov_ctx->pc, "prov-scan");
+        protocomm_remove_endpoint(prov_ctx->pc, "prov-config");
+    }
 
-    protocomm_remove_endpoint(prov_ctx->pc, "prov-config");
+    if (keep_transport) {
+        /* SESSION_ONLY mode: keep the transport and the protocomm session
+         * alive so the application can keep serving its own endpoints.
+         * Stash the handle so deinit() can stop it. prov-session stays
+         * registered on the transport. */
+        prov_ctx->session_pc = prov_ctx->pc;
+        if (prov_enabled) {
+            /* The provisioning endpoints are gone, so re-publish proto-ver
+             * without the provisioning capabilities */
+            prov_ctx->prov_endpoints_enabled = false;
+            protocomm_unset_version(prov_ctx->pc, "proto-ver");
+            char *version_str = network_prov_get_info_json();
+            if (!version_str ||
+                    protocomm_set_version(prov_ctx->pc, "proto-ver", version_str) != ESP_OK) {
+                ESP_LOGE(TAG, "Failed to update version endpoint");
+            }
+            free(version_str);
+        }
+    } else {
+        protocomm_unset_security(prov_ctx->pc, "prov-session");
+        protocomm_unset_version(prov_ctx->pc, "proto-ver");
 
-    protocomm_unset_security(prov_ctx->pc, "prov-session");
-
-    protocomm_unset_version(prov_ctx->pc, "proto-ver");
-
-    /* All the extra application added endpoints are also
-     * removed automatically when prov_stop is called */
-    prov_ctx->mgr_config.scheme.prov_stop(prov_ctx->pc);
-
-    /* Delete protocomm instance */
-    protocomm_delete(prov_ctx->pc);
+        /* Delete protocomm instance */
+        protocomm_delete(prov_ctx->pc);
+    }
     prov_ctx->pc = NULL;
 
-    /* Free provisioning handlers */
-    free(prov_ctx->network_prov_handlers->ctx);
-    free(prov_ctx->network_prov_handlers);
-    prov_ctx->network_prov_handlers = NULL;
+    if (prov_enabled) {
+        free(prov_ctx->network_prov_handlers->ctx);
+        free(prov_ctx->network_prov_handlers);
+        prov_ctx->network_prov_handlers = NULL;
 
-    free(prov_ctx->network_scan_handlers->ctx);
-    free(prov_ctx->network_scan_handlers);
-    prov_ctx->network_scan_handlers = NULL;
+        free(prov_ctx->network_scan_handlers->ctx);
+        free(prov_ctx->network_scan_handlers);
+        prov_ctx->network_scan_handlers = NULL;
 
-    free(prov_ctx->network_ctrl_handlers);
-    prov_ctx->network_ctrl_handlers = NULL;
+        free(prov_ctx->network_ctrl_handlers);
+        prov_ctx->network_ctrl_handlers = NULL;
+    }
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
-    /* Switch device to Wi-Fi STA mode irrespective of
-     * whether provisioning was completed or not */
-    esp_wifi_set_mode(WIFI_MODE_STA);
+    if (prov_enabled) {
+        /* Switch device to Wi-Fi STA mode irrespective of
+         * whether provisioning was completed or not */
+        esp_wifi_set_mode(WIFI_MODE_STA);
+    }
 #endif
 
     ESP_LOGI(TAG, "Provisioning stopped");
@@ -745,50 +982,49 @@ static bool network_prov_mgr_stop_service(bool blocking)
     ESP_LOGD(TAG, "Stopping provisioning");
     prov_ctx->prov_state = NETWORK_PROV_STATE_STOPPING;
 
-    /* Free proof of possession */
-    if (prov_ctx->protocomm_sec_params) {
-        if (prov_ctx->security == 1) {
-            // In case of security 1 we keep an internal copy of "pop".
-            // Hence free it at this point
-            uint8_t *pop = (uint8_t *)((protocomm_security1_params_t *) prov_ctx->protocomm_sec_params)->data;
-            free(pop);
-        }
-        prov_ctx->protocomm_sec_params = NULL;
+    /* Free proof of possession, unless the transport is kept alive: the
+     * security handler then stays active so that clients can establish fresh
+     * sessions, and freeing the PoP would leave a dangling pointer inside the
+     * security1 context. deinit() frees it in that case. */
+    if (!keep_transport_on_stop(blocking)) {
+        free_sec_params();
     }
 
+    if (prov_ctx->prov_endpoints_enabled) {
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
-    /* Delete all scan results */
-    for (uint16_t channel = 0; channel < 14; channel++) {
-        free(prov_ctx->ap_list[channel]);
-        prov_ctx->ap_list[channel] = NULL;
-    }
-    prov_ctx->scanning = false;
-    for (uint8_t i = 0; i < MAX_SCAN_RESULTS; i++) {
-        prov_ctx->ap_list_sorted[i] = NULL;
-    }
+        /* Delete all scan results */
+        for (uint16_t channel = 0; channel < 14; channel++) {
+            free(prov_ctx->ap_list[channel]);
+            prov_ctx->ap_list[channel] = NULL;
+        }
+        prov_ctx->scanning = false;
+        for (uint8_t i = 0; i < MAX_SCAN_RESULTS; i++) {
+            prov_ctx->ap_list_sorted[i] = NULL;
+        }
 
-    /* Remove event handler */
-    esp_event_handler_unregister(WIFI_EVENT, ESP_EVENT_ANY_ID,
-                                 network_prov_mgr_event_handler_internal);
-    esp_event_handler_unregister(IP_EVENT, IP_EVENT_STA_GOT_IP,
-                                 network_prov_mgr_event_handler_internal);
+        /* Remove event handler */
+        esp_event_handler_unregister(WIFI_EVENT, ESP_EVENT_ANY_ID,
+                                     network_prov_mgr_event_handler_internal);
+        esp_event_handler_unregister(IP_EVENT, IP_EVENT_STA_GOT_IP,
+                                     network_prov_mgr_event_handler_internal);
 #endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
 
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
-    /* Delete all scan results */
-    prov_ctx->scanning = false;
-    for (uint8_t i = 0; i < MAX_SCAN_RESULTS; ++i) {
-        if (prov_ctx->scan_result[i]) {
-            free(prov_ctx->scan_result[i]);
+        /* Delete all scan results */
+        prov_ctx->scanning = false;
+        for (uint8_t i = 0; i < MAX_SCAN_RESULTS; ++i) {
+            if (prov_ctx->scan_result[i]) {
+                free(prov_ctx->scan_result[i]);
+            }
+            prov_ctx->scan_result[i] = NULL;
         }
-        prov_ctx->scan_result[i] = NULL;
-    }
-    prov_ctx->scan_result_count = 0;
+        prov_ctx->scan_result_count = 0;
 
-    /* Remove event handler */
-    esp_event_handler_unregister(OPENTHREAD_EVENT, ESP_EVENT_ANY_ID,
-                                 network_prov_mgr_event_handler_internal);
+        /* Remove event handler */
+        esp_event_handler_unregister(OPENTHREAD_EVENT, ESP_EVENT_ANY_ID,
+                                     network_prov_mgr_event_handler_internal);
 #endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
+    } /* prov_endpoints_enabled */
 
     if (blocking) {
         /* Run the cleanup without launching a separate task. Also the
@@ -845,6 +1081,62 @@ esp_err_t network_prov_mgr_disable_auto_stop(uint32_t cleanup_delay)
 
     RELEASE_LOCK(prov_ctx_lock);
     return ret;
+}
+
+esp_err_t network_prov_mgr_enable_provisioning(void)
+{
+    if (!prov_ctx_lock) {
+        ESP_LOGE(TAG, "Provisioning manager not initialized");
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    esp_err_t ret = ESP_FAIL;
+    ACQUIRE_LOCK(prov_ctx_lock);
+
+    if (!prov_ctx || prov_ctx->prov_state != NETWORK_PROV_STATE_IDLE || prov_ctx->session_pc) {
+        ret = ESP_ERR_INVALID_STATE;
+        goto exit;
+    }
+
+    /* Already enabled (FULL mode or called twice) */
+    if (prov_ctx->prov_endpoints_enabled) {
+        ret = ESP_OK;
+        goto exit;
+    }
+
+    /* Register the provisioning endpoints (prov-ctrl/prov-scan/prov-config)
+     * in the GATT table. In SESSION_ONLY mode these are skipped at init() and
+     * added here so the transport doesn't advertise endpoints it cannot serve. */
+    const network_prov_scheme_t *scheme = &prov_ctx->mgr_config.scheme;
+    ret = scheme->set_config_endpoint(prov_ctx->prov_scheme_config, "prov-ctrl", 0xFF4F);
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "failed to configure Network state control endpoint");
+        goto exit;
+    }
+
+    ret = scheme->set_config_endpoint(prov_ctx->prov_scheme_config, "prov-scan", 0xFF50);
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "failed to configure Network scanning endpoint");
+        goto exit;
+    }
+
+    ret = scheme->set_config_endpoint(prov_ctx->prov_scheme_config, "prov-config", 0xFF52);
+    if (ret != ESP_OK) {
+        ESP_LOGE(TAG, "failed to configure Network configuration endpoint");
+        goto exit;
+    }
+
+    prov_ctx->prov_endpoints_enabled = true;
+    ret = ESP_OK;
+
+exit:
+    RELEASE_LOCK(prov_ctx_lock);
+    return ret;
+}
+
+network_prov_mode_t network_prov_mgr_get_mode(void)
+{
+    return s_mgr_mode;
 }
 
 /* Call this if provisioning is completed before the timeout occurs */
@@ -987,7 +1279,7 @@ final:
 }
 
 esp_err_t network_prov_mgr_wifi_scan_start(bool blocking, bool passive,
-        uint8_t group_channels, uint32_t period_ms)
+                                           uint8_t group_channels, uint32_t period_ms)
 {
     if (!prov_ctx_lock) {
         ESP_LOGE(TAG, "Provisioning manager not initialized");
@@ -1150,6 +1442,25 @@ esp_err_t network_prov_mgr_get_wifi_state(network_prov_wifi_sta_state_t *state)
     return ESP_OK;
 }
 
+esp_err_t network_prov_mgr_get_wifi_remaining_conn_attempts(uint32_t *attempts_remaining)
+{
+    if (!prov_ctx_lock) {
+        ESP_LOGE(TAG, "Provisioning manager not initialized");
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    ACQUIRE_LOCK(prov_ctx_lock);
+    if (prov_ctx == NULL || attempts_remaining == NULL) {
+        RELEASE_LOCK(prov_ctx_lock);
+        return ESP_FAIL;
+    }
+
+    *attempts_remaining =
+        prov_ctx->mgr_config.network_prov_wifi_conn_cfg.wifi_conn_attempts - prov_ctx->connection_attempts_completed;
+    RELEASE_LOCK(prov_ctx_lock);
+    return ESP_OK;
+}
+
 esp_err_t network_prov_mgr_get_wifi_disconnect_reason(network_prov_wifi_sta_fail_reason_t *reason)
 {
     if (!prov_ctx_lock) {
@@ -1175,14 +1486,14 @@ esp_err_t network_prov_mgr_get_wifi_disconnect_reason(network_prov_wifi_sta_fail
 
 static void debug_print_wifi_credentials(wifi_sta_config_t sta, const char *pretext)
 {
-    size_t passlen = strlen((const char *) sta.password);
+    size_t passlen = strnlen((const char *) sta.password, sizeof(sta.password));
     ESP_LOGD(TAG, "%s Wi-Fi SSID     : %.*s", pretext,
-             strnlen((const char *) sta.ssid, sizeof(sta.ssid)), (const char *) sta.ssid);
+             (int) sizeof(sta.ssid), (const char *) sta.ssid);
 
     if (passlen) {
         /* Mask password partially if longer than 3, else mask it completely */
         memset(sta.password + (passlen > 3), '*', passlen - 2 * (passlen > 3));
-        ESP_LOGD(TAG, "%s Wi-Fi Password : %s", pretext, (const char *) sta.password);
+        ESP_LOGD(TAG, "%s Wi-Fi Password : %.*s", pretext, (int) passlen, (const char *) sta.password);
     }
 }
 
@@ -1200,7 +1511,7 @@ esp_err_t network_prov_mgr_is_wifi_provisioned(bool *provisioned)
         return ESP_FAIL;
     }
 
-    if (strlen((const char *) wifi_cfg.sta.ssid)) {
+    if (wifi_cfg.sta.ssid[0] != '\0') {
         *provisioned = true;
         debug_print_wifi_credentials(wifi_cfg.sta, "Found");
     }
@@ -1232,6 +1543,9 @@ esp_err_t network_prov_mgr_configure_wifi_sta(wifi_config_t *wifi_cfg)
         RELEASE_LOCK(prov_ctx_lock);
         return ESP_FAIL;
     }
+
+    execute_event_cb(NETWORK_PROV_SET_WIFI_STA_CONFIG, (void *)wifi_cfg, sizeof(wifi_config_t));
+
     if (prov_ctx->prov_state >= NETWORK_PROV_STATE_CRED_RECV) {
         ESP_LOGE(TAG, "Wi-Fi credentials already received by provisioning app");
         RELEASE_LOCK(prov_ctx_lock);
@@ -1275,6 +1589,8 @@ esp_err_t network_prov_mgr_configure_wifi_sta(wifi_config_t *wifi_cfg)
 
     /* Reset Wi-Fi station state for provisioning app */
     prov_ctx->wifi_state = NETWORK_PROV_WIFI_STA_CONNECTING;
+    /* Reset connection attempts counter for new credentials */
+    prov_ctx->connection_attempts_completed = 0;
     prov_ctx->prov_state = NETWORK_PROV_STATE_CRED_RECV;
     /* Execute user registered callback handler */
     execute_event_cb(NETWORK_PROV_WIFI_CRED_RECV, (void *)&wifi_cfg->sta, sizeof(wifi_cfg->sta));
@@ -1345,7 +1661,6 @@ static void thread_timeout_timer_cb(void *arg)
     RELEASE_LOCK(prov_ctx_lock);
     return;
 }
-
 
 static esp_err_t set_thread_enable(bool val)
 {
@@ -1458,7 +1773,7 @@ esp_err_t network_prov_mgr_thread_scan_start(bool blocking, uint32_t channel_mas
 
     esp_openthread_lock_acquire(portMAX_DELAY);
     otInstance *instance = esp_openthread_get_instance();
-    // Make netif enabled before start scaning
+    // Make netif enabled before start scanning
     if (!otIp6IsEnabled(instance)) {
         if (otIp6SetEnabled(instance, true) != OT_ERROR_NONE) {
             ESP_LOGE(TAG, "Failed to enable netif");
@@ -1620,7 +1935,6 @@ esp_err_t network_prov_mgr_is_thread_provisioned(bool *provisioned)
     return ESP_OK;
 }
 
-
 esp_err_t network_prov_mgr_configure_thread_dataset(otOperationalDatasetTlvs *dataset_tlvs)
 {
     esp_err_t err = ESP_OK;
@@ -1747,40 +2061,56 @@ static void network_prov_mgr_event_handler_internal(
         /* Execute user registered callback handler */
         execute_event_cb(NETWORK_PROV_WIFI_CRED_SUCCESS, NULL, 0);
     } else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED) {
-        ESP_LOGE(TAG, "STA Disconnected");
-        /* Station couldn't connect to configured host SSID */
-        prov_ctx->wifi_state = NETWORK_PROV_WIFI_STA_DISCONNECTED;
-
-        wifi_event_sta_disconnected_t *disconnected = (wifi_event_sta_disconnected_t *) event_data;
-        ESP_LOGE(TAG, "Disconnect reason : %d", disconnected->reason);
-
-        /* Set code corresponding to the reason for disconnection */
-        switch (disconnected->reason) {
-        case WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT:
-        case WIFI_REASON_AUTH_FAIL:
-        case WIFI_REASON_HANDSHAKE_TIMEOUT:
-        case WIFI_REASON_MIC_FAILURE:
-            ESP_LOGE(TAG, "STA Auth Error");
-            prov_ctx->wifi_disconnect_reason = NETWORK_PROV_WIFI_STA_AUTH_ERROR;
-            break;
-        case WIFI_REASON_NO_AP_FOUND:
-            ESP_LOGE(TAG, "STA AP Not found");
-            prov_ctx->wifi_disconnect_reason = NETWORK_PROV_WIFI_STA_AP_NOT_FOUND;
-            break;
-        default:
-            /* If none of the expected reasons,
-             * retry connecting to host SSID */
-            prov_ctx->wifi_state = NETWORK_PROV_WIFI_STA_CONNECTING;
-            esp_wifi_connect();
+        if (prov_ctx->mgr_config.network_prov_wifi_conn_cfg.wifi_conn_attempts > 0) {
+            prov_ctx->connection_attempts_completed += 1; /* Increasing attempt after every failure */
+            if (prov_ctx->connection_attempts_completed < prov_ctx->mgr_config.network_prov_wifi_conn_cfg.wifi_conn_attempts) {
+                /* Set WiFi state to NETWORK_PROV_WIFI_STA_CONN_ATTEMPT_FAILED only if the user configure wifi_conn_attempts
+                 * and connection_attempts_completed are less than wifi_conn_attempts.
+                 */
+                prov_ctx->wifi_state = NETWORK_PROV_WIFI_STA_CONN_ATTEMPT_FAILED;
+                esp_wifi_connect();
+            } else {
+                /* Station couldn't connect to configured host SSID */
+                ESP_LOGE(TAG, "STA Disconnected");
+                prov_ctx->wifi_state = NETWORK_PROV_WIFI_STA_DISCONNECTED;
+            }
+        } else {
+            ESP_LOGE(TAG, "STA Disconnected");
+            prov_ctx->wifi_state = NETWORK_PROV_WIFI_STA_DISCONNECTED;
         }
 
         /* In case of disconnection, update state of service and
          * run the event handler with disconnection reason as data */
         if (prov_ctx->wifi_state == NETWORK_PROV_WIFI_STA_DISCONNECTED) {
             prov_ctx->prov_state = NETWORK_PROV_STATE_FAIL;
-            network_prov_wifi_sta_fail_reason_t reason = prov_ctx->wifi_disconnect_reason;
-            /* Execute user registered callback handler */
-            execute_event_cb(NETWORK_PROV_WIFI_CRED_FAIL, (void *)&reason, sizeof(reason));
+            wifi_event_sta_disconnected_t *disconnected = (wifi_event_sta_disconnected_t *) event_data;
+            ESP_LOGE(TAG, "Disconnect reason : %d", disconnected->reason);
+
+            /* Set code corresponding to the reason for disconnection */
+            switch (disconnected->reason) {
+            case WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT:
+            case WIFI_REASON_AUTH_FAIL:
+            case WIFI_REASON_HANDSHAKE_TIMEOUT:
+            case WIFI_REASON_MIC_FAILURE:
+                ESP_LOGE(TAG, "STA Auth Error");
+                prov_ctx->wifi_disconnect_reason = NETWORK_PROV_WIFI_STA_AUTH_ERROR;
+                break;
+            case WIFI_REASON_NO_AP_FOUND:
+                ESP_LOGE(TAG, "STA AP Not found");
+                prov_ctx->wifi_disconnect_reason = NETWORK_PROV_WIFI_STA_AP_NOT_FOUND;
+                break;
+            default:
+                if (prov_ctx->mgr_config.network_prov_wifi_conn_cfg.wifi_conn_attempts == 0) {
+                    /* If none of the expected reasons, retry connecting to host SSID */
+                    prov_ctx->wifi_state = NETWORK_PROV_WIFI_STA_CONNECTING;
+                    esp_wifi_connect();
+                }
+            }
+            if (prov_ctx->wifi_state == NETWORK_PROV_WIFI_STA_DISCONNECTED) {
+                /* Execute user registered callback handler */
+                network_prov_wifi_sta_fail_reason_t reason = prov_ctx->wifi_disconnect_reason;
+                execute_event_cb(NETWORK_PROV_WIFI_CRED_FAIL, (void *)&reason, sizeof(reason));
+            }
         }
     }
 #endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
@@ -1817,7 +2147,6 @@ static void network_prov_mgr_event_handler_internal(
     RELEASE_LOCK(prov_ctx_lock);
 }
 
-
 esp_err_t network_prov_mgr_init(network_prov_mgr_config_t config)
 {
     if (!prov_ctx_lock) {
@@ -1849,6 +2178,12 @@ esp_err_t network_prov_mgr_init(network_prov_mgr_config_t config)
         }
     }
 
+    if (config.mode != NETWORK_PROV_MODE_FULL &&
+            config.mode != NETWORK_PROV_MODE_SESSION_ONLY) {
+        ESP_LOGE(TAG, "Invalid provisioning manager mode %d", (int)config.mode);
+        return ESP_ERR_INVALID_ARG;
+    }
+
     ACQUIRE_LOCK(prov_ctx_lock);
     if (prov_ctx) {
         ESP_LOGE(TAG, "Provisioning manager already initialized");
@@ -1865,12 +2200,14 @@ esp_err_t network_prov_mgr_init(network_prov_mgr_config_t config)
     }
 
     prov_ctx->mgr_config = config;
+    prov_ctx->prov_endpoints_enabled = (config.mode == NETWORK_PROV_MODE_FULL);
     prov_ctx->prov_state = NETWORK_PROV_STATE_IDLE;
     prov_ctx->mgr_info.version = NETWORK_PROV_MGR_VERSION;
 
+    esp_err_t ret = ESP_OK;
+
     /* Allocate memory for provisioning scheme configuration */
     const network_prov_scheme_t *scheme = &prov_ctx->mgr_config.scheme;
-    esp_err_t ret = ESP_OK;
     prov_ctx->prov_scheme_config = scheme->new_config();
     if (!prov_ctx->prov_scheme_config) {
         ESP_LOGE(TAG, "failed to allocate provisioning scheme configuration");
@@ -1878,16 +2215,23 @@ esp_err_t network_prov_mgr_init(network_prov_mgr_config_t config)
         goto exit;
     }
 
-    ret = scheme->set_config_endpoint(prov_ctx->prov_scheme_config, "prov-ctrl", 0xFF4F);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "failed to configure Network state control endpoint");
-        goto exit;
-    }
+    /* The provisioning endpoints (prov-ctrl, prov-scan, prov-config) are
+     * registered only when provisioning is enabled: always in FULL mode, or
+     * via network_prov_mgr_enable_provisioning() in SESSION_ONLY mode. The
+     * registration order is kept as is, since the BLE GATT handles follow it
+     * and clients may cache them. */
+    if (prov_ctx->prov_endpoints_enabled) {
+        ret = scheme->set_config_endpoint(prov_ctx->prov_scheme_config, "prov-ctrl", 0xFF4F);
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "failed to configure Network state control endpoint");
+            goto exit;
+        }
 
-    ret = scheme->set_config_endpoint(prov_ctx->prov_scheme_config, "prov-scan", 0xFF50);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "failed to configure Network scanning endpoint");
-        goto exit;
+        ret = scheme->set_config_endpoint(prov_ctx->prov_scheme_config, "prov-scan", 0xFF50);
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "failed to configure Network scanning endpoint");
+            goto exit;
+        }
     }
 
     ret = scheme->set_config_endpoint(prov_ctx->prov_scheme_config, "prov-session", 0xFF51);
@@ -1896,10 +2240,12 @@ esp_err_t network_prov_mgr_init(network_prov_mgr_config_t config)
         goto exit;
     }
 
-    ret = scheme->set_config_endpoint(prov_ctx->prov_scheme_config, "prov-config", 0xFF52);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "failed to configure Network configuration endpoint");
-        goto exit;
+    if (prov_ctx->prov_endpoints_enabled) {
+        ret = scheme->set_config_endpoint(prov_ctx->prov_scheme_config, "prov-config", 0xFF52);
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "failed to configure Network configuration endpoint");
+            goto exit;
+        }
     }
 
     ret = scheme->set_config_endpoint(prov_ctx->prov_scheme_config, "proto-ver", 0xFF53);
@@ -1922,7 +2268,9 @@ exit:
             config.scheme.delete_config(prov_ctx->prov_scheme_config);
         }
         free(prov_ctx);
+        prov_ctx = NULL;
     } else {
+        s_mgr_mode = config.mode;
         execute_event_cb(NETWORK_PROV_INIT, NULL, 0);
     }
     RELEASE_LOCK(prov_ctx_lock);
@@ -1949,11 +2297,13 @@ void network_prov_mgr_wait(void)
     RELEASE_LOCK(prov_ctx_lock);
 }
 
-void network_prov_mgr_deinit(void)
+esp_err_t network_prov_mgr_deinit(void)
 {
+    esp_err_t ret = ESP_FAIL;
+
     if (!prov_ctx_lock) {
-        ESP_LOGE(TAG, "Provisioning manager not initialized");
-        return;
+        ESP_LOGW(TAG, "Provisioning manager not initialized");
+        return ESP_OK;
     }
 
     ACQUIRE_LOCK(prov_ctx_lock);
@@ -1973,12 +2323,30 @@ void network_prov_mgr_deinit(void)
         RELEASE_LOCK(prov_ctx_lock);
         vSemaphoreDelete(prov_ctx_lock);
         prov_ctx_lock = NULL;
-        return;
+        return ESP_OK;
     }
 
-    if (prov_ctx->app_info_json) {
-        cJSON_Delete(prov_ctx->app_info_json);
+    if (prov_ctx->session_pc) {
+        /* SESSION_ONLY mode: the transport was kept alive after provisioning
+         * stopped. Tear it down now that the manager is being destroyed.
+         * As in the blocking stop path, release the lock meanwhile: stopping
+         * the transport waits for the BLE host task, which may be inside an
+         * application endpoint handler that is waiting for this very lock. */
+        protocomm_t *session_pc = prov_ctx->session_pc;
+        esp_err_t (*prov_stop)(protocomm_t *) = prov_ctx->mgr_config.scheme.prov_stop;
+        prov_ctx->session_pc = NULL;
+        prov_ctx->prov_state = NETWORK_PROV_STATE_STOPPING;
+        RELEASE_LOCK(prov_ctx_lock);
+        prov_stop(session_pc);
+        protocomm_delete(session_pc);
+        ACQUIRE_LOCK(prov_ctx_lock);
+        prov_ctx->prov_state = NETWORK_PROV_STATE_IDLE;
+        /* The security handler went away with the transport, so the PoP that
+         * was kept for it can be freed now */
+        free_sec_params();
     }
+
+    app_info_free_all(prov_ctx->app_info);
 
     if (prov_ctx->prov_scheme_config) {
         prov_ctx->mgr_config.scheme.delete_config(prov_ctx->prov_scheme_config);
@@ -2006,8 +2374,10 @@ void network_prov_mgr_deinit(void)
         if (app_cb) {
             app_cb(app_data, NETWORK_PROV_END, NULL);
         }
-        if (esp_event_post(NETWORK_PROV_EVENT, NETWORK_PROV_END, NULL, 0, portMAX_DELAY) != ESP_OK) {
+        ret = esp_event_post(NETWORK_PROV_EVENT, NETWORK_PROV_END, NULL, 0, portMAX_DELAY);
+        if (ret != ESP_OK) {
             ESP_LOGE(TAG, "Failed to post event NETWORK_PROV_END");
+            return ret;
         }
     }
 
@@ -2026,10 +2396,11 @@ void network_prov_mgr_deinit(void)
 
     vSemaphoreDelete(prov_ctx_lock);
     prov_ctx_lock = NULL;
+    return ESP_OK;
 }
 
 esp_err_t network_prov_mgr_start_provisioning(network_prov_security_t security, const void *network_prov_sec_params,
-        const char *service_name, const char *service_key)
+                                              const char *service_name, const char *service_key)
 {
     if (!prov_ctx_lock) {
         ESP_LOGE(TAG, "Provisioning manager not initialized");
@@ -2049,6 +2420,12 @@ esp_err_t network_prov_mgr_start_provisioning(network_prov_security_t security, 
         return ESP_ERR_INVALID_STATE;
     }
 
+    if (prov_ctx->session_pc) {
+        ESP_LOGE(TAG, "Transport still active from the previous session, call network_prov_mgr_deinit() first");
+        RELEASE_LOCK(prov_ctx_lock);
+        return ESP_ERR_INVALID_STATE;
+    }
+
     esp_err_t ret = ESP_OK;
     /* Update state so that parallel call to network_prov_mgr_start_provisioning()
      * or network_prov_mgr_stop_provisioning() or network_prov_mgr_deinit() from another
@@ -2056,50 +2433,51 @@ esp_err_t network_prov_mgr_start_provisioning(network_prov_security_t security, 
     prov_ctx->prov_state = NETWORK_PROV_STATE_STARTING;
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
     uint8_t restore_wifi_flag = 0;
-    /* Start Wi-Fi in Station Mode.
-     * This is necessary for scanning to work */
-    ret = esp_wifi_set_mode(WIFI_MODE_STA);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to set Wi-Fi mode to STA");
-        goto err;
-    }
-    ret = esp_wifi_start();
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to start Wi-Fi");
-        goto err;
-    }
+    wifi_config_t wifi_cfg_empty = {0}, wifi_cfg_old = {0};
+    if (prov_ctx->prov_endpoints_enabled) {
+        /* Start Wi-Fi in Station Mode.
+         * This is necessary for scanning to work */
+        ret = esp_wifi_set_mode(WIFI_MODE_STA);
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to set Wi-Fi mode to STA");
+            goto err;
+        }
+        ret = esp_wifi_start();
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to start Wi-Fi");
+            goto err;
+        }
 
-    /* Change Wi-Fi storage to RAM temporarily and erase any old
-     * credentials in RAM(i.e. without erasing the copy on NVS). Also
-     * call disconnect to make sure device doesn't remain connected
-     * to the AP whose credentials were present earlier */
-    wifi_config_t wifi_cfg_empty, wifi_cfg_old;
-    memset(&wifi_cfg_empty, 0, sizeof(wifi_config_t));
-    esp_wifi_get_config(WIFI_IF_STA, &wifi_cfg_old);
-    ret = esp_wifi_set_storage(WIFI_STORAGE_RAM);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to set Wi-Fi storage to RAM");
-        goto err;
-    }
+        /* Change Wi-Fi storage to RAM temporarily and erase any old
+         * credentials in RAM(i.e. without erasing the copy on NVS). Also
+         * call disconnect to make sure device doesn't remain connected
+         * to the AP whose credentials were present earlier */
+        esp_wifi_get_config(WIFI_IF_STA, &wifi_cfg_old);
+        ret = esp_wifi_set_storage(WIFI_STORAGE_RAM);
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to set Wi-Fi storage to RAM");
+            goto err;
+        }
 
-    /* WiFi storage needs to be restored before exiting this API */
-    restore_wifi_flag |= WIFI_PROV_STORAGE_BIT;
-    /* Erase Wi-Fi credentials in RAM, when call disconnect and user code
-     * receive WIFI_EVENT_STA_DISCONNECTED and maybe call esp_wifi_connect, at
-     * this time Wi-Fi will have no configuration to connect */
-    ret = esp_wifi_set_config(WIFI_IF_STA, &wifi_cfg_empty);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to set empty Wi-Fi credentials");
-        goto err;
-    }
-    /* WiFi settings needs to be restored if provisioning error before exiting this API */
-    restore_wifi_flag |= WIFI_PROV_SETTING_BIT;
+        /* WiFi storage needs to be restored before exiting this API */
+        restore_wifi_flag |= WIFI_PROV_STORAGE_BIT;
+        /* Erase Wi-Fi credentials in RAM, when call disconnect and user code
+         * receive WIFI_EVENT_STA_DISCONNECTED and maybe call esp_wifi_connect, at
+         * this time Wi-Fi will have no configuration to connect */
+        ret = esp_wifi_set_config(WIFI_IF_STA, &wifi_cfg_empty);
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to set empty Wi-Fi credentials");
+            goto err;
+        }
+        /* WiFi settings needs to be restored if provisioning error before exiting this API */
+        restore_wifi_flag |= WIFI_PROV_SETTING_BIT;
 
-    ret = esp_wifi_disconnect();
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to disconnect");
-        goto err;
-    }
+        ret = esp_wifi_disconnect();
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to disconnect");
+            goto err;
+        }
+    } /* prov_endpoints_enabled */
 #endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
 
 #ifdef CONFIG_ESP_PROTOCOMM_SUPPORT_SECURITY_VERSION_0
@@ -2136,74 +2514,82 @@ esp_err_t network_prov_mgr_start_provisioning(network_prov_security_t security, 
 #endif
     prov_ctx->security = security;
 
+    if (prov_ctx->prov_endpoints_enabled) {
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
-    esp_timer_create_args_t wifi_connect_timer_conf = {
-        .callback = wifi_connect_timer_cb,
-        .arg = NULL,
-        .dispatch_method = ESP_TIMER_TASK,
-        .name = "network_prov_wifi_connect_tm"
-    };
-    ret = esp_timer_create(&wifi_connect_timer_conf, &prov_ctx->wifi_connect_timer);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to create Wi-Fi connect timer");
-        goto err;
-    }
-#endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
-#ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
-    esp_timer_create_args_t thread_timeout_timer_conf = {
-        .callback = thread_timeout_timer_cb,
-        .arg = NULL,
-        .dispatch_method = ESP_TIMER_TASK,
-        .name = "thread_prov_timeout_tm"
-    };
-    ret = esp_timer_create(&thread_timeout_timer_conf, &prov_ctx->thread_timeout_timer);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to create Thread attaching timeout timer");
-        goto err;
-    }
-#endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
-
-    /* If auto stop on completion is enabled (default) create the stopping timer */
-    if (!prov_ctx->mgr_info.capabilities.no_auto_stop) {
-        /* Create timer object as a member of app data */
-        esp_timer_create_args_t autostop_timer_conf = {
-            .callback = stop_prov_timer_cb,
+        esp_timer_create_args_t wifi_connect_timer_conf = {
+            .callback = wifi_connect_timer_cb,
             .arg = NULL,
             .dispatch_method = ESP_TIMER_TASK,
-            .name = "network_prov_autostop_tm"
+            .name = "network_prov_wifi_connect_tm"
         };
-        ret = esp_timer_create(&autostop_timer_conf, &prov_ctx->autostop_timer);
+        ret = esp_timer_create(&wifi_connect_timer_conf, &prov_ctx->wifi_connect_timer);
         if (ret != ESP_OK) {
-            ESP_LOGE(TAG, "Failed to create auto-stop timer");
-#ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
-            esp_timer_delete(prov_ctx->wifi_connect_timer);
-#endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
-#ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
-            esp_timer_delete(prov_ctx->thread_timeout_timer);
-#endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
+            ESP_LOGE(TAG, "Failed to create Wi-Fi connect timer");
             goto err;
         }
-    }
-
-    esp_timer_create_args_t cleanup_delay_timer = {
-        .callback = cleanup_delay_timer_cb,
-        .arg = NULL,
-        .dispatch_method = ESP_TIMER_TASK,
-        .name = "cleanup_delay_tm"
-    };
-    ret = esp_timer_create(&cleanup_delay_timer, &prov_ctx->cleanup_delay_timer);
-    if (ret != ESP_OK) {
-        ESP_LOGE(TAG, "Failed to create cleanup delay timer");
-#ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
-        esp_timer_delete(prov_ctx->wifi_connect_timer);
 #endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
-        esp_timer_delete(prov_ctx->thread_timeout_timer);
+        esp_timer_create_args_t thread_timeout_timer_conf = {
+            .callback = thread_timeout_timer_cb,
+            .arg = NULL,
+            .dispatch_method = ESP_TIMER_TASK,
+            .name = "thread_prov_timeout_tm"
+        };
+        ret = esp_timer_create(&thread_timeout_timer_conf, &prov_ctx->thread_timeout_timer);
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to create Thread attaching timeout timer");
+            goto err;
+        }
 #endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
-        esp_timer_delete(prov_ctx->autostop_timer);
-        goto err;
-    }
 
+        /* If auto stop on completion is enabled (default) create the stopping timer */
+        if (!prov_ctx->mgr_info.capabilities.no_auto_stop) {
+            /* Create timer object as a member of app data */
+            esp_timer_create_args_t autostop_timer_conf = {
+                .callback = stop_prov_timer_cb,
+                .arg = NULL,
+                .dispatch_method = ESP_TIMER_TASK,
+                .name = "network_prov_autostop_tm"
+            };
+            ret = esp_timer_create(&autostop_timer_conf, &prov_ctx->autostop_timer);
+            if (ret != ESP_OK) {
+                ESP_LOGE(TAG, "Failed to create auto-stop timer");
+#ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
+                esp_timer_delete(prov_ctx->wifi_connect_timer);
+#endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
+#ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
+                esp_timer_delete(prov_ctx->thread_timeout_timer);
+#endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
+                goto err;
+            }
+        }
+
+        /* Used by the asynchronous stop path, see network_prov_mgr_stop_service() */
+        esp_timer_create_args_t cleanup_delay_timer = {
+            .callback = cleanup_delay_timer_cb,
+            .arg = NULL,
+            .dispatch_method = ESP_TIMER_TASK,
+            .name = "cleanup_delay_tm"
+        };
+        ret = esp_timer_create(&cleanup_delay_timer, &prov_ctx->cleanup_delay_timer);
+        if (ret != ESP_OK) {
+            ESP_LOGE(TAG, "Failed to create cleanup delay timer");
+#ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
+            if (prov_ctx->wifi_connect_timer) {
+                esp_timer_delete(prov_ctx->wifi_connect_timer);
+            }
+#endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
+#ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
+            if (prov_ctx->thread_timeout_timer) {
+                esp_timer_delete(prov_ctx->thread_timeout_timer);
+            }
+#endif // CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
+            if (prov_ctx->autostop_timer) {
+                esp_timer_delete(prov_ctx->autostop_timer);
+            }
+            goto err;
+        }
+    } /* prov_endpoints_enabled */
 
     /* System APIs for BLE / Wi-Fi / Thread will be called inside network_prov_mgr_start_service(),
      * which may trigger system level events. Hence, releasing the context lock will
@@ -2214,18 +2600,36 @@ esp_err_t network_prov_mgr_start_provisioning(network_prov_security_t security, 
     /* Start provisioning service */
     ret = network_prov_mgr_start_service(service_name, service_key);
     if (ret != ESP_OK) {
-        esp_timer_delete(prov_ctx->autostop_timer);
+        if (prov_ctx->autostop_timer) {
+            esp_timer_delete(prov_ctx->autostop_timer);
+        }
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_WIFI
-        esp_timer_delete(prov_ctx->wifi_connect_timer);
+        if (prov_ctx->wifi_connect_timer) {
+            esp_timer_delete(prov_ctx->wifi_connect_timer);
+        }
 #endif
 #ifdef CONFIG_NETWORK_PROV_NETWORK_TYPE_THREAD
-        esp_timer_delete(prov_ctx->thread_timeout_timer);
+        if (prov_ctx->thread_timeout_timer) {
+            esp_timer_delete(prov_ctx->thread_timeout_timer);
+        }
 #endif
-        esp_timer_delete(prov_ctx->cleanup_delay_timer);
+        if (prov_ctx->cleanup_delay_timer) {
+            esp_timer_delete(prov_ctx->cleanup_delay_timer);
+        }
     }
     ACQUIRE_LOCK(prov_ctx_lock);
     if (ret == ESP_OK) {
-        prov_ctx->prov_state = NETWORK_PROV_STATE_STARTED;
+        if (prov_ctx->prov_endpoints_enabled) {
+            prov_ctx->prov_state = NETWORK_PROV_STATE_STARTED;
+        } else {
+            /* SESSION_ONLY mode without provisioning: there is no state machine
+             * to run, so land directly in the kept-alive session state that a
+             * stop would otherwise reach. wait() returns at once, NETWORK_PROV_END
+             * is never sent and only deinit() tears the transport down. */
+            prov_ctx->session_pc = prov_ctx->pc;
+            prov_ctx->pc = NULL;
+            prov_ctx->prov_state = NETWORK_PROV_STATE_IDLE;
+        }
         /* Execute user registered callback handler */
         execute_event_cb(NETWORK_PROV_START, NULL, 0);
         goto exit;
@@ -2293,6 +2697,13 @@ esp_err_t network_prov_mgr_reset_wifi_sm_state_on_failure(void)
     ACQUIRE_LOCK(prov_ctx_lock);
 
     esp_err_t err = ESP_OK;
+    /* If already in STARTED state, reset has already been performed (e.g., by firmware).
+     * Return success as the device is effectively already reset and in provisioning mode. */
+    if (prov_ctx->prov_state == NETWORK_PROV_STATE_STARTED) {
+        ESP_LOGD(TAG, "Reset already performed, device already in provisioning mode");
+        goto exit;
+    }
+
     if (prov_ctx->prov_state != NETWORK_PROV_STATE_FAIL) {
         ESP_LOGE(TAG, "Trying reset when not in failure state. Current state: %d", prov_ctx->prov_state);
         err = ESP_ERR_INVALID_STATE;
@@ -2307,6 +2718,8 @@ esp_err_t network_prov_mgr_reset_wifi_sm_state_on_failure(void)
         goto exit;
     }
 
+    /* Reset connection attempts counter to allow full wifi_conn_attempts retries */
+    prov_ctx->connection_attempts_completed = 0;
     prov_ctx->prov_state = NETWORK_PROV_STATE_STARTED;
 
 exit:
@@ -2391,6 +2804,13 @@ esp_err_t network_prov_mgr_reset_thread_sm_state_on_failure(void)
     otInstance *instance = esp_openthread_get_instance();
 
     esp_openthread_lock_acquire(portMAX_DELAY);
+    /* If already in STARTED state, reset has already been performed (e.g., by firmware).
+     * Return success as the device is effectively already reset and in provisioning mode. */
+    if (prov_ctx->prov_state == NETWORK_PROV_STATE_STARTED) {
+        ESP_LOGD(TAG, "Reset already performed, device already in provisioning mode");
+        goto exit;
+    }
+
     if (prov_ctx->prov_state != NETWORK_PROV_STATE_FAIL) {
         ESP_LOGE(TAG, "Trying reset when not in failure state. Current state: %d", prov_ctx->prov_state);
         err = ESP_ERR_INVALID_STATE;

@@ -1,0 +1,4 @@
+{"pose": "0", "capture_s": 15.0, "extended_s": 4.0, "counts": {"PH2": 396, "ESP": 1374, "LAP1": 68, "PH1": 61, "TB": 13}, "warnings": []}
+{"pose": "3", "capture_s": 11.0, "extended_s": 0.0, "counts": {"PH2": 305, "ESP": 1043, "LAP1": 66, "TB": 23, "PH1": 12}, "warnings": []}
+{"pose": "7", "capture_s": 19.0, "extended_s": 8.0, "counts": {"ESP": 1935, "LAP1": 143, "PH2": 452, "PH1": 23, "TB": 10}, "warnings": []}
+{"pose": "11", "capture_s": 11.0, "extended_s": 0.0, "counts": {"ESP": 1098, "PH2": 88, "TB": 11, "LAP1": 46, "PH1": 240}, "warnings": ["ESP RSSI drifted +5.0 dB (moving?)"]}
