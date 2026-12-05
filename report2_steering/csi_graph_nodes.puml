@@ -1,0 +1,27 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 180
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontColor #163440
+skinparam ArrowColor #49636B
+skinparam nodesep 28
+skinparam ranksep 58
+skinparam rectangleBorderColor #557177
+title
+How two devices connect to CSI state nodes
+<size:12>Synthetic example · L = low, M = medium, H = high</size>
+end title
+rectangle "Device A" as A #DBEBF7
+rectangle "Device B" as B #DBEBF7
+rectangle "<b>Stop 1</b>\nL · M · H · L" as S1 #E0F2E9
+rectangle "<b>Stop 2</b>\nL · M · H · L" as S2 #E0F2E9
+rectangle "<b>Stop 3</b>\nM · H · L · L" as S3a #E0F2E9
+rectangle "<b>Stop 3</b>\nH · M · L · L" as S3b #E0F2E9
+A -down- S3a
+A -down- S1
+A -down- S2
+B -down- S1
+B -down- S2
+B -down- S3b
+@enduml

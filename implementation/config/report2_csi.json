@@ -1,0 +1,5 @@
+{
+  "min_packets": 3, "min_windows": 3, "min_shared": 3,
+  "thresholds": [0.75, 1.25], "tie_tolerance": 1e-9,
+  "restart_probability": 0.15
+}

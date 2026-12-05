@@ -4,9 +4,9 @@
 **Repository:** [`jellyboston/ece9500-device-colocation-project`](https://github.com/jellyboston/ece9500-device-colocation-project)  
 **Target:** November 9, 2026, 11:59 p.m. Eastern  
 **Status:** reference for the implemented Report #1 offline Python package; physical RF validation remains separate  
-**Revision (v2):** generalized inference contract, real-capture ingestion, and extended acceptance tests. The companion [`Report1_README.md`](Report1_README.md) is the teammate-facing quick start.
+**Revision (v2):** generalized inference contract, real-capture ingestion, and extended acceptance tests. The companion [`Report1_README.md`](../Report1_README.md) is the teammate-facing quick start.
 
-**Implementation decisions confirmed by the project team:** This deliverable covers offline software tasks 1–9. Firmware, the existing serial logger, and physical acquisition are outside this change. The illustrative generator adds configurable `synthetic.reference_rssi_dbm=-40.0` and `synthetic.shared_environment_sd_db=1.0`; the shared term is Gaussian, drawn once per group and pose. Sample and event CSVs retain the specified schemas; the experimenter must supply both from the same ESP32 recording. Pose-event rows must already be in strictly increasing `event_index` order; shuffled rows are rejected rather than sorted. Validation detects ordering/reset/window errors, but coincident uptimes cannot independently prove recording identity. See [`analysis/README.md`](analysis/README.md) for implemented behavior and [`analysis/report1_evidence/`](analysis/report1_evidence/) for reproducible software evidence.
+**Implementation decisions confirmed by the project team:** This deliverable covers offline software tasks 1–9. Firmware, the existing serial logger, and physical acquisition are outside this change. The illustrative generator adds configurable `synthetic.reference_rssi_dbm=-40.0` and `synthetic.shared_environment_sd_db=1.0`; the shared term is Gaussian, drawn once per group and pose. Sample and event CSVs retain the specified schemas; the experimenter must supply both from the same ESP32 recording. Pose-event rows must already be in strictly increasing `event_index` order; shuffled rows are rejected rather than sorted. Validation detects ordering/reset/window errors, but coincident uptimes cannot independently prove recording identity. See [`implementation/README.md`](../implementation/README.md) for implemented behavior and [`implementation/experiments/four_device_rssi/synthetic_tests/report1_evidence/`](../implementation/experiments/four_device_rssi/synthetic_tests/report1_evidence/) for reproducible software evidence.
 
 ## 0. Instructions for a developer or coding agent
 
@@ -62,12 +62,12 @@ Do not require a robot, wheel odometry, RSSI differences between two receivers, 
 
 ## 3. Proposed file layout
 
-Create the following **new** root-level documentation and `analysis/` directory; do not move the existing `wisniff/` directory:
+Use the following documentation and `implementation/` directory layout; do not move the existing `wisniff/` directory:
 
 ```text
 Report1_README.md           # teammate-facing CLI / workflow cheatsheet at repo root
-ECE9500_Report1_Low_Level_Spec_v2.md   # this implementation spec at repo root
-analysis/
+report1_steering/ECE9500_Report1_Low_Level_Spec_v2.md   # this implementation spec
+implementation/
   requirements.txt
   config/report1.json
   colocation/
@@ -97,7 +97,7 @@ analysis/
   README.md                 # optional developer-level install notes
 ```
 
-Add `.gitignore` patterns for `analysis/.venv/`, `analysis/data/processed/`, `analysis/outputs/`, `__pycache__/`, and private raw capture folders. Keep synthetic fixtures, code, config, and anonymized summary figures under version control. **Keep both Markdown files at repo root**; all documented commands assume the working directory is `analysis/`.
+Add `.gitignore` patterns for `implementation/.venv/`, `implementation/data/processed/`, `implementation/outputs/`, `__pycache__/`, and private raw capture folders. Keep synthetic fixtures, code, config, and anonymized summary figures under version control. **Keep the teammate guide at repo root and this spec under `report1_steering/`**; all documented commands assume the working directory is `implementation/`.
 
 **Source independence rule:** Both `synthesize` and `ingest-capture` must write `observations.jsonl` conforming to the *same* model below. `infer` accepts only that model and does not branch based on `Trial.source`. Source-specific parsing belongs exclusively in ingestion adapters.
 
@@ -110,7 +110,7 @@ Add `.gitignore` patterns for `analysis/.venv/`, `analysis/data/processed/`, `an
 3. In VS Code Terminal:
 
 ```bash
-cd analysis
+cd implementation
 python3.11 -m venv .venv
 source .venv/bin/activate                # macOS/Linux
 # Windows PowerShell: .venv\Scripts\Activate.ps1
@@ -119,7 +119,7 @@ python -m pip install -r requirements.txt
 python -m pytest -q
 ```
 
-Put these packages in `analysis/requirements.txt` (pin exact versions after a working install):
+Put these packages in `implementation/requirements.txt` (pin exact versions after a working install):
 
 The implemented pinned environment was validated with **Python 3.11.6**. Select a Python 3.11 executable explicitly; an unqualified `python3` can resolve to Python 3.13, which is unsuitable for the pinned NumPy 1.26.4 dependency.
 
@@ -132,10 +132,10 @@ pyserial
 pytest
 ```
 
-4. In VS Code, run **Python: Select Interpreter**, choose `analysis/.venv`, and use the integrated terminal to execute the commands below.
+4. In VS Code, run **Python: Select Interpreter**, choose `implementation/.venv`, and use the integrated terminal to execute the commands below.
 5. Existing real captures are available under `../wisniff/data/` and `../wisniff/tools/`; avoid copying private raw MAC-level captures into public generated output.
 
-**Firmware (only for optional position test):** Install VS Code's **PlatformIO IDE** extension. Open `wisniff/` as the PlatformIO project (not `analysis/`). Confirm the attached board is the model declared in `platformio.ini`; do not flash a C5/C6 with a C61 target by assumption. The checked-in config contains:
+**Firmware (only for optional position test):** Install VS Code's **PlatformIO IDE** extension. Open `wisniff/` as the PlatformIO project (not `implementation/`). Confirm the attached board is the model declared in `platformio.ini`; do not flash a C5/C6 with a C61 target by assumption. The checked-in config contains:
 
 ```ini
 [platformio]
@@ -282,9 +282,9 @@ There is **no network or REST API** in Report #1. “API” means importable fun
 | `baseline.py` | `pearson_similarity(pose_rssi,min_shared_poses=3)` | Scores from same pose IDs; guard zero-variance arrays and missing observations. |
 | `evaluate.py` | `score_groups(predictions,truth) -> dict` | Pairwise precision, recall, F1, and count absolute error. |
 
-**The commands below are implemented by the offline package.** Commands are run from `analysis/`. They accept arbitrary device IDs, counts, group sizes, and input ordering through canonical JSONL/config—not special-case `M1`, `D1`, `M2`, or `D2`.
+**The commands below are implemented by the offline package.** Commands are run from `implementation/`. They accept arbitrary device IDs, counts, group sizes, and input ordering through canonical JSONL/config—not special-case `M1`, `D1`, `M2`, or `D2`.
 
-Required CLI commands (execute from `analysis/` after installation):
+Required CLI commands (execute from `implementation/` after installation):
 
 ```bash
 python -m colocation.cli synthesize --config config/report1.json --seed 9500 --out data/processed/synth001
@@ -464,7 +464,7 @@ INIT → CAPTURE(P01, 8s) → WARN(3 flashes) → MOVE(4s)
 **Files to produce from the run:**
 
 ```text
-analysis/outputs/synth001/
+implementation/outputs/synth001/
   config_used.json
   observations_summary.json
   rssi_by_pose.png
@@ -474,15 +474,15 @@ analysis/outputs/synth001/
   device_similarity_graph.png
   groups.json
   metrics.json
-analysis/outputs/wisniff/
+implementation/outputs/wisniff/
   summary.json
   rssi_histogram.png
-analysis/data/processed/capture001/
+implementation/data/processed/capture001/
   observations.jsonl
   devices.json
   poses.json
   ingest_report.json
-analysis/outputs/capture001/
+implementation/outputs/capture001/
   groups.json                    # meaningful pairing only with multiple attributed TXs
   observations_summary.json
   config_used.json
@@ -492,9 +492,9 @@ analysis/outputs/capture001/
 
 ## 11. Cookbook: implementation order
 
-This checklist preserves the original development sequence. Current software behavior and validation results are documented in `analysis/README.md` and `analysis/report1_evidence/`; task 10 remains outside the implemented offline scope.
+This checklist preserves the original development sequence. Current software behavior and validation results are documented in `implementation/README.md` and `implementation/experiments/four_device_rssi/synthetic_tests/report1_evidence/`; task 10 remains outside the implemented offline scope.
 
-- [ ] **Task 1 — Branch + environment.** Open repo, create `report1-rssi-pipeline`, add `analysis/requirements.txt`, create venv, install dependencies, run a no-op pytest.
+- [ ] **Task 1 — Branch + environment.** Open repo, create `report1-rssi-pipeline`, add `implementation/requirements.txt`, create venv, install dependencies, run a no-op pytest.
 - [ ] **Task 2 — Models + parsers.** Add typed data objects and schema checks. Implement WiSniff summary and legacy CSI adapter. Confirm unknown pose/time stays unknown.
 - [ ] **Task 3 — Configurable synthetic generator.** Read `synthetic.group_sizes`, positions, packet count, noise, power offsets, and missing-data probability. Write `observations.jsonl`, `devices.json`, `poses.json`, **separate** `truth.json`; verify repeatability under seed 9500.
 - [ ] **Task 4 — RF states.** Aggregate per pose with quality gates, center RSSI per device, derive bin count and thresholds from config, and test exact boundary behavior.

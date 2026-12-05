@@ -1,0 +1,116 @@
+[
+  {
+    "scope": "Unnumbered file (mixed trials; boundaries unknown)",
+    "bin_seconds": 1,
+    "common_bins": 11,
+    "correlations": {
+      "LAP1/ESP": -0.15694120514358556,
+      "LAP1/MOCK1": -0.09818549656165848,
+      "LAP1/MOCK2": 0.24441367802073938,
+      "ESP/MOCK1": -0.14052003103073743,
+      "ESP/MOCK2": 0.4230973235779222,
+      "MOCK1/MOCK2": -0.6263257680360033
+    }
+  },
+  {
+    "scope": "Unnumbered file (mixed trials; boundaries unknown)",
+    "bin_seconds": 2,
+    "common_bins": 8,
+    "correlations": {
+      "LAP1/ESP": -0.3611575592573079,
+      "LAP1/MOCK1": -0.24590600870544294,
+      "LAP1/MOCK2": 0.044676705160877773,
+      "ESP/MOCK1": -0.18569533817705267,
+      "ESP/MOCK2": 0.5001952235383829,
+      "MOCK1/MOCK2": -0.8599253348834899
+    }
+  },
+  {
+    "scope": "Unnumbered file (mixed trials; boundaries unknown)",
+    "bin_seconds": 5,
+    "common_bins": 4,
+    "correlations": {
+      "LAP1/ESP": 0.5555555555555556,
+      "LAP1/MOCK1": -0.2918389715353043,
+      "LAP1/MOCK2": 0.17407765595569785,
+      "ESP/MOCK1": -0.9182250567818114,
+      "ESP/MOCK2": 0.8703882797784892,
+      "MOCK1/MOCK2": -0.9925101929071052
+    }
+  },
+  {
+    "scope": "data1 first run",
+    "bin_seconds": 1,
+    "common_bins": 9,
+    "correlations": {
+      "LAP1/ESP": 0.6544613235110214,
+      "LAP1/MOCK1": -0.2082722900735027,
+      "LAP1/MOCK2": -0.4800426723563984,
+      "ESP/MOCK1": -0.4573132550117319,
+      "ESP/MOCK2": -0.7773429190067773,
+      "MOCK1/MOCK2": -0.07263842578112371
+    }
+  },
+  {
+    "scope": "data1 first run",
+    "bin_seconds": 2,
+    "common_bins": 10,
+    "correlations": {
+      "LAP1/ESP": 0.3478299298213014,
+      "LAP1/MOCK1": -0.4794455044470107,
+      "LAP1/MOCK2": -0.42824575259606673,
+      "ESP/MOCK1": -0.6591225073004809,
+      "ESP/MOCK2": -0.40188524478986615,
+      "MOCK1/MOCK2": 0.14270558811586057
+    }
+  },
+  {
+    "scope": "data1 first run",
+    "bin_seconds": 5,
+    "common_bins": 6,
+    "correlations": {
+      "LAP1/ESP": -0.44662764208819655,
+      "LAP1/MOCK1": -0.768624911052689,
+      "LAP1/MOCK2": -0.6131362090855202,
+      "ESP/MOCK1": 0.20633868020813592,
+      "ESP/MOCK2": 0.8545060173878019,
+      "MOCK1/MOCK2": 0.6180314431495253
+    }
+  },
+  {
+    "scope": "data1 second run",
+    "bin_seconds": 1,
+    "common_bins": 0,
+    "correlations": {}
+  },
+  {
+    "scope": "data1 second run",
+    "bin_seconds": 2,
+    "common_bins": 0,
+    "correlations": {}
+  },
+  {
+    "scope": "data1 second run",
+    "bin_seconds": 5,
+    "common_bins": 0,
+    "correlations": {}
+  },
+  {
+    "scope": "data2",
+    "bin_seconds": 1,
+    "common_bins": 0,
+    "correlations": {}
+  },
+  {
+    "scope": "data2",
+    "bin_seconds": 2,
+    "common_bins": 0,
+    "correlations": {}
+  },
+  {
+    "scope": "data2",
+    "bin_seconds": 5,
+    "common_bins": 0,
+    "correlations": {}
+  }
+]

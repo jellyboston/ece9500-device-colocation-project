@@ -2,16 +2,16 @@
 
 **Project:** Device Constellations — RSSI-only, GraphTrack-inspired colocation  
 **Audience:** Teammates who want to run experiments without editing the algorithm.  
-**Status:** The offline commands below are implemented in `analysis/`. They cover synthetic experiments, strict capture-file ingestion, inference, evaluation, and exploratory summaries. Firmware, pose-event acquisition, and the existing serial logger are unchanged. See [`analysis/README.md`](analysis/README.md) for developer notes and [`analysis/report1_evidence/`](analysis/report1_evidence/) for software evidence.
+**Status:** The offline commands below are implemented in `implementation/`. They cover synthetic experiments, strict capture-file ingestion, inference, evaluation, and exploratory summaries. Firmware, pose-event acquisition, and the existing serial logger are unchanged. See [`implementation/README.md`](implementation/README.md) for developer notes and [`implementation/experiments/four_device_rssi/synthetic_tests/report1_evidence/`](implementation/experiments/four_device_rssi/synthetic_tests/report1_evidence/) for software evidence.
 
 ## 1. Open the project in VS Code (one-time setup)
 
 1. Clone or pull [`jellyboston/ece9500-device-colocation-project`](https://github.com/jellyboston/ece9500-device-colocation-project), then open its **root directory** in VS Code.
-2. Open **Terminal → New Terminal**. The example commands below assume you are inside `analysis/` (a new folder created by the implementation).
+2. Open **Terminal → New Terminal**. The example commands below assume you are inside `implementation/` (a new folder created by the implementation).
 3. Run:
 
 ```bash
-cd analysis
+cd implementation
 python3.11 -m venv .venv
 source .venv/bin/activate             # macOS / Linux
 # Windows PowerShell: .venv\Scripts\Activate.ps1
@@ -19,7 +19,7 @@ python -m pip install -r requirements.txt
 python -m pytest -q
 ```
 
-Select the interpreter `analysis/.venv` in VS Code with **Python: Select Interpreter**. Python **3.11** reproduces the original report environment. Python **3.13** is also supported through a conditional NumPy 2.2.6 pin; use `python3 -m venv .venv` when that is your installed version. Create a new environment on each machine. For Debian 13 on a Raspberry Pi, follow the [Pi setup instructions](analysis/README.md#raspberry-pi-4-debian-13-arm64-python-313). Keep the terminal in `analysis/` so Python can find the local `colocation` package.
+Select the interpreter `implementation/.venv` in VS Code with **Python: Select Interpreter**. Python **3.11** reproduces the original report environment. Python **3.13** is also supported through a conditional NumPy 2.2.6 pin; use `python3 -m venv .venv` when that is your installed version. Create a new environment on each machine. For Debian 13 on a Raspberry Pi, follow the [Pi setup instructions](implementation/README.md#raspberry-pi-4-debian-13-arm64-python-313). Keep the terminal in `implementation/` so Python can find the local `colocation` package.
 
 To reproduce the complete CLI walkthrough, acceptance scenarios, and tracked report figures with the activated environment:
 
@@ -27,7 +27,7 @@ To reproduce the complete CLI walkthrough, acceptance scenarios, and tracked rep
 python run_report1.py
 ```
 
-The script uses seed 9500 and writes [`analysis/report1_evidence/acceptance_summary.json`](analysis/report1_evidence/acceptance_summary.json), plus the anonymized evidence files described in [`analysis/report1_evidence/README.md`](analysis/report1_evidence/README.md). Its capture test uses invented serial/event samples; it does not run hardware.
+The script uses seed 9500 and writes fresh results to `implementation/report1_evidence/`. The saved [acceptance summary](implementation/experiments/four_device_rssi/synthetic_tests/report1_evidence/acceptance_summary.json) and anonymized evidence files are described in [`implementation/experiments/four_device_rssi/synthetic_tests/report1_evidence/README.md`](implementation/experiments/four_device_rssi/synthetic_tests/report1_evidence/README.md). Its capture test uses invented serial/event samples; it does not run hardware.
 
 ## 2. How to read a command
 
@@ -50,7 +50,7 @@ Every `python -m colocation.cli ...` command below is a **custom command for thi
 
 ## 3. CLI command reference
 
-Run these from `analysis/`:
+Run these from `implementation/`:
 
 | Subcommand | What it does | Main input → output |
 |---|---|---|
@@ -112,11 +112,11 @@ python -m colocation.cli evaluate \
 
 Read `pairwise_precision`, `pairwise_recall`, `pairwise_f1`, and `count_absolute_error`. If the predicted groups don't match truth, keep the original outputs and investigate the settings rather than changing raw measurements until they agree.
 
-Metrics also include predicted/true group counts and true-positive, false-positive, and false-negative device-pair counts. Evaluation stores baseline metrics under `pearson_baseline`, plus `graph_minus_baseline_pairwise_f1` and the Boolean `graph_improved_pairwise_f1`. Identical singleton-only partitions receive precision, recall, and F1 of 1; an empty predicted-pair set receives precision 0 when truth contains pairs. A `K=3` graph can emit triples while the specified baseline can emit only pairs, so their score difference is not an equal-capacity algorithm comparison. See [`analysis/README.md`](analysis/README.md) for the complete convention.
+Metrics also include predicted/true group counts and true-positive, false-positive, and false-negative device-pair counts. Evaluation stores baseline metrics under `pearson_baseline`, plus `graph_minus_baseline_pairwise_f1` and the Boolean `graph_improved_pairwise_f1`. Identical singleton-only partitions receive precision, recall, and F1 of 1; an empty predicted-pair set receives precision 0 when truth contains pairs. A `K=3` graph can emit triples while the specified baseline can emit only pairs, so their score difference is not an equal-capacity algorithm comparison. See [`implementation/README.md`](implementation/README.md) for the complete convention.
 
 ### A4. Change the synthetic experiment
 
-Edit `analysis/config/report1.json`, ideally by **copying it** (e.g. `config/synth_hard.json`) so you retain a reproducible baseline. Key settings:
+Edit `implementation/config/report1.json`, ideally by **copying it** (e.g. `config/synth_hard.json`) so you retain a reproducible baseline. Key settings:
 
 | Setting | Example | If you change it… |
 |---|---|---|
@@ -203,7 +203,7 @@ These headerless CSI fixtures contain one labeled transmitter and three stationa
 - The serial logger must **save** the event markers. Its current implementation only prints `#` lines, so it must be extended. Use timestamped events, **not blank lines** in the sample CSV.
 - Exclude moving and settling periods; do not pretend a packet heard while carrying the laptop belongs to a fixed pose.
 
-For `ingest-capture`, put three files inside a private local `analysis/data/raw/` folder:
+For `ingest-capture`, put three files inside a private local `implementation/data/raw/` folder:
 
 **`capture001.csv`** — legacy rows from the single TX firmware (headerless):
 
@@ -257,7 +257,14 @@ Samples and pose events must come from **the same ESP32 recording**. The adapter
 
 ### C3. When the firmware supports multiple transmitters
 
-The current RX firmware identifies the first transmitter and filters later CSI to that one peer. To compare **different devices**, the firmware must log a stable ID *on each sample*. A multi-TX input needs a headered CSV of this form:
+**Live capture update:** [RX TCP and Uno setup](wisniff/tools/RX_TCP_SETUP.md) now
+documents the labeled CSI/PKT writer, C3-compatible observations.csv, and combined
+Uno/RF capture.csv. Uno movement notifications preserve their own clock and do
+not automatically become the same-clock pose events required below.
+
+For a measured four-device setup, follow the [four-device RSSI field guide](implementation/experiments/four_device_rssi/README.md). It includes the track layout, hotspot setup, traffic generator, pose/truth templates, and an audit of the live firmware/collector format mismatch that must be fixed before collection.
+
+The inspected RX firmware now labels RSSI from two configured laptops and CSI from one configured ESP32 source. A second ESP32 transmitter still needs its own source mapping, and the live logger needs to convert the labeled CSI/PKT records into the format below. To compare **different devices**, log a stable ID *on each sample*. A multi-TX input needs a headered CSV of this form:
 
 ```csv
 device_time_ms,device_id,rssi_dbm,channel
@@ -289,7 +296,7 @@ With a **separately recorded ground-truth file**, run `evaluate` as in Workflow 
 
 | Message/problem | Check first |
 |---|---|
-| `No module named colocation` | Are you in `analysis/` with the implementation present and the virtual environment selected? |
+| `No module named colocation` | Are you in `implementation/` with the implementation present and the virtual environment selected? |
 | `No module named serial` or `networkx` | Did `python -m pip install -r requirements.txt` succeed? |
 | Missing `pose_id` / no valid pose windows | You ran an ambient capture or forgot pose events; do not fabricate receiver locations. |
 | Missing transmitter identity | On single-known-TX legacy captures, verify TX and pass both `--single-known-transmitter` and `--device-id`; with multi-TX, add `device_id` per row in firmware. |
@@ -301,4 +308,4 @@ With a **separately recorded ground-truth file**, run `evaluate` as in Workflow 
 
 For synthetic runs, share `config_used.json`, seed, packet/pose counts, `groups.json`, similarity figures, and `metrics.json`. For real captures, share the **capture-quality report**, RSSI-by-pose figure, and any independently recorded ground truth. Explain which results are synthetic and which are measured. Keep MAC-bearing campus data and private device credentials out of public commits.
 
-**Full implementation details:** [`ECE9500_Report1_Low_Level_Spec_v2.md`](ECE9500_Report1_Low_Level_Spec_v2.md), especially §§6–10. The spec is the source of truth if any quick-start explanation is abbreviated.
+**Full implementation details:** [`ECE9500_Report1_Low_Level_Spec_v2.md`](report1_steering/ECE9500_Report1_Low_Level_Spec_v2.md), especially §§6–10. The spec is the source of truth if any quick-start explanation is abbreviated.
