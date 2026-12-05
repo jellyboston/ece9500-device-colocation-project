@@ -7,7 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 import sys
 
-from . import csi_commands, legacy_csi, windows
+from . import csi_commands, fusion, fusion_evaluate, legacy_csi, windows
 from .capture import ingest_capture, load_pose_events, load_pose_manifest, parse_capture_samples
 from .config import load_config
 from .evaluate import score_groups
@@ -21,10 +21,11 @@ from .synthetic import generate_synthetic
 
 def _check_output_paths(args) -> None:
     """Protect explicit inputs and discovered sidecars before any output write."""
-    input_paths = [getattr(args, name, None) for name in ("input", "config", "predictions", "truth", "events", "poses", "devices", "window_map", "profile")]
+    input_paths = [getattr(args, name, None) for name in ("input", "config", "predictions", "truth", "graphs", "events", "poses", "devices", "window_map", "profile")]
     if args.command == "infer":
         input_paths.extend(path for name in ("devices.json", "devices.jsonl", "poses.json", "provenance.json", "ingest_report.json") if (path := args.input.parent / name).exists())
-    inputs = [Path(path).resolve() for path in input_paths if path is not None]
+    inputs = [Path(path).resolve() for entry in input_paths if entry is not None
+              for path in (entry if isinstance(entry, list) else [entry])]
     files_by_command = {
         "synthesize": ["observations.jsonl", "devices.json", "poses.json", "truth.json", "trial.json", "config_used.json", "provenance.json"],
         "infer": ["groups.json", "observations_summary.json", "config_used.json", "provenance.json", "ingest_report.json", "device_similarity.csv", "rssi_by_pose.png", "rssistate_graph.png", "similarity_heatmap.png", "device_similarity_graph.png"],
@@ -39,7 +40,7 @@ def _check_output_paths(args) -> None:
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Offline RSSI colocation prototype; ground truth is used only by evaluate.")
+    parser = argparse.ArgumentParser(description="Offline RSSI, CSI, and graph fusion for device colocation.")
     actions = parser.add_subparsers(dest="command", required=True)
     synth = actions.add_parser("synthesize", help="Generate seeded toy RSSI data and separate evaluation truth")
     synth.add_argument("--config", required=True, type=Path)
@@ -76,6 +77,13 @@ def _parser() -> argparse.ArgumentParser:
     capture.add_argument("--out", required=True, type=Path)
     infer.add_argument("--window-map", type=Path, help="Use shared receiver-clock assignments")
     csi_commands.add_commands(actions)
+    fuse = actions.add_parser("fuse", help="Combine two graph exports from a shared window map")
+    fuse.add_argument("--graphs", type=Path, nargs=2, required=True, metavar=("GRAPH_1", "GRAPH_2"))
+    fuse.add_argument("--out", type=Path, required=True, help="Fusion predictions JSON")
+    score = actions.add_parser("evaluate-fusion", help="Compare RSSI, CSI, AND and OR on the same trials")
+    score.add_argument("--predictions", type=Path, nargs="+", required=True, help="One fusion JSON per trial")
+    score.add_argument("--truth", type=Path, nargs="+", help="Independent JSON or JSONL labels, one file per labeled trial")
+    score.add_argument("--out", type=Path, required=True, help="Comparison report JSON")
     return parser
 
 
@@ -122,10 +130,13 @@ def _infer(args) -> None:
         unknown = {row.pose_id for row in observations} - {pose.pose_id for pose in poses}
         if unknown:
             raise ValueError(f"observation pose IDs absent from poses.json: {sorted(unknown)}")
-    write_json(args.out / "groups.json", {
+    group_export = {
         "trial_id": result.trial_id, "groups": result.groups,
         "baseline_groups": result.baseline_groups, "metadata": result.summary["grouping"],
-    })
+    }
+    if args.window_map and config["grouping"]["max_devices_per_group"] == 2:
+        group_export.update(fusion.rssi_export(result, observations, config, mapping, args.window_map, devices))
+    write_json(args.out / "groups.json", group_export)
     write_json(args.out / "observations_summary.json", result.summary)
     write_json(args.out / "config_used.json", config)
     provenance = {"input_file": str(args.input), "devices_file": str(device_path) if devices is not None and device_path else None}
@@ -148,6 +159,16 @@ def _infer(args) -> None:
     print(f"Predicted {len(result.groups)} groups from {len(result.devices)} devices: {result.groups}")
     for warning in result.summary["quality"]["warnings"]:
         print(f"Warning: {warning}")
+
+
+def _fuse(args):
+    result = fusion.combine(*(read_json(path) for path in args.graphs))
+    write_json(args.out, result)
+    for rule in fusion.RULES:
+        method = result["methods"][rule]
+        print(f"{rule.upper()} groups={method['groups']}, abstentions={method['abstentions']}")
+        for conflict in method["conflicts"]:
+            print(f"  Ambiguous devices {conflict['devices']}: {conflict['edges']}")
 
 
 def _evaluate(args) -> None:
@@ -220,7 +241,8 @@ def main(argv=None) -> int:
     args = _parser().parse_args(argv)
     commands = {"synthesize": _synthesize, "infer": _infer, "evaluate": _evaluate, "summarize-wisniff": _summarize_wisniff, "ingest-csi": _ingest_csi, "ingest-capture": _ingest_capture}
     commands.update({"convert-merged-csi": legacy_csi.convert, "prepare-windows": windows.prepare, "infer-csi": csi_commands.run_inference,
-                     "evaluate-csi": csi_commands.evaluate})
+                     "evaluate-csi": csi_commands.evaluate, "fuse": _fuse,
+                     "evaluate-fusion": fusion_evaluate.run})
     paths_checked = False
     try:
         _check_output_paths(args)

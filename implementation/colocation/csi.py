@@ -9,7 +9,7 @@ from statistics import fmean
 import numpy as np
 
 from .graph import score_states
-from .grouping import mutual_topk, clique_constellations
+from .grouping import decide_pairs
 from .models import StateEdge, integer
 
 LAYOUT = "wisniff-52-neg26-pos26-no-dc"
@@ -88,57 +88,8 @@ def extract(rows, devices, windows, config, rejected):
 
 
 def decide(devices, shared, scores, tolerance):
-    """Resolve ties before mutual nominations. Retain all eligible pair evidence."""
-    choices, ranks, ties = {}, {}, {}
-    eligible = set()
-    for pair, windows in shared.items():
-        if windows["eligible"]:
-            eligible.update(pair)
-    for d in devices:
-        partners = sorted(
-            (p for p in devices if (d, p) in scores and scores[d, p] > 0), key=lambda p: (-scores[d, p], p)
-        )
-        ranks[d] = {p: 1 + sum(scores[d, q] > scores[d, p] + tolerance for q in partners) for p in partners}
-        choices[d] = [p for p in partners if scores[d, partners[0]] - scores[d, p] <= tolerance]
-        ties[d] = choices[d] if len(choices[d]) > 1 else []
-    nominations = {(d, p): scores[d, p] for d in devices for p in choices[d] if not ties[d]}
-    graph = mutual_topk(nominations, 2)
-    groups = clique_constellations(graph, eligible, 2)
-    evidence = []
-    for (a, b), detail in shared.items():
-        reasons = []
-        if not detail["eligible"]:
-            reasons.append("insufficient_shared_coverage")
-        if b in ties[a] or a in ties[b]:
-            reasons.append("tied_best_score")
-        decision = "unknown" if reasons else "yes" if graph.has_edge(a, b) else "no"
-        evidence.append(
-            dict(
-                devices=[a, b],
-                **detail,
-                scores=[scores.get((a, b)), scores.get((b, a))],
-                ranks=[ranks[a].get(b), ranks[b].get(a)],
-                decision=decision,
-                reasons=reasons
-            )
-        )
-    status = {
-        d: (
-            "insufficient_csi"
-            if d not in eligible
-            else "ambiguous" if ties[d] else "paired" if d in graph and graph.degree(d) else "unmatched"
-        )
-        for d in devices
-    }
-    return dict(
-        groups=groups,
-        status=status,
-        abstentions=sorted(set(devices) - eligible),
-        nominations={d: (choices[d][0] if len(choices[d]) == 1 else None) for d in devices},
-        candidate_counts={d: len(ranks[d]) for d in devices},
-        tied_candidates=ties,
-        pair_evidence=evidence,
-    )
+    """Apply the shared mutual-pair rule to CSI scores."""
+    return decide_pairs(devices, shared, scores, tolerance, modality="csi")
 
 
 def infer(rows, devices, window_map, config, profile, rejected):

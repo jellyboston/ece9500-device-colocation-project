@@ -24,8 +24,13 @@
 /implementation/data/raw/
 /implementation/data/processed/
 /implementation/outputs/
+/report2_steering/experiments/*/run_*/
 
 # Local Matplotlib cache created by the November 9 capture review.
 /11-9data/11-9data-review/mpl-cache/
 __pycache__/
 .pytest_cache/
+
+# local test data
+t2dec1_20261201-085348
+t3dec1_20261201-092011

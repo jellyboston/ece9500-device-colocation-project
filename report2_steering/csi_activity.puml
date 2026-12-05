@@ -1,0 +1,78 @@
+@startuml
+title From CSI packets to a device pair
+caption Graph method · Synthetic example with three devices and three receiver stops
+
+skinparam dpi 180
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontColor #193243
+skinparam ArrowColor #54717A
+skinparam activityBackgroundColor #F3F8F8
+skinparam activityBorderColor #78969A
+skinparam noteBackgroundColor #FFFAEB
+skinparam noteBorderColor #C5AE73
+skinparam partitionBorderColor #A8BDBE
+
+start
+partition "I. Assign and check packets" {
+  :<b>1. Assign packets to stops</b>
+  Group by device and stationary interval.;
+  note right
+    <b>Stop 1 · 0 to 1 second</b>
+    A sends packets at 0.2, 0.4, and 0.6 s.
+    A, B, and C each supply 3 valid packets per stop.
+  end note
+  :<b>2. Check the amplitudes</b>
+  Require 52 valid readings and a positive mean.;
+}
+
+partition "II. Build a fingerprint for each device at each stop" {
+  :<b>3. Normalize each packet</b>
+  Divide each reading by that packet’s mean.;
+  note right
+    <b>One packet from A</b>
+    13 readings each of 10, 20, 40, and 10, in order.
+    Mean = 13 × (10 + 20 + 40 + 10) ÷ 52 = 20.
+    A’s first reading: 10 ÷ 20 = <b>0.50</b>
+    B at twice the amplitude: 20 ÷ 40 = <b>0.50</b>
+  end note
+  :<b>4. Combine packets at the stop</b>
+  Take the median at each subcarrier
+  across at least 3 normalized packets.;
+  :<b>5. Summarize four bands</b>
+  Take the median within each band of 13.
+  Label each band low, medium, or high.;
+  note right
+    <b>A’s fingerprint at stop 1</b>
+    First subcarrier: median(0.45, 0.50, 0.55) = 0.50
+    Four band medians: (0.50, 1.00, 2.00, 0.50)
+    Low below 0.75 · High at 1.25 and above
+    Result: <b>(low, medium, high, low)</b>
+  end note
+}
+
+partition "III. Compare devices and select pairs" {
+  :<b>6. Link devices to graph nodes</b>
+  One node represents a band pattern at one stop.;
+  note right
+    <b>Three shared stops</b>
+    A and B have the same pattern at stops 1, 2, and 3.
+    C matches their pattern only at stop 3.
+  end note
+  :<b>7. Score the connections</b>
+  Start a random walk at each device.
+  Restart at that device with probability 0.15.;
+  :<b>8. Select mutual first choices</b>
+  Require at least 3 shared stops and a unique
+  positive top score in both directions.;
+  note right
+    <b>Walk scores and final decision</b>
+    From A: B scores 0.153 and C scores 0.084.
+    From B: A scores 0.153 and C scores 0.084.
+    From C: A and B both score 0.084.
+    <b>Pair A–B. Mark C ambiguous.</b>
+  end note
+}
+stop
+@enduml

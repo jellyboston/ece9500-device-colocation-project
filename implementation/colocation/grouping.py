@@ -125,3 +125,62 @@ def clique_constellations(
         candidate_clique_count=len(candidates),
     )
     return groups
+
+
+def decide_pairs(devices, shared, scores, tolerance, *, modality, min_score=0.0):
+    """Resolve ties before mutual nominations. Retain all eligible pair evidence."""
+    shared = {tuple(sorted(pair)): detail for pair, detail in shared.items()}
+    choices, ranks, ties = {}, {}, {}
+    eligible = set()
+    for pair, windows in shared.items():
+        if windows["eligible"]:
+            eligible.update(pair)
+    for d in devices:
+        partners = sorted(
+            (p for p in devices if (d, p) in scores and scores[d, p] > 0), key=lambda p: (-scores[d, p], p)
+        )
+        ranks[d] = {p: 1 + sum(scores[d, q] > scores[d, p] + tolerance for q in partners) for p in partners}
+        choices[d] = [p for p in partners if scores[d, partners[0]] - scores[d, p] <= tolerance]
+        ties[d] = choices[d] if len(choices[d]) > 1 else []
+    # Preserve the original rankings when an adapter withholds an ineligible pair.
+    nominations = {
+        (d, p): scores[d, p] for d in devices for p in choices[d]
+        if not ties[d] and shared[tuple(sorted((d, p)))]["eligible"]
+    }
+    graph = mutual_topk(nominations, 2, min_score)
+    groups = clique_constellations(graph, eligible, 2)
+    evidence = []
+    for (a, b), detail in sorted(shared.items()):
+        reasons = []
+        if not detail["eligible"]:
+            reasons.append("insufficient_shared_coverage")
+        if b in ties[a] or a in ties[b]:
+            reasons.append("tied_best_score")
+        decision = "unknown" if reasons else "yes" if graph.has_edge(a, b) else "no"
+        evidence.append(
+            dict(
+                devices=[a, b],
+                **detail,
+                scores=[scores.get((a, b)), scores.get((b, a))],
+                ranks=[ranks[a].get(b), ranks[b].get(a)],
+                decision=decision,
+                reasons=reasons or ["mutual_nomination" if decision == "yes" else "matching_rule_declined"],
+            )
+        )
+    status = {
+        d: (
+            f"insufficient_{modality}"
+            if d not in eligible
+            else "ambiguous" if ties[d] else "paired" if d in graph and graph.degree(d) else "unmatched"
+        )
+        for d in devices
+    }
+    return dict(
+        groups=groups,
+        status=status,
+        abstentions=sorted(set(devices) - eligible),
+        nominations={d: (choices[d][0] if len(choices[d]) == 1 else None) for d in devices},
+        candidate_counts={d: len(ranks[d]) for d in devices},
+        tied_candidates=ties,
+        pair_evidence=evidence,
+    )

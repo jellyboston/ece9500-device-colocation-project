@@ -8,6 +8,7 @@ from statistics import fmean
 import numpy as np
 
 from . import csi, windows
+from .fusion import export_context
 from .evaluate import score_groups
 from .plots import plt, _save
 from .storage import load_observations, read_json, write_json
@@ -77,8 +78,15 @@ def run_inference(args):
         raise ValueError("duplicate device or incompatible trial in manifest")
     devices = sorted({d.device_id for d in manifest} | {r.device_id for r in raw})
     coverage, features, methods = csi.infer(rows, devices, mapping, config, profile, errors)
-    context = {k: mapping[k] for k in ("trial_id", "receiver_id", "window_type", "recording_sha256")}
-    context.update(modality="csi", window_map_sha256=windows.digest(args.window_map))
+    packets = {d: {} for d in devices}
+    usable = {d: [] for d in devices}
+    for cell in coverage:
+        packets[cell["device"]][cell["window"]] = cell["csi_packets"]
+    for feature in features:
+        usable[feature["device"]].append(feature["window"])
+    context = export_context(mapping, args.window_map, "csi", manifest, packets, usable,
+                             dict(config=config, profile=profile))
+    summary_context = {k: v for k, v in context.items() if k not in ("packet_counts", "usable_windows", "settings")}
     if args.out.exists() and (not args.out.is_dir() or any(args.out.iterdir())):
         raise ValueError("choose a new or empty CSI output directory")
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -98,7 +106,7 @@ def run_inference(args):
         write_json(
             stage / "summary.json",
             dict(
-                **context,
+                **summary_context,
                 config=config,
                 profile=profile,
                 input=str(args.input),
@@ -107,7 +115,7 @@ def run_inference(args):
                 packet_count=len(raw),
                 excluded_by_window=len(raw) - len(rows),
                 rejected_csi=errors,
-                usable_windows={d: [f["window"] for f in features if f["device"] == d] for d in devices},
+                usable_windows=usable,
             ),
         )
         figures(features, methods, devices, stage)

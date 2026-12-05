@@ -1,0 +1,31 @@
+@startuml
+skinparam dpi 180
+skinparam shadowing false
+title Random Walk with Restart from device A
+start
+:Put 100% of the probability at A;
+repeat
+  :Start a fresh row with 15% at A\nand zero at every other node;
+  :From every node in the previous row,\nsend 85% of its probability along its edges;
+  note right
+    A or B: split among 3 stop-pattern nodes.
+    Stop 1 or 2: split equally between A and B.
+    Stop 3A: send only to A.
+    Stop 3B: send only to B.
+  end note
+  :Add the incoming amounts to the fresh row;
+repeat while (Still changing?) is (yes) not (no)
+:Read B's final probability as the A-to-B score;
+stop
+legend bottom
+  <b>Probability at each node (%)</b>
+  |<b>Step</b>|<b>Device A</b>|<b>Device B</b>|<b>Stop 1</b>|<b>Stop 2</b>|<b>Stop 3A</b>|<b>Stop 3B</b>|
+  | 0 (start) | 100.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 |
+  | 1 | 15.00 | 0.00 | 28.33 | 28.33 | 28.33 | 0.00 |
+  | 2 | 63.17 | <b>24.08</b> | 4.25 | 4.25 | 4.25 | 0.00 |
+  | 3 | 22.23 | 3.61 | 24.72 | 24.72 | 17.90 | 6.82 |
+  | Converged | 36.91 | <b>17.15</b> | 15.32 | 15.32 | 10.46 | 4.86 |
+  Step 2: B receives 12.04% from stop 1 and 12.04% from stop 2.
+  Final A-to-B score: 17.15% ≈ 0.1715.
+endlegend
+@enduml
