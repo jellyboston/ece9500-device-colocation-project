@@ -1,0 +1,49 @@
+{
+ "trial_id": "dec6_t1_9poses_20261206-163525",
+ "mono_start_ns": 112511325733700,
+ "utc_start": "2026-12-06T21:35:27.401628+00:00",
+ "ntp_synchronized": null,
+ "clock": "perf_counter_ns",
+ "completed": true,
+ "config": {
+  "trial": "dec6_t1_9poses",
+  "rx": "COM19",
+  "baud": 921600,
+  "poses": ".\\pose\\Lposer.csv",
+  "walk": 8,
+  "settle": 2,
+  "capture": 11,
+  "arrive_key": false,
+  "expect": [
+   "TX1",
+   "TX2",
+   "JAKE_LAP",
+   "JAKE_PH",
+   "JAKE_PH",
+   "DAN_LAP",
+   "DAN_PH",
+   "ISA_LAP",
+   "ISA_PH"
+  ],
+  "ref": "TX1",
+  "ref_rate": 100,
+  "min_packets": 10,
+  "extend": 2,
+  "max_extend": 10,
+  "drift_db": 3.0,
+  "preflight": 20,
+  "tail": 2,
+  "out": "trials"
+ },
+ "streams": {
+  "RX1": {
+   "kind": "rx",
+   "port": "COM19"
+  },
+  "UNO": {
+   "kind": "uno",
+   "port": "walk_session.py"
+  }
+ },
+ "mono_end_ns": 112722572306700
+}
