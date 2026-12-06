@@ -5,6 +5,7 @@ import json
 import re
 from datetime import datetime
 from pathlib import Path
+from shutil import copyfile
 
 from colocation.cli import main as cli
 from colocation.evaluate import score_groups
@@ -99,7 +100,10 @@ def analyze(capture, pipeline="csi"):
     output.mkdir(parents=True)
     print(f"Results directory: {output}", flush=True)
     devices = manifest_path(source)
-    truth = capture / "truth.jsonl"
+    truth = output / "truth.jsonl"
+    source_truth = capture / "truth.jsonl"
+    if source_truth.is_file():
+        copyfile(source_truth, truth)
     for number, (lines, labels) in enumerate(epochs, start=1):
         epoch = output / f"epoch_{number}"
         epoch.mkdir()

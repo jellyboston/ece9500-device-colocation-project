@@ -12,6 +12,8 @@ From the repository root, run a December capture with the project's existing ana
 
 Use `./run-csi t2` for T2. You can also pass a recording folder such as `./run-csi t3dec1_20261201-092011`; use the folder when several captures share a test number. The command reads the canonical observations and stops, splits receiver-clock resets, runs inference, and evaluates when `truth.jsonl` is present. It prints the results directory under `report2_steering/experiments/<test>_<run-date>/`. For each epoch, open `csi/coverage.json` for packet counts and `csi/groups.json` for pair decisions.
 
+For labeled captures, both runners copy the canonical `truth.jsonl` into the printed run directory, alongside the `epoch_*` folders. This file contains the recorded device-to-group assignments for the whole trial. Each epoch is scored against that copy. Captures without labels still produce predictions.
+
 Name new runs `run_<pipeline>_<timestamp>`, using `rssi`, `csi`, or `full` for a combined run. The RSSI and CSI commands apply this convention automatically. For RSSI, open `epoch_*/rssi/groups.json` for predicted groups, `rssi/device_similarity.csv` in the same epoch for scores, and `evaluation.json` for results on devices with ground truth. Unlabeled devices still participate in inference.
 
 ### Run individual stages
@@ -21,13 +23,17 @@ Run from `implementation/` with the analysis virtual environment active. For the
 ```sh
 capture=../t3dec1_20261201-092011/canonical
 result=outputs/t3_walkthrough
+mkdir -p "$result"
+if [ -f "$capture/truth.jsonl" ]; then cp "$capture/truth.jsonl" "$result/truth.jsonl"; fi
 python -m colocation.cli prepare-windows --input "$capture/observations.jsonl" \
   --poses "$capture/poses.jsonl" --out "$result/windows.json"
 python -m colocation.cli infer-csi --input "$capture/observations.jsonl" \
   --window-map "$result/windows.json" --profile config/csi_profile.example.json \
   --config config/report2_csi.json --out "$result/csi"
-python -m colocation.cli evaluate-csi --predictions "$result/csi/groups.json" \
-  --truth "$capture/truth.jsonl" --out "$result/evaluation.json"
+if [ -f "$result/truth.jsonl" ]; then
+  python -m colocation.cli evaluate-csi --predictions "$result/csi/groups.json" \
+    --truth "$result/truth.jsonl" --out "$result/evaluation.json"
+fi
 ```
 
 The window map records the input file hash and the assignment or exclusion for every original sample index. An RSSI run can consume the same file with `infer --window-map ...`. The native reader discovers a sibling `devices.jsonl` or `devices.json`. Use `--devices` to override it. For exploratory receiver-time windows, replace `--poses ...` with `--time-ms 1000`. A decreasing receiver timestamp requires splitting the recording into clock epochs. T2 contains two such decreases. For the older prefixed November CSV, use `convert-merged-csi --help` to produce native JSONL before assigning windows.
