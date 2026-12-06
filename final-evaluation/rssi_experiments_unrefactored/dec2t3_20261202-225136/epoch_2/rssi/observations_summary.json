@@ -1,0 +1,132 @@
+{
+  "baseline": {
+    "groups": [
+      [
+        "ESP",
+        "TB"
+      ],
+      [
+        "LAP1"
+      ],
+      [
+        "PH1"
+      ],
+      [
+        "PH2"
+      ]
+    ],
+    "max_devices_per_group": 2,
+    "method": "pearson"
+  },
+  "device_count": 5,
+  "eligible_device_count": 5,
+  "grouping": {
+    "candidate_clique_count": 4,
+    "candidate_lists": {
+      "ESP": [
+        "TB"
+      ],
+      "LAP1": [
+        "PH2"
+      ],
+      "PH1": [
+        "PH2"
+      ],
+      "PH2": [
+        "PH1"
+      ],
+      "TB": [
+        "PH2"
+      ]
+    },
+    "max_devices_per_group": 2,
+    "min_directional_similarity": 0.0,
+    "overlap_conflict_count": 0,
+    "overlap_policy": "descending_size_then_summed_bidirectional_score_then_lexicographic; greedy_disjoint",
+    "oversized_clique_count": 0
+  },
+  "observed_device_count": 5,
+  "pose_ids": [
+    "1",
+    "10",
+    "11",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "quality": {
+    "aggregate_cell_count": 55,
+    "dropped_weak_cell_count": 0,
+    "dropped_weak_packet_count": 0,
+    "low_coverage_devices": [],
+    "per_device": {
+      "ESP": {
+        "eligible": true,
+        "packet_count": 16792,
+        "retained_pose_count": 11
+      },
+      "LAP1": {
+        "eligible": true,
+        "packet_count": 4529,
+        "retained_pose_count": 11
+      },
+      "PH1": {
+        "eligible": true,
+        "packet_count": 802,
+        "retained_pose_count": 11
+      },
+      "PH2": {
+        "eligible": true,
+        "packet_count": 4605,
+        "retained_pose_count": 11
+      },
+      "TB": {
+        "eligible": true,
+        "packet_count": 192,
+        "retained_pose_count": 11
+      }
+    },
+    "per_pose_packet_counts": {
+      "1": 1756,
+      "10": 4178,
+      "11": 3002,
+      "2": 2371,
+      "3": 2132,
+      "4": 2021,
+      "5": 2614,
+      "6": 2403,
+      "7": 2376,
+      "8": 1388,
+      "9": 2679
+    },
+    "retained_cell_count": 55,
+    "total_rows": 26920,
+    "warnings": []
+  },
+  "receiver_ids": [
+    "RX1"
+  ],
+  "rwr_diagnostics": {
+    "isolated_devices": [],
+    "iterations_by_device": {
+      "ESP": 146,
+      "LAP1": 146,
+      "PH1": 146,
+      "PH2": 146,
+      "TB": 146
+    },
+    "stationary_mass": {
+      "ESP": 0.9999999999999997,
+      "LAP1": 0.9999999999999999,
+      "PH1": 0.9999999999999997,
+      "PH2": 0.9999999999999997,
+      "TB": 0.9999999999999997
+    }
+  },
+  "trial_id": "dec2t3_20261202-225136"
+}
