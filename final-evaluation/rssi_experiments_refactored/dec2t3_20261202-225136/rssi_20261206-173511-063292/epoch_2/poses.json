@@ -1,0 +1,101 @@
+[
+  {
+    "capture_end_ms": 28536,
+    "capture_start_ms": 17320,
+    "pose_id": "1",
+    "pose_index": 0,
+    "trial_id": "dec2t3_20261202-225136",
+    "x_m": 0.3,
+    "y_m": 0.0
+  },
+  {
+    "capture_end_ms": 56950,
+    "capture_start_ms": 45734,
+    "pose_id": "2",
+    "pose_index": 1,
+    "trial_id": "dec2t3_20261202-225136",
+    "x_m": 0.6,
+    "y_m": 0.0
+  },
+  {
+    "capture_end_ms": 90959,
+    "capture_start_ms": 71073,
+    "pose_id": "3",
+    "pose_index": 2,
+    "trial_id": "dec2t3_20261202-225136",
+    "x_m": 0.9,
+    "y_m": 0.0
+  },
+  {
+    "capture_end_ms": 112575,
+    "capture_start_ms": 97000,
+    "pose_id": "4",
+    "pose_index": 3,
+    "trial_id": "dec2t3_20261202-225136",
+    "x_m": 1.2,
+    "y_m": 0.0
+  },
+  {
+    "capture_end_ms": 143886,
+    "capture_start_ms": 121844,
+    "pose_id": "5",
+    "pose_index": 4,
+    "trial_id": "dec2t3_20261202-225136",
+    "x_m": 1.5,
+    "y_m": 0.0
+  },
+  {
+    "capture_end_ms": 178039,
+    "capture_start_ms": 158150,
+    "pose_id": "6",
+    "pose_index": 5,
+    "trial_id": "dec2t3_20261202-225136",
+    "x_m": 1.8,
+    "y_m": 0.0
+  },
+  {
+    "capture_end_ms": 212883,
+    "capture_start_ms": 190819,
+    "pose_id": "7",
+    "pose_index": 6,
+    "trial_id": "dec2t3_20261202-225136",
+    "x_m": 2.1,
+    "y_m": 0.0
+  },
+  {
+    "capture_end_ms": 284631,
+    "capture_start_ms": 273429,
+    "pose_id": "8",
+    "pose_index": 7,
+    "trial_id": "dec2t3_20261202-225136",
+    "x_m": 2.4,
+    "y_m": 0.0
+  },
+  {
+    "capture_end_ms": 307641,
+    "capture_start_ms": 292091,
+    "pose_id": "9",
+    "pose_index": 8,
+    "trial_id": "dec2t3_20261202-225136",
+    "x_m": 2.7,
+    "y_m": 0.0
+  },
+  {
+    "capture_end_ms": 337342,
+    "capture_start_ms": 319638,
+    "pose_id": "10",
+    "pose_index": 9,
+    "trial_id": "dec2t3_20261202-225136",
+    "x_m": 3.0,
+    "y_m": 0.0
+  },
+  {
+    "capture_end_ms": 361795,
+    "capture_start_ms": 350579,
+    "pose_id": "11",
+    "pose_index": 10,
+    "trial_id": "dec2t3_20261202-225136",
+    "x_m": 3.3,
+    "y_m": 0.0
+  }
+]

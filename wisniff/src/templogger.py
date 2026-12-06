@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-walk_session.py - laptop-side logger + walking cues for a hand-moved RX (no Pi, no encoders).
+templogger.py - laptop-side logger + walking cues for a hand-moved RX (no Pi, no encoders).
 Writes meta.json, raw_RX1.log, raw_UNO.log (what canonicalize.py reads) and coverage_live.jsonl.
 
-  python walk_session.py --trial line01 --rx COM5 --poses poses.csv
+  python templogger.py --trial line01 --rx COM5 --poses poses.csv
       --expect ESP LAP1 LAP2 MOCK1 MOCK2 --ref ESP [--arrive-key]
   python canonicalize.py trials/<trial_id> --devices devices.csv --poses poses.csv --guard-ms 500
   python device_table.py trials/<trial_id>/canonical --expect ESP LAP1 LAP2 MOCK1 MOCK2 --ref ESP
@@ -13,6 +13,7 @@ Writes meta.json, raw_RX1.log, raw_UNO.log (what canonicalize.py reads) and cove
 import argparse, collections, csv, json, queue, statistics, sys, threading, time
 from datetime import datetime, timezone
 from pathlib import Path
+import subprocess
 import serial
 
 try:
@@ -141,7 +142,9 @@ def main():
     ap.add_argument("--preflight", type=float, default=20, help="seconds of device check first (0 = skip)")
     ap.add_argument("--tail", type=float, default=2, help="keep logging this long after the last stop")
     ap.add_argument("--out", default="trials")
+    ap.add_argument("--mode", choices=("rssi", "csi", "fusion"), help="Analyze a completed walk")
     a = ap.parse_args()
+    a.poses = str(Path(a.poses).expanduser().resolve())
 
     need = sorted(set(a.expect))
     poses = [r["pose_id"] for r in csv.DictReader(open(a.poses))]
@@ -157,7 +160,7 @@ def main():
             "utc_start": datetime.now(timezone.utc).isoformat(), "ntp_synchronized": None,
             "clock": "perf_counter_ns", "completed": False, "config": vars(a),
             "streams": {"RX1": {"kind": "rx", "port": a.rx},
-                        "UNO": {"kind": "uno", "port": "walk_session.py"}}}
+                        "UNO": {"kind": "uno", "port": "templogger.py"}}}
     (d / "meta.json").write_text(json.dumps(meta, indent=1))
 
     live, stop, count = Live(a.ref), threading.Event(), [0]
@@ -247,7 +250,11 @@ def main():
         meta["completed"], meta["mono_end_ns"] = completed, now()
         (d / "meta.json").write_text(json.dumps(meta, indent=1))
         flagged = [s["pose"] for s in summary if s["warnings"]]
-        print(f"saved to {d}\nstops with warnings: {flagged or 'none'}")
+        print(f"saved to {d}\nstops with warnings: {flagged or 'none'}", flush=True)
+
+    if completed and a.mode:
+        runner = Path(__file__).resolve().parents[2] / "implementation" / "run_inference.py"
+        subprocess.run([sys.executable, str(runner), str(d.resolve()), "--mode", a.mode], check=True)
 
 
 if __name__ == "__main__":

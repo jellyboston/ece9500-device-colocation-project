@@ -1,62 +1,87 @@
-# ece9500-device-colocation-project
-Course project for ECE 9500 taught by Professor Tara Boroushaki FA 2026. Project members: Jake Boston ('27), Cindy Mo ('27), Dixon Miller ('27), William Flannigan ('27)
+# ECE 9500 device colocation
 
-## Connecting to the Raspberry Pi 
+Estimate which transmitters are colocated by walking a Wi-Fi receiver between marked stops. The laptop records packets and pose events. A single command converts the raw trial to canonical observations, builds a receiver-clock window map, and produces RSSI, CSI, or fused device groups.
 
-To ssh: `xrpi4@10.66.56.138`  
-When asked for password: `wvkbd`
+## Set up
 
-`yale@10.66.183.79` 
-`9500pass`
+Run the examples from the repository root. The walking experiment uses a serial receiver running the compatible sniffer firmware. Use the project's Python environment for both capture and analysis.
 
-
-## Setting up ESP32
-Install and setup Platformio following the [tutorial](https://docs.platformio.org/en/stable/integration/ide/vscode.html). Then open a project using the WiSniff folder. It may take ages to setup. This is normal. Just let it run it's course. Afterwards, all should be setup.  
-
-The important files to pay attention to are as follows:
-```text
-Project Root
-├── include/              # Global application header files (.h)
-├── lib/                  # Local isolated custom libraries
-├── managed_components/   # Automatically managed ESP-IDF components and trees
-├── src/                  # Main execution source directory
-│   └──  main.cpp          # Main application code (Sniffer setup & execution loops)
-├── test/                 # System automation and framework test validation runs
-└── platformio.ini        # Project configuration profile (Boards, flags, and dependencies)
+```sh
+python3.11 -m venv implementation/.venv
+. implementation/.venv/bin/activate
+python -m pip install -r implementation/requirements.txt
 ```
 
+On Windows use `py -3.11 -m venv implementation/.venv` and activate with `implementation\.venv\Scripts\Activate.ps1` in PowerShell. See the [implementation guide](implementation/README.md#set-up-and-run) for other supported Python versions.
 
-## Report #1 offline analysis
+## Collect a walk
 
-See [Report1_README.md](Report1_README.md) for Python setup, synthetic experiments, controlled-capture file ingestion, and evaluation. Developer notes are in [implementation/README.md](implementation/README.md).
-
-## Pi-Integration
-
-See [RX TCP and Uno setup](wisniff/tools/RX_TCP_SETUP.md) for private build flags,
-receiver upload, Uno serial input, file schemas and timestamp limitations.
-
-The Pi listens on port 9000; RX firmware connects as a client after joining the
-same hotspot. Current firmware uses channel 1; configure every radio and the Pi
-logger to the actual hotspot channel.
-
-From the repository root on the Pi:
-
-```bash
-implementation/.venv/bin/python wisniff/tools/csi_data.py \
-  --transport tcp --protocol rssi-labeled-v1 \
-  --host 0.0.0.0 --port 9000 --receiver-id RX1 --channel 1 \
-  --headless --output-dir implementation/data/raw
+```sh
+python wisniff/src/templogger.py --trial hallway --rx COM5 --poses wisniff/src/pose/poses.csv
 ```
 
-For simultaneous Uno movement notifications, append `--uno-port UNO_PORT
---uno-baud 115200`, replacing UNO_PORT with its actual USB serial path. Plain
-START/STOP lines and timestamped `ROBOT,sequence,millis,event` records are supported.
-Both streams are saved in one `capture.csv`; `observations.csv` exports labeled RF
-rows for C3 ingestion. Independent Uno and ESP32 clocks are preserved, not silently
-synchronized. Uno movement events alone do not supply ESP32-clock pose windows.
+Replace `COM5` with the receiver's serial port (for example `/dev/cu.usbserial-110` on macOS). Choose the ordered pose CSV that matches your physical marks. Follow the walk prompts. Copy the trial folder path from the logger's final **saved to** line.
 
-Build RX with `pio run -d wisniff -e esp32-c61-rx-tcp` using your existing ignored
-private file and a PI_TCP_HOST define. Serial fallback is the rx-serial environment.
+| Argument | Purpose |
+|---|---|
+| `--trial NAME` | Required name prefix. The logger adds the capture date and time. |
+| `--rx PORT` | Required receiver serial port. |
+| `--poses CSV` | Required ordered list of stops for this walk. |
+| `--out DIR` | Parent directory for captures. Defaults to `trials/` relative to where the logger starts. |
+| `--mode rssi\|csi\|fusion` | Optional during collection. Select a mode to analyze the completed walk immediately. Omit it to collect only. Required for standalone analysis. |
 
-Legacy CSI remains available via `--protocol csi-legacy-v1` and existing test inputs.
-See [Pi tests](pi-tcp-tests/README.md) and [systemd instructions](wisniff/tools/systemd/README.md).
+Keep the trial folder together when moving it. It contains the receiver stream (`raw_RX1.log`), laptop-generated pose cues (`raw_UNO.log`), session information (`meta.json`), and live packet counts (`coverage_live.jsonl`). For timing, expected-device and preflight options, run `python wisniff/src/templogger.py --help`.
+
+## Analyze a saved trial
+
+Substitute the path printed by the logger. Choose one mode per run.
+
+```sh
+./run-inference trials/hallway_20261204-143000 --mode rssi
+./run-inference trials/hallway_20261204-143000/raw_RX1.log --mode csi
+./run-inference trials/hallway_20261204-143000 --mode fusion
+```
+
+Use `--out DIR` to organize standalone analysis results under `DIR/<trial-name>/<mode>_<timestamp>/`. Relative paths are resolved from your current directory. The runner takes the trial name from the capture folder and gives each rerun its own timestamp. With no `--out`, results go under `<trial>/results/`.
+
+```sh
+./run-inference trials/hallway_20261204-143000 --mode rssi --out final-evaluation/rssi_experiments
+```
+
+The first analysis converts raw logs using the canonicalizer's defaults. Later runs reuse the trial's completed `canonical/` folder. You can also pass that directory directly. On Windows, use `python implementation/run_inference.py PATH --mode fusion`.
+
+CSI and fusion use the checked-in CSI profile for channel 6 and the firmware's 52-subcarrier layout. For a different recording channel, use the manual CSI stages with a matching profile. [Manual stages](implementation/README.md#run-individual-stages)
+
+RSSI-only runs allow up to three devices per group. Fusion uses the two-device RSSI configuration. Mark reference transmitters with `device_kind=reference_tx` in the experimenter's device CSV before canonicalizing. The runner leaves them out of grouping and lists them in the summary. Their measurements remain in the canonical recording.
+
+For experiments using a custom guard interval or an experimenter's labeled device CSV, run the [canonicalizer](wisniff/src/canonicalize.py) with those options on a fresh raw trial before analysis. A trial can produce predictions without labels.
+
+### Collect and analyze for a live demo
+
+```sh
+python wisniff/src/templogger.py --trial demo --rx COM5 --poses wisniff/src/pose/poses.csv --mode fusion
+```
+
+A completed walk closes its logs and dispatches the same analysis as the standalone command. An interrupted walk retains its raw files.
+
+## Read results
+
+Open the `summary.md` path printed on success, for example `trials/hallway_20261204-143000/results/fusion_20261204-150212-123456/summary.md`. Each invocation creates a fresh folder. Each receiver-clock epoch has its own window map and decisions.
+
+| Inference mode | Where to look within each epoch |
+|---|---|
+| RSSI | `rssi/groups.json` for groups, `rssi/device_similarity.csv` for scores, and `rssi/observations_summary.json` for coverage. |
+| CSI | `csi/groups.json` for predictions and abstentions and `csi/coverage.json` for device counts per stop. An abstention means the method withheld a decision. |
+| Fusion | `fusion.json` reports AND (support from both signals) and OR (support from either signal), plus conflicts and abstentions. The two signal subfolders preserve their own evidence. |
+
+An epoch without assignable stops gets a `SKIPPED.txt` entry when another epoch can be analyzed. A trial with no assignable stops fails. If an assessed CSI device lacks ground truth, the summary lists the devices missing labels and links the predictions. The evaluation file records the reason metrics were skipped.
+
+Labeled runs include the original `truth.jsonl` at the results root. Single-mode runs with suitable labels write `epoch_N/evaluation.json`. See the [manual stages and fusion scoring instructions](implementation/README.md) to reproduce a stage or evaluate fusion.
+
+## Project references
+
+- [ESP32 build, Raspberry Pi transport and Uno setup](wisniff/tools/RX_TCP_SETUP.md)
+- [Pi integration tests](pi-tcp-tests/README.md) and [Pi service setup](wisniff/tools/systemd/README.md)
+- [Report 1 experiments](Report1_README.md) and [Report 2 pipeline design](report2_steering/Report2_simplify_inference_lld.md)
+
+ECE 9500, Fall 2026. Professor Tara Boroushaki. Project members: Jake Boston ('27), Cindy Mo ('27), Dixon Miller ('27), and William Flannigan ('27).

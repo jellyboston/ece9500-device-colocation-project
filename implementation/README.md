@@ -14,7 +14,7 @@ Use `./run-csi t2` for T2. You can also pass a recording folder such as `./run-c
 
 For labeled captures, both runners copy the canonical `truth.jsonl` into the printed run directory, alongside the `epoch_*` folders. This file contains the recorded device-to-group assignments for the whole trial. Each epoch is scored against that copy. Captures without labels still produce predictions.
 
-Name new runs `run_<pipeline>_<timestamp>`, using `rssi`, `csi`, or `full` for a combined run. The RSSI and CSI commands apply this convention automatically. For RSSI, open `epoch_*/rssi/groups.json` for predicted groups, `rssi/device_similarity.csv` in the same epoch for scores, and `evaluation.json` for results on devices with ground truth. Unlabeled devices still participate in inference.
+Name new runs `run_<pipeline>_<timestamp>`, using `rssi`, `csi`, or `fusion` for a combined run. The RSSI and CSI commands apply this convention automatically. For RSSI, open `epoch_*/rssi/groups.json` for predicted groups, `rssi/device_similarity.csv` in the same epoch for scores, and `evaluation.json` for results on devices with ground truth. Unlabeled devices still participate in inference.
 
 ### Run individual stages
 

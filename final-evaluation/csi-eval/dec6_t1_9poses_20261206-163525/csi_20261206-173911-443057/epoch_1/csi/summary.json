@@ -1,0 +1,140 @@
+{
+  "config": {
+    "min_packets": 3,
+    "min_shared": 3,
+    "min_windows": 3,
+    "restart_probability": 0.15,
+    "thresholds": [
+      0.75,
+      1.25
+    ],
+    "tie_tolerance": 1e-09
+  },
+  "device_mapping": {
+    "DAN_LAP": null,
+    "DAN_PH": null,
+    "ISA_LAP": null,
+    "ISA_PH": null,
+    "JAKE_IPD": null,
+    "JAKE_LAP": null,
+    "JAKE_PH": null,
+    "TX1": null,
+    "TX2": null
+  },
+  "devices": [
+    "DAN_LAP",
+    "DAN_PH",
+    "ISA_LAP",
+    "ISA_PH",
+    "JAKE_IPD",
+    "JAKE_LAP",
+    "JAKE_PH",
+    "TX1",
+    "TX2"
+  ],
+  "excluded_by_window": 16223,
+  "input": "/Users/bosto/ece9500-device-colocation-project/wisniff/src/trials/dec6_t1_9poses_20261206-163525/canonical/observations.jsonl",
+  "modality": "csi",
+  "packet_count": 33646,
+  "profile": {
+    "channel": 6,
+    "layout": "wisniff-52-neg26-pos26-no-dc",
+    "provenance": "Operator assumption for exploratory inspection of the December channel 6 recordings"
+  },
+  "receiver_id": "RX1",
+  "recording_sha256": "a0e0b874dd601bf9010911b72f063496f9650d064374f0d7af01e09dad77a8c0",
+  "rejected_csi": {},
+  "trial_id": "dec6_t1_9poses_20261206-163525",
+  "usable_windows": {
+    "DAN_LAP": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "DAN_PH": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "ISA_LAP": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "ISA_PH": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "JAKE_IPD": [
+      "0",
+      "3",
+      "4",
+      "6"
+    ],
+    "JAKE_LAP": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "JAKE_PH": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "TX1": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "TX2": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ]
+  },
+  "width_ms": null,
+  "window_map": "/Users/bosto/ece9500-device-colocation-project/final-evaluation/csi-eval/dec6_t1_9poses_20261206-163525/csi_20261206-173911-443057/epoch_1/windows.json",
+  "window_map_sha256": "56a11667483fcbefaf30352d40e5ef33b5250f950d12be37fe4fcf32286551d3",
+  "window_type": "pose"
+}

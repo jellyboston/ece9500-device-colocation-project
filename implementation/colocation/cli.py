@@ -12,7 +12,7 @@ from .capture import ingest_capture, load_pose_events, load_pose_manifest, parse
 from .config import load_config
 from .evaluate import score_groups
 from .ingest import load_csi_csv, load_wisniff
-from .models import Device, Truth, Trial
+from .models import Device, Truth, Trial, reference_transmitter_ids
 from .pipeline import infer_observations
 from .plots import plot_rssi_histogram, save_inference_figures
 from .storage import load_devices, load_observations, load_poses, read_json, write_json, write_observations
@@ -111,15 +111,32 @@ def _infer(args) -> None:
         if capture_quality.get("status") == "rejected":
             raise ValueError("capture ingestion was rejected; fix the inputs and rerun ingest-capture before infer")
     observations = load_observations(args.input, csi_errors={} if args.window_map else None)
-    device_path = args.devices if args.devices is not None else args.input.parent / "devices.json"
-    devices = windows.devices_for(args.input, args.devices) if args.window_map else (
-        load_devices(device_path) if args.devices is not None or device_path.exists() else None)
+    legacy_manifest = args.input.with_name("devices.json")
+    device_path = windows.manifest_path(args.input, args.devices)
+    if not args.window_map and args.devices is None and legacy_manifest.is_file():
+        device_path = legacy_manifest
+    if args.window_map or (device_path and device_path.suffix == ".jsonl"):
+        devices = windows.devices_for(args.input, device_path)
+    else:
+        devices = load_devices(device_path) if device_path else None
     if args.window_map:
-        device_path = windows.manifest_path(args.input, args.devices)
         all_ids = {d.device_id for d in devices}
         devices.extend(Device(trial_id=r.trial_id, device_id=d) for d,r in
                        {r.device_id:r for r in observations if r.device_id not in all_ids}.items())
         observations, mapping = windows.mapped(observations, args.input, args.window_map)
+
+    excluded = reference_transmitter_ids(devices or [])
+    if excluded:
+        keys = {(device.trial_id, device.device_id) for device in devices}
+        if len(keys) != len(devices):
+            raise ValueError("duplicate device manifest key")
+        trials = {trial for trial, _ in keys} | {row.trial_id for row in observations}
+        if len(trials) != 1:
+            raise ValueError("inference requires exactly one trial; check manifest and observation trial IDs")
+        observations = [row for row in observations if row.device_id not in excluded]
+        devices = [device for device in devices if device.device_id not in excluded]
+        if not observations and not devices:
+            raise ValueError("no measured devices remain after excluding reference transmitters")
 
     result = infer_observations(observations, config, devices)
     pose_path = args.input.parent / "poses.json"
@@ -136,6 +153,8 @@ def _infer(args) -> None:
     }
     if args.window_map and config["grouping"]["max_devices_per_group"] == 2:
         group_export.update(fusion.rssi_export(result, observations, config, mapping, args.window_map, devices))
+    if excluded:
+        group_export["excluded_reference_transmitters"] = sorted(excluded)
     write_json(args.out / "groups.json", group_export)
     write_json(args.out / "observations_summary.json", result.summary)
     write_json(args.out / "config_used.json", config)
@@ -177,6 +196,9 @@ def _evaluate(args) -> None:
     if not isinstance(truth_rows, list):
         raise ValueError("truth must be an array of {trial_id,device_id,group_id} records")
     truth = [Truth(**row) for row in truth_rows]
+    if isinstance(predictions, dict):
+        excluded = set(predictions.get("excluded_reference_transmitters", []))
+        truth = [row for row in truth if row.device_id not in excluded]
     metrics = score_groups(predictions, truth)
     if isinstance(predictions, dict) and "baseline_groups" in predictions:
         baseline = score_groups({"groups": predictions["baseline_groups"], "trial_id": predictions.get("trial_id")}, truth)

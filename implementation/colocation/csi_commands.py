@@ -10,6 +10,7 @@ import numpy as np
 from . import csi, windows
 from .fusion import export_context
 from .evaluate import score_groups
+from .models import reference_transmitter_ids
 from .plots import plt, _save
 from .storage import load_observations, read_json, write_json
 
@@ -76,7 +77,12 @@ def run_inference(args):
         {d.device_id for d in manifest}
     ) != len(manifest):
         raise ValueError("duplicate device or incompatible trial in manifest")
-    devices = sorted({d.device_id for d in manifest} | {r.device_id for r in raw})
+    excluded = reference_transmitter_ids(manifest)
+    devices = sorted(({d.device_id for d in manifest} | {r.device_id for r in raw}) - excluded)
+    if excluded:
+        rows = [row for row in rows if row.device_id not in excluded]
+        if not devices:
+            raise ValueError("no measured devices remain after excluding reference transmitters")
     coverage, features, methods = csi.infer(rows, devices, mapping, config, profile, errors)
     packets = {d: {} for d in devices}
     usable = {d: [] for d in devices}
@@ -86,6 +92,8 @@ def run_inference(args):
         usable[feature["device"]].append(feature["window"])
     context = export_context(mapping, args.window_map, "csi", manifest, packets, usable,
                              dict(config=config, profile=profile))
+    if excluded:
+        context["excluded_reference_transmitters"] = sorted(excluded)
     summary_context = {k: v for k, v in context.items() if k not in ("packet_counts", "usable_windows", "settings")}
     if args.out.exists() and (not args.out.is_dir() or any(args.out.iterdir())):
         raise ValueError("choose a new or empty CSI output directory")

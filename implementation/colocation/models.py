@@ -1,5 +1,6 @@
 """Validated transport records; group truth is separate from observations."""
 
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from math import isfinite
@@ -69,6 +70,10 @@ class Device:
         for name in ("mac", "device_kind"):
             if getattr(self, name) is not None:
                 identifier(getattr(self, name), name)
+
+
+def reference_transmitter_ids(devices: Iterable[Device]) -> set[str]:
+    return {device.device_id for device in devices if device.device_kind == "reference_tx"}
 
 
 @dataclass(frozen=True, kw_only=True)

@@ -1,6 +1,9 @@
 # Report 2 low-level design — from a receiver capture to device groups
 
-**Status:** Proposed for the three-day delivery window. The command examples below describe the feature to implement.
+**Status:** Implemented. The team approved two clarifications during integration.
+
+- **Epochs without stops.** When another epoch can be analyzed, keep the epoch number, write the packet count and reason in `epoch_N/SKIPPED.txt`, and continue. A trial with no assignable stops fails. The December RSSI baseline uses this convention.
+- **Partial CSI ground truth.** If an assessed device lacks a label, retain the predictions, record the missing IDs in `epoch_N/evaluation.json`, and explain the skipped metrics in `summary.md`. Duplicate assignments and wrong-trial labels are errors.
 
 An operator should be able to finish a walk, paste the path printed by the logger, and get device groups. For a live demo, the operator should be able to select a mode before the walk and get the same result automatically afterward. Both routes use one analysis command. The release criterion is agreement with the team's working manual sequence on the same inputs.
 
@@ -16,6 +19,7 @@ python wisniff/src/templogger.py --trial hallway --rx COM5 --poses wisniff/src/p
 ./run-inference trials/hallway_20261204-143000 --mode rssi
 ./run-inference trials/hallway_20261204-143000/raw_RX1.log --mode csi
 ./run-inference trials/hallway_20261204-143000 --mode fusion
+./run-inference trials/hallway_20261204-143000 --mode rssi --out final-evaluation/rssi_experiments
 
 # Live demo. Collect a new trial, then run both signals and fuse their decisions.
 python wisniff/src/templogger.py --trial demo --rx COM5 --poses wisniff/src/pose/poses.csv --mode fusion
@@ -27,13 +31,14 @@ python wisniff/src/templogger.py --trial demo --rx COM5 --poses wisniff/src/pose
 | `--mode rssi\|csi\|fusion` | Both | Required for standalone analysis. Optional for collection. Omitting it on the logger completes a collect-only run. Fusion runs both signals and reports both AND and OR. |
 | `--trial`, `--rx`, `--poses` | Logger | Required trial name prefix, receiver serial port, and ordered pose CSV. |
 | `--out DIR` | Logger | Parent of the raw trial folder. Defaults to `trials/` relative to the directory from which the logger was started. |
+| `--out DIR` | Standalone analysis | Optional results root. Runs go under `DIR/<trial-name>/`. Without this flag, runs go under `<trial>/results/`. Relative paths are resolved from the current working directory. |
 
 ## Ownership and implementation
 
 | File | Implementation responsibility |
 |---|---|
 | `run-inference` (new, repository root) | Follow the existing shell launchers. Locate the repository relative to the script, select `implementation/.venv/bin/python`, and forward quoted arguments to the Python entry point. |
-| `implementation/run_inference.py` (new) | Parse `PATH` and `--mode`, resolve the trial and canonical inputs, invoke canonicalization when needed, allocate the results folder, dispatch analysis, and write the summary. This is also the entry point for Windows users running Python directly. |
+| `implementation/run_inference.py` (new) | Parse `PATH`, `--mode`, and optional `--out`, resolve the trial and canonical inputs, invoke canonicalization when needed, allocate the results folder, dispatch analysis, and write the summary. This is also the entry point for Windows users running Python directly. |
 | [templogger.py](../wisniff/src/templogger.py) | Add the optional mode choice. After the existing cleanup and final metadata write, dispatch only if `completed` is true and a mode was supplied. Use `subprocess.run([sys.executable, absolute_runner_path, str(d.resolve()), "--mode", mode], check=True)`. This uses the logger's environment on Windows and POSIX. Launching from inside `finally` would also catch interrupted walks. |
 | [canonicalize.py](../wisniff/src/canonicalize.py) | Use its existing script interface and trial-local `canonical/` outputs. It owns record validation, clocks, guard intervals, and pose assignment. |
 | [run_csi.py](../implementation/run_csi.py) | Make the smallest additive change in `analyze(capture, pipeline="csi", *, output=None)`: accept a caller-selected output path and dispatch fusion inside the existing epoch loop. The two legacy launchers can continue calling the function with their current arguments and output convention. |
@@ -49,15 +54,15 @@ For the single-receiver walking experiment, the raw inputs are `meta.json`, `raw
 
 ### 2. Run the selected mode
 
-The coordinator gives `analyze` the canonical directory, mode, and a fresh results path. Let `analyze` create that path exclusively. Preserve the existing clock-epoch splitting, pose checks, device manifest discovery, and preparation of epoch-local observations. For each epoch, run `prepare-windows` **once**. The following dispatch uses that epoch's observations, device manifest and exact `windows.json` file.
+The coordinator gives `analyze` the canonical directory, mode, and a fresh results path. Let `analyze` create that path exclusively. Preserve the existing clock-epoch splitting, pose checks, device manifest discovery, and preparation of epoch-local observations. For each epoch with assignable stops, run `prepare-windows` **once**. The following dispatch uses that epoch's observations, device manifest and exact `windows.json` file.
 
 | Mode | Existing stages, in execution order | File containing the device decisions |
 |---|---|---|
-| `rssi` | `infer --window-map … --config implementation/config/report1.json` | `epoch_N/rssi/groups.json` |
+| `rssi` | `infer --window-map … --config implementation/config/report1_k3.json` | `epoch_N/rssi/groups.json` |
 | `csi` | `infer-csi --window-map …` with `implementation/config/report2_csi.json` and `implementation/config/csi_profile.example.json` | `epoch_N/csi/groups.json` |
-| `fusion` | Run both calls above, then `fuse --graphs <epoch>/rssi/groups.json <epoch>/csi/groups.json --out <epoch>/fusion.json` | `epoch_N/fusion.json`, with `methods.and` and `methods.or` |
+| `fusion` | Run both calls with `implementation/config/report1.json` for RSSI, then `fuse --graphs <epoch>/rssi/groups.json <epoch>/csi/groups.json --out <epoch>/fusion.json` | `epoch_N/fusion.json`, with `methods.and` and `methods.or` |
 
-The current runner exits the RSSI branch with a `continue`. For fusion, allow both inference calls to complete before calling `fuse`. Pass the canonical device manifest explicitly to both branches when the epoch files live in a separate directory. The existing fusion code checks trial, receiver, recording and window-map identity. The current RSSI configuration sets the required maximum group size to two. The CSI profile must match the recording channel and hardware layout. [Fusion design](Report2_fusion_lld.md) · [Manual stage commands](../implementation/README.md#run-individual-stages)
+For fusion, both inference calls complete before `fuse`. Both use the canonical device manifest, including when epoch files live in a separate directory. The inference stages filter devices marked `reference_tx` and their packets after applying the window map, before scoring and grouping. The summary lists the excluded IDs. The canonical recording retains those packets. Fusion checks trial, receiver, recording, window-map identity, and matching exclusions. RSSI-only runs allow up to three devices per group. Fusion uses a two-device cap. The CSI profile must match the recording channel and hardware layout. [Fusion design](Report2_fusion_lld.md) · [Manual stage commands](../implementation/README.md#run-individual-stages)
 
 Keep existing single-mode evaluation when truth is present. Fusion inference ends with the two fused decisions. The existing `evaluate-fusion` command remains available for separate scoring with suitable labels. Partial or absent truth must allow the operator to see predictions. The current manual window preparation is the reference for all modes, including its treatment of capture edges. Changes to clock handling, guards, RSSI/CSI scoring, or fusion rules belong in later work.
 
@@ -79,7 +84,7 @@ trials/hallway_20261204-143000/
             └── fusion.json
 ```
 
-Single-mode runs use the same layout with an `rssi_` or `csi_` prefix and their own stage outputs. Preserve the rest of each stage's files alongside the decisions. In `summary.md`, identify the capture, mode and epoch. Read the groups directly from `groups` for RSSI, `methods.rwr` for CSI, and `methods.and` and `methods.or` for fusion. Show reported abstentions or conflicts where available and link to each decision file. Keep separate epoch results for a receiver that restarted. Print the absolute summary path as the last successful line.
+With `--out DIR`, write each run to `DIR/<trial-name>/<mode>_<timestamp>/`, using the capture folder name and creating parent directories as needed. Canonicalization still uses the trial's `canonical/` folder. Single-mode runs use an `rssi_` or `csi_` prefix and their own stage outputs. Preserve the rest of each stage's files alongside the decisions. In `summary.md`, identify the capture, mode and epoch. Read the groups directly from `groups` for RSSI, `methods.rwr` for CSI, and `methods.and` and `methods.or` for fusion. Show reported abstentions or conflicts where available and link to each decision file. Keep separate epoch results for a receiver that restarted. Print the absolute summary path as the last successful line.
 
 If a stage fails, propagate a nonzero status, name the stage, and print the trial and any partial results path. Write the summary only after all epochs succeed. The capture remains available for a standalone retry in a new results folder. To avoid two first-time conversions writing the same JSONL files, have the first converter reserve the canonical directory with exclusive creation before invoking the script. Another invocation encountering a partial directory should report that conversion is in progress or incomplete.
 
@@ -106,7 +111,7 @@ alt Collect a new trial
   end
   Logger -> Runner : Completed trial directory and mode
 else Analyze a saved trial
-  Operator -> Runner : Trial directory, raw_RX1.log or canonical/ and --mode
+  Operator -> Runner : Trial directory, raw_RX1.log or canonical/, --mode, optional --out
 end
 Runner -> Runner : Resolve trial and canonical paths
 opt First conversion from raw logs
@@ -114,7 +119,7 @@ opt First conversion from raw logs
   Canon --> Runner : canonical/ JSONL files
 end
 Runner -> Driver : Canonical directory, mode, new results path
-loop Each receiver clock epoch
+loop Each receiver clock epoch with assignable stops
   Driver -> CLI : prepare-windows
   opt RSSI or fusion
     Driver -> CLI : infer with epoch window map

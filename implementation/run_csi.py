@@ -3,12 +3,14 @@
 import argparse
 import json
 import re
+import sys
 from datetime import datetime
 from pathlib import Path
 from shutil import copyfile
 
 from colocation.cli import main as cli
 from colocation.evaluate import score_groups
+from colocation.models import Truth
 from colocation.storage import write_json
 from colocation.windows import manifest_path, records
 
@@ -61,12 +63,14 @@ def clock_epochs(source):
 def run(*args):
     status = cli([str(arg) for arg in args])
     if status:
+        print(f"{args[0]} failed (exit {status})", file=sys.stderr)
         raise SystemExit(status)
 
 
 def evaluate_rssi(predictions, truth, output):
     result = records(predictions)
-    labels = records(truth)
+    excluded = set(result.get("excluded_reference_transmitters", []))
+    labels = [row for row in records(truth) if row["device_id"] not in excluded]
     labeled = {row["device_id"] for row in labels}
     groups = result["groups"]
     subset = [[d for d in group if d in labeled] for group in groups]
@@ -80,54 +84,93 @@ def evaluate_rssi(predictions, truth, output):
     })
 
 
-def analyze(capture, pipeline="csi"):
-    if pipeline not in ("rssi", "csi"):
+def analyze(capture, pipeline="csi", *, output=None):
+    if pipeline not in ("rssi", "csi", "fusion"):
         raise ValueError(f"Unknown pipeline: {pipeline}")
     source = capture / "observations.jsonl"
     poses_path = capture / "poses.jsonl"
     poses = records(poses_path)
     epochs = clock_epochs(source)
+    if not poses or (len(epochs) > 1 and not any(labels for _, labels in epochs)):
+        raise ValueError("Trial has no assignable stops")
     if len(epochs) > 1:
         for pose in poses:
             if sum(pose["pose_id"] in labels for _, labels in epochs) != 1:
                 raise ValueError(f"Cannot assign stop {pose['pose_id']} to a unique clock epoch")
 
-    folder = capture.parent.name if capture.name == "canonical" else capture.name
-    test = re.match(r"t\d+", folder, re.IGNORECASE)
-    label = test[0].lower() if test else folder
-    now = datetime.now()
-    output = EXPERIMENTS / f"{label}_{now:%Y-%m-%d}" / f"run_{pipeline}_{now:%H%M%S-%f}"
+    if output is None:
+        folder = capture.parent.name if capture.name == "canonical" else capture.name
+        test = re.match(r"t\d+", folder, re.IGNORECASE)
+        label = test[0].lower() if test else folder
+        now = datetime.now()
+        output = EXPERIMENTS / f"{label}_{now:%Y-%m-%d}" / f"run_{pipeline}_{now:%H%M%S-%f}"
     output.mkdir(parents=True)
     print(f"Results directory: {output}", flush=True)
     devices = manifest_path(source)
     truth = output / "truth.jsonl"
     source_truth = capture / "truth.jsonl"
+    truth_ids = set()
     if source_truth.is_file():
         copyfile(source_truth, truth)
+        trial_id = poses[0]["trial_id"]
+        for row in records(truth):
+            label = Truth(**row)
+            if label.trial_id != trial_id:
+                raise ValueError(f"{truth}: expected trial {trial_id}, found {label.trial_id}")
+            if label.device_id in truth_ids:
+                raise ValueError(f"{truth}: duplicate label for {label.device_id}")
+            truth_ids.add(label.device_id)
     for number, (lines, labels) in enumerate(epochs, start=1):
         epoch = output / f"epoch_{number}"
         epoch.mkdir()
         observations, stops = source, poses_path
         if len(epochs) > 1:
+            if not labels:
+                reason = f"{len(lines)} observations; no labeled stops."
+                print(f"Skipping epoch {number}: {reason}")
+                (epoch / "SKIPPED.txt").write_text(reason + "\n")
+                continue
             observations, stops = epoch / "observations.jsonl", epoch / "poses.json"
             observations.write_text("".join(lines))
             write_json(stops, [p for p in poses if p["pose_id"] in labels])
         windows = epoch / "windows.json"
         print(f"Epoch {number}: {len(lines)} observations", flush=True)
         run("prepare-windows", "--input", observations, "--poses", stops, "--out", windows)
-        if pipeline == "rssi":
+        if not any(value is not None for value in records(windows)["assignments"].values()):
+            if len(epochs) == 1:
+                raise ValueError("Trial has no assignable stops")
+            # Multi-epoch pose checks require a matching labeled packet for each stop.
+            raise ValueError(f"Epoch {number} has labeled stops but no assigned packets")
+        if pipeline in ("rssi", "fusion"):
+            config = "report1_k3.json" if pipeline == "rssi" else "report1.json"
             run("infer", "--input", observations, "--window-map", windows,
                 *(("--devices", devices) if devices else ()),
-                "--config", HERE / "config/report1.json", "--out", epoch / "rssi")
-            if truth.is_file():
-                evaluate_rssi(epoch / "rssi/groups.json", truth, epoch / "evaluation.json")
+                "--config", HERE / "config" / config, "--out", epoch / "rssi")
+            if pipeline == "rssi" and truth_ids:
+                try:
+                    evaluate_rssi(epoch / "rssi/groups.json", truth, epoch / "evaluation.json")
+                except (ValueError, KeyError, TypeError) as exc:
+                    raise ValueError(f"evaluate-rssi failed: {exc}") from exc
+        if pipeline == "rssi":
             continue
         run("infer-csi", "--input", observations, "--window-map", windows,
             *(("--devices", devices) if devices else ()),
             "--profile", HERE / "config/csi_profile.example.json",
             "--config", HERE / "config/report2_csi.json", "--out", epoch / "csi")
-        if truth.is_file():
-            run("evaluate-csi", "--predictions", epoch / "csi/groups.json",
+        if pipeline == "fusion":
+            run("fuse", "--graphs", epoch / "rssi/groups.json", epoch / "csi/groups.json",
+                "--out", epoch / "fusion.json")
+        elif truth.is_file():
+            predictions = epoch / "csi/groups.json"
+            assessed = {device for method in records(predictions)["methods"].values()
+                        for group in method["groups"] for device in group}
+            missing = sorted(assessed - truth_ids)
+            if missing:
+                reason = "Missing ground truth for assessed devices: " + ", ".join(missing)
+                write_json(epoch / "evaluation.json", {"status": "skipped", "reason": reason})
+                print(f"CSI evaluation skipped: {reason}")
+                continue
+            run("evaluate-csi", "--predictions", predictions,
                 "--truth", truth, "--out", epoch / "evaluation.json")
 
 

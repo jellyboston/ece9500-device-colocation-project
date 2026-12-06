@@ -155,6 +155,11 @@ def combine(first, second):
         if first[key] != second[key]:
             raise ValueError(f"incompatible graph exports: {key} differs")
         context[key] = first[key]
+    excluded = first.get("excluded_reference_transmitters", [])
+    if excluded != second.get("excluded_reference_transmitters", []):
+        raise ValueError("incompatible graph exports: reference transmitter exclusions differ")
+    if excluded:
+        context["excluded_reference_transmitters"] = excluded
     devices = sorted(context["device_mapping"])
     if not devices or context["window_type"] not in ("time", "pose"):
         raise ValueError("expected a device manifest and a valid shared window mode")

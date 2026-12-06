@@ -52,7 +52,9 @@ def _edge_counts(edges, actual):
 
 def compare_trial(prediction, labels=None):
     trial, devices = prediction["trial_id"], sorted(prediction["device_mapping"])
-    actual = truth_pairs(labels, trial, devices) if labels is not None else None
+    excluded = set(prediction.get("excluded_reference_transmitters", []))
+    measured_labels = [row for row in labels if row["device_id"] not in excluded] if labels is not None else None
+    actual = truth_pairs(measured_labels, trial, devices) if measured_labels is not None else None
     rows = {tuple(row["devices"]): row for row in prediction["pairs"]}
     full = set(combinations(devices, 2))
     if set(rows) != full or len(rows) != len(prediction["pairs"]):
