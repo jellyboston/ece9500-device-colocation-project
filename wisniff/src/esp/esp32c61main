@@ -9,20 +9,15 @@
 // 0 = TX (steady pinger, full CSI)
 // 1 = RX (capture)
 // 2 = MOCK (fake mobile device: irregular transmissions, RSSI only at the RX)
-#define ROLE 1
+#define ROLE 0
 
 #define ROLE_TX 0
 #define ROLE_RX 1
 #define ROLE_MOCK 2
 
-<<<<<<< HEAD
-#undef CSI_CHANNEL
-#define CSI_CHANNEL 6 // must match the hotspot's channel
-=======
 #ifndef CSI_CHANNEL
 #define CSI_CHANNEL 1 // must match the hotspot's channel
 #endif
->>>>>>> origin/main
 
 #ifndef TX_INTERVAL_MS
 #define TX_INTERVAL_MS 10 // 100 Hz, matches Wi-CaL
@@ -180,6 +175,7 @@ static const KnownDev KNOWN[] = {
     // Jake Phone: 7A:2C:47:70:DF:C2 (YaleSecure) B6:E7:C1:32:07:D7 
     {"PH2", {0xB6, 0xE7, 0xC1, 0x32, 0x07, 0xD7}},
     // mock "mobile" ESP32s: paste the MAC each prints at boot ("# MOCK node ...")
+    // Tx2 (esp s3): 14:63:93:23:fc:f4  
     {"MOCK1", {0xD8, 0x85, 0xAC, 0x60, 0x3B, 0x64}},
     {"MOCK2", {0x30, 0xED, 0xA0, 0xE7, 0xF1, 0x88}},
 };

@@ -1,0 +1,10 @@
+device_id,device_kind,group_id
+ESP1,esp32_tx,wall_tx1
+ESP2,esp32_tx,wall_tx2
+JAKE_LAP,laptop,jake
+JAKE_IPD,tablet,jake
+JAKE_PH,phone,jake
+DAN_LAP,laptop,danielle
+DAN_PH,phone,danielle
+ISA_LAP,laptop,isabella
+ISA_PH,phone,isabella
