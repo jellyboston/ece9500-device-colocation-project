@@ -1,0 +1,40 @@
+{
+ "trial_id": "finalt1_10pose_20261207-211539",
+ "mono_start_ns": 2409849155773,
+ "utc_start": "2026-12-08T02:15:41.850206+00:00",
+ "ntp_synchronized": null,
+ "clock": "perf_counter_ns",
+ "completed": true,
+ "config": {
+  "trial": "finalt1_10pose",
+  "rx": "/dev/ttyACM0",
+  "baud": 921600,
+  "nano": "/dev/ttyUSB0",
+  "nano_baud": 115200,
+  "poses": "/home/yale/ece9500-device-colocation-project/wisniff/src/10pose.csv",
+  "expect": [
+   "TX1",
+   "TX2",
+   "JAKE_LAP",
+   "JAKE_IPD",
+   "JAKE_PH",
+   "WILL_PH",
+   "WILL_LAP",
+   "DX_IPD"
+  ],
+  "ref": "TX1",
+  "out": "trials",
+  "mode": null
+ },
+ "streams": {
+  "RX1": {
+   "kind": "rx",
+   "port": "/dev/ttyACM0"
+  },
+  "UNO": {
+   "kind": "uno",
+   "port": "/dev/ttyUSB0"
+  }
+ },
+ "mono_end_ns": 2586334605610
+}
