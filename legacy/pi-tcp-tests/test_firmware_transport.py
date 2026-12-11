@@ -15,7 +15,7 @@ class FirmwareTransportTest(unittest.TestCase):
             binary = str(Path(directory) / "tcp_sender")
             result = subprocess.run(["c++", "-std=c++17", "-Wall", "-Wextra", "-Werror",
                                      "-I", str(ROOT / "wisniff/include"),
-                                     str(ROOT / "pi-tcp-tests/tcp_sender_native.cpp"), "-o", binary],
+                                     str(Path(__file__).with_name("tcp_sender_native.cpp")), "-o", binary],
                                     text=True, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             result = subprocess.run([binary], text=True, capture_output=True, timeout=10)

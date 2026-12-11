@@ -4,7 +4,7 @@ import csv
 import unittest
 
 from support import ROW, capture, wait_until
-from analysis.colocation.capture import load_pose_events
+from implementation.colocation.capture import load_pose_events
 
 
 class PoseEventsTest(unittest.TestCase):

@@ -14,6 +14,8 @@ This is an offline software milestone. The existing receiver exports full CSI fo
 
 Figure 1 extends the Report 1 activity diagram. One recording supplies both paths. Assign each packet to a window once. RSSI and CSI then count their usable measurements separately. Each path produces a graph prediction and a direct comparison. [Original Report 1 diagram](../report1_steering/ECE9500_Report1_Low_Level_Spec_v2.md#5-component-diagram-plantuml)
 
+Use PNG exports in the slide deck. A standalone CSI pipeline diagram is available for slides that focus on CSI. [CSI pipeline PNG](../uml-output/csi-colocation-pipeline.png) · [UML rendering guide](../uml/UML_STYLE_GUIDE.md#rendering)
+
 ```plantuml
 @startuml
 skinparam backgroundColor #FFFFFF
@@ -99,9 +101,9 @@ stop
 | Capture profile | Record the firmware version if known, the channel, and how the firmware ordered and encoded the amplitudes. For older data, record who supplied the layout and how they identified it. |
 | Verified stops | Give each stop an ID and a start and end time on the receiver clock. Open the window after settling. Coordinates are optional. |
 
-Read new recordings with the existing JSONL reader. Store capture metadata beside the file. Set the expected channel from the trial profile (channel 1 in the chair sample). Version 1 supports the firmware's declared order of −26 through −1 followed by +1 through +26. It skips the center carrier. A vector length of 52 is one validation check. The profile identifies the layout. Older CSV recordings use their existing format or an adapter before this common step. [Observation reader](../implementation/colocation/storage.py) · [Firmware extraction](../wisniff/src/main.cpp)
+Read new recordings with the existing JSONL reader. Store capture metadata beside the file. Set the expected channel from the trial profile (channel 1 in the chair sample). Version 1 supports the firmware's declared order of −26 through −1 followed by +1 through +26. It skips the center carrier. A vector length of 52 is one validation check. The profile identifies the layout. Older CSV recordings use their existing format or an adapter before this common step. [Observation reader](../../implementation/colocation/storage.py) · [Firmware extraction](../wisniff/src/main.cpp)
 
-**Assign windows once.** Make a derived window map keyed by `(trial_id, receiver_id, sample_index)`. Keep the original indices, including in excerpts. For verified stops, reuse the capture join's rule on receiver time: `start ≤ device_time_ms < end`. Record an exclusion reason for packets outside the stop intervals. Laptop-timed stop markers need a verified mapping to the receiver clock before this join. Preserve the host time for inspection. [Capture window join](../implementation/colocation/capture.py)
+**Assign windows once.** Make a derived window map keyed by `(trial_id, receiver_id, sample_index)`. Keep the original indices, including in excerpts. For verified stops, reuse the capture join's rule on receiver time: `start ≤ device_time_ms < end`. Record an exclusion reason for packets outside the stop intervals. Laptop-timed stop markers need a verified mapping to the receiver clock before this join. Preserve the host time for inspection. [Capture window join](../../implementation/colocation/capture.py)
 
 Without verified stops, explicitly select exploratory time windows for both signals. The initial width is one second, anchored at receiver uptime zero. The window ID is `floor(device_time_ms / 1000)`. Keep the recorded `pose_id` intact. Save the derived window type, IDs, boundaries, and recording reference in the map. Pass this same map to RSSI and CSI before either filters packets. This keeps a given packet in the same window even when one signal has gaps.
 
@@ -158,7 +160,7 @@ Convert each band median into a category. A value below 0.75 is **low**. A value
 
 The four categories form a **state**, such as `low / medium / high / low`. Create a state node keyed by CSI, layout, trial, receiver, window type, window ID, and the four categories. Attach the transmitting device to that node. Two devices with the same categories at the same stop share a node. The same categories at the next stop create a new node.
 
-Use the existing graph weight normalization and Random Walk with Restart (RWwR). Start one walk at each eligible device. Use the Report 1 restart probability of 0.15. Record how much of the walk ends up at each other device after the scores settle. A higher score means a stronger connection through shared states. The score can differ by direction. [Graph construction](../implementation/colocation/graph.py) · [Random walk](../implementation/colocation/rwr.py)
+Use the existing graph weight normalization and Random Walk with Restart (RWwR). Start one walk at each eligible device. Use the Report 1 restart probability of 0.15. Record how much of the walk ends up at each other device after the scores settle. A higher score means a stronger connection through shared states. The score can differ by direction. [Graph construction](../../implementation/colocation/graph.py) · [Random walk](../../implementation/colocation/rwr.py)
 
 ### Method 2 — Direct comparison
 
@@ -207,7 +209,7 @@ python -m colocation.cli infer-csi --input observations.jsonl --devices devices.
 | Shared inference | Extract the state-association-to-graph step from the RSSI pipeline. Accept a modality and state key so CSI can supply four categories. Both CSI methods call the same score-to-group step after coverage and ambiguity checks. RSSI keeps its existing tie and grouping policy. |
 | Evaluation | Give the existing partition scorer matching predicted and true device sets. Score the assessed subset and report its size alongside the metrics. A run with fewer than two assessed devices has insufficient evidence for grouping metrics. |
 
-The current RSSI pipeline already separates its graph, walk, grouping, and evaluation functions. The refactor concerns how they are called. [Pipeline](../implementation/colocation/pipeline.py) · [Grouping](../implementation/colocation/grouping.py) · [Evaluation](../implementation/colocation/evaluate.py)
+The current RSSI pipeline already separates its graph, walk, grouping, and evaluation functions. The refactor concerns how they are called. [Pipeline](../../implementation/colocation/pipeline.py) · [Grouping](../../implementation/colocation/grouping.py) · [Evaluation](../../implementation/colocation/evaluate.py)
 
 Each CSI run should produce four inspectable results.
 
@@ -223,10 +225,10 @@ Each CSI run should produce four inspectable results.
 | Hand calculation | Reproduce the table, the two direct scores, both group lists, and B's abstention when a stop is removed. Check the exact bin boundaries and a zero-mean packet separately. |
 | Seeded synthetic trial | Generate ordered integer magnitudes with known shape changes across stops. Vary packet gain, noise, and missing packets. Store truth separately. Check the clean case against its known groups. Record outcomes under perturbations. Give all devices identical shapes in an ambiguity test. Reordering records within a window or renaming devices must preserve the corresponding decisions. |
 | Native physical capture | Read the team's 17-row chair excerpt directly. Preserve indices 7–23, host times, and null poses. With one-second exploratory windows, all rows have window ID 13. Expect RSSI/CSI counts of 16/16 for ESP and 1/0 for LAP1. Under the stated 52-value profile, ESP's fingerprint rounds to [1.733, 0.695, 0.348, 1.211]. One window is insufficient for a group prediction. |
-| Legacy physical capture | For the November CSV, retain the labeled magnitude vectors through conversion. Use the shared window step on the converted observations. Inspect the reference transmitter's shape plot and coverage. [Example source recording](../11-9data/merged_sensor_data2.csv) |
-| RSSI regression | Run the existing analysis tests after extracting shared functions. The default RSSI fixture must produce its documented groups and metrics. [Analysis tests](../implementation/tests) |
+| Legacy physical capture | For the November CSV, retain the labeled magnitude vectors through conversion. Use the shared window step on the converted observations. Inspect the reference transmitter's shape plot and coverage. [Example source recording](../../legacy/11-9data/merged_sensor_data2.csv) |
+| RSSI regression | Run the existing analysis tests after extracting shared functions. The default RSSI fixture must produce its documented groups and metrics. [Analysis tests](../../implementation/tests) |
 
-The November file mixes ESP32 and Uno rows. Its physical check needs a small reader for the prefixed CSI format before the canonical input step. Use a confirmed profile or record the assumed firmware profile for exploratory inspection. The original rows retain the vector. The derived RSSI review files omit it. [Capture review](../11-9data/11-9data-review/README.md)
+The November file mixes ESP32 and Uno rows. Its physical check needs a small reader for the prefixed CSI format before the canonical input step. Use a confirmed profile or record the assumed firmware profile for exploratory inspection. The original rows retain the vector. The derived RSSI review files omit it. [Capture review](../../legacy/11-9data/11-9data-review/README.md)
 
 ## Decisions to revisit after testing
 

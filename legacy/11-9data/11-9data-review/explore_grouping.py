@@ -93,7 +93,7 @@ def main():
                  "## Suggested research-update wording", "",
                  "> We collected RSSI from four target device labels using one mobile receiver. Preliminary analysis found partial co-fluctuation, including a possible LAP1–ESP association, but the association was sensitive to temporal averaging and a complete two-group partition was not established. Physical transmitter assignments and receiver/robot time alignment remain unverified. Results are exploratory; no ground-truth grouping accuracy or F1 is reported.", "",
                  "If a pairing is illustrated, label it an unverified hypothesis. Do not select physical truth from the same RSSI used for inference or force two pairs to match the expected layout. Recover independent device assignments when possible; otherwise validate on a future labeled capture.", "",
-                 "Reproduce from the repository root: `analysis/.venv/bin/python 11-9data/11-9data-review/explore_grouping.py`. Original captures and application code were unchanged."])
+                 "Reproduce from the repository root: `implementation/.venv/bin/python legacy/11-9data/11-9data-review/explore_grouping.py`. Original captures and application code were unchanged."])
     (HERE / "exploratory_grouping.md").write_text("\n".join(text) + "\n")
     print("Saved exploratory_grouping.md, grouping_correlations.json, exploratory_grouping.png")
 

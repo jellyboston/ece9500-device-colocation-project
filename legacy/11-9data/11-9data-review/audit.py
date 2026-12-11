@@ -119,7 +119,7 @@ def audit(path):
 
 
 def main():
-    files = [Path("11-9data") / name for name in (
+    files = [OUT.parent / name for name in (
         "merged_sensor_data.csv", "merged_sensor_data1.csv", "merged_sensor_data2.csv",
         "merged_sensor_data3.csv", "merged_sensor_data4.csv")]
     audited = [audit(path) for path in files]

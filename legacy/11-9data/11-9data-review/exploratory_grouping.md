@@ -33,4 +33,4 @@ In data1's first run, LAP1/ESP is +0.65 across nine shared one-second bins, +0.3
 
 If a pairing is illustrated, label it an unverified hypothesis. Do not select physical truth from the same RSSI used for inference or force two pairs to match the expected layout. Recover independent device assignments when possible; otherwise validate on a future labeled capture.
 
-Reproduce from the repository root: `implementation/.venv/bin/python 11-9data/11-9data-review/explore_grouping.py`. Original captures and application code were unchanged.
+Reproduce from the repository root: `implementation/.venv/bin/python legacy/11-9data/11-9data-review/explore_grouping.py`. Original captures and application code were unchanged.

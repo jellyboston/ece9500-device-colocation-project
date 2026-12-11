@@ -13,8 +13,8 @@ from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent.parent
-sys.path.insert(0, str(ROOT / "analysis"))
+ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / "implementation"))
 spec = importlib.util.spec_from_file_location("capture_audit", HERE / "audit.py")
 audit = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(audit)
@@ -113,7 +113,7 @@ def main():
     if input_path == out or input_path in out.parents or out == input_path.parent:
         parser.error("Use a separate output directory")
     rows, rejected, excluded = prepare(input_path, args.window_seconds * 1000)
-    config = load_config(ROOT / "analysis/config/report1.json")
+    config = load_config(ROOT / "implementation/config/report1.json")
     channels = {row.channel for row in rows}
     if len(channels) != 1:
         raise ValueError("Mixed RF channels; inspect the capture before pooling")

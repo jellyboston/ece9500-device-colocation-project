@@ -85,7 +85,7 @@ def test_synthesize_infer_evaluate_cli_produces_report_artifacts(synthetic_workf
 
 def test_wisniff_cli_summarizes_real_ambient_data_without_identifying_strings(tmp_path):
     output = tmp_path / "wisniff"
-    run_cli(tmp_path, "summarize-wisniff", "--input", REPOSITORY / "wisniff" / "data" / "wisniff_data.json", "--out", output)
+    run_cli(tmp_path, "summarize-wisniff", "--input", REPOSITORY / "wisniff" / "data" / "11-9" / "wisniff_data.json", "--out", output)
     summary = read_json(output / "summary.json")
     assert summary["record_count"] == 40
     assert summary["unique_mac_count"] == 18

@@ -7,8 +7,8 @@ baseline, and all four plots.
 From `implementation/`, with its virtual environment active:
 
 ```sh
-python ../11-9data/11-9data-review/predict_time_windows.py \
-  --input ../11-9data/merged_sensor_data.csv \
+python ../legacy/11-9data/11-9data-review/predict_time_windows.py \
+  --input ../legacy/11-9data/merged_sensor_data.csv \
   --window-seconds 1 \
   --out outputs/nov9-time-windows-1s
 ```

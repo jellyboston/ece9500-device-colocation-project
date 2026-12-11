@@ -9,7 +9,7 @@ import unittest
 
 from support import ROOT, wait_until
 from wisniff.tools.csi_data import CaptureSession, LABELED_PROTOCOL, parse_labeled_record, TcpCollector
-from analysis.colocation.capture import parse_capture_samples
+from implementation.colocation.capture import parse_capture_samples
 
 
 class LabeledRobotCaptureTest(unittest.TestCase):

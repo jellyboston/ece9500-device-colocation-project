@@ -9,7 +9,7 @@ POSIX and pyserial. Legacy framing tests remain supported.
 Run from the repository root:
 
 ```sh
-python3 -m unittest discover -s pi-tcp-tests -v
+python3 -m unittest discover -s legacy/pi-tcp-tests -v
 ```
 
 These tests open real loopback TCP connections and check saved files and counts.
@@ -22,5 +22,5 @@ Optional Linux pseudo-terminal check for the retained serial command (requires
 `pyserial` from the analysis environment):
 
 ```sh
-implementation/.venv/bin/python pi-tcp-tests/serial_smoke.py
+implementation/.venv/bin/python legacy/pi-tcp-tests/serial_smoke.py
 ```

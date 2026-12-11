@@ -181,7 +181,7 @@ recording; continue logging through the final capture window.
 From the repository root:
 
 ```sh
-implementation/.venv/bin/python 11-9data/11-9data-review/audit.py
+implementation/.venv/bin/python legacy/11-9data/11-9data-review/audit.py
 ```
 
 These outputs live alongside the scripts in `11-9data/11-9data-review/`. The local

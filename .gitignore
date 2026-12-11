@@ -24,13 +24,23 @@
 /implementation/data/raw/
 /implementation/data/processed/
 /implementation/outputs/
-/report2_steering/experiments/*/run_*/
+/docs/report2_steering/experiments/*/run_*/
 
 # Local Matplotlib cache created by the November 9 capture review.
-/11-9data/11-9data-review/mpl-cache/
+/legacy/11-9data/11-9data-review/mpl-cache/
 __pycache__/
 .pytest_cache/
 
 # local test data
 t2dec1_20261201-085348
 t3dec1_20261201-092011
+
+# steering
+AGENTS.md
+
+# Reproducible local evaluation exports. Keep labels, metrics and presentation figures.
+/final-evaluation/final_trials_dec8/
+/final-evaluation/rssi_experiments_fixed_dec8/**/epoch_*/observations.jsonl
+/final-evaluation/rssi_experiments_fixed_dec8/**/epoch_*/windows.json
+/wisniff/src/trials/finalt1*/canonical/
+/final-evaluation/results-analysis/Results-Brief.pdf

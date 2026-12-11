@@ -17,7 +17,7 @@ from colocation.windows import manifest_path, records
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-EXPERIMENTS = ROOT / "report2_steering" / "experiments"
+EXPERIMENTS = ROOT / "docs" / "report2_steering" / "experiments"
 
 
 def capture_directory(argument):

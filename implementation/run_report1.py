@@ -42,7 +42,7 @@ def run_documented_workflows() -> None:
     run_cli("synthesize", "--config", "config/report1.json", "--seed", str(SEED), "--out", "data/processed/synth001")
     run_cli("infer", "--input", "data/processed/synth001/observations.jsonl", "--config", "config/report1.json", "--out", "outputs/synth001")
     run_cli("evaluate", "--predictions", "outputs/synth001/groups.json", "--truth", "data/processed/synth001/truth.json", "--out", "outputs/synth001/metrics.json")
-    run_cli("summarize-wisniff", "--input", "../wisniff/data/wisniff_data.json", "--out", "outputs/wisniff")
+    run_cli("summarize-wisniff", "--input", "../wisniff/data/11-9/wisniff_data.json", "--out", "outputs/wisniff")
     run_cli(
         "ingest-csi", "--input", "../wisniff/tools/csi_COM6_1794086754_useful.csv",
         "--trial-id", "singlelink001", "--receiver-id", "RX1", "--device-id", "T1",

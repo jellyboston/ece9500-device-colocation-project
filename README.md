@@ -81,7 +81,7 @@ Labeled runs include the original `truth.jsonl` at the results root. Single-mode
 ## Project references
 
 - [ESP32 build, Raspberry Pi transport and Uno setup](wisniff/tools/RX_TCP_SETUP.md)
-- [Pi integration tests](pi-tcp-tests/README.md) and [Pi service setup](wisniff/tools/systemd/README.md)
-- [Report 1 experiments](Report1_README.md) and [Report 2 pipeline design](report2_steering/Report2_simplify_inference_lld.md)
+- [Pi integration tests](legacy/pi-tcp-tests/README.md) and [Pi service setup](wisniff/tools/systemd/README.md)
+- [Report 1 experiments](docs/Report1_README.md) and [Report 2 pipeline design](docs/report2_steering/Report2_simplify_inference_lld.md)
 
 ECE 9500, Fall 2026. Professor Tara Boroushaki. Project members: Jake Boston ('27), Cindy Mo ('27), Dixon Miller ('27), and William Flannigan ('27).
