@@ -11,6 +11,7 @@ import sys
 
 import pytest
 
+from colocation import plots
 from colocation.cli import main
 
 
@@ -81,6 +82,45 @@ def test_synthesize_infer_evaluate_cli_produces_report_artifacts(synthetic_workf
     assert {row["method"] for row in scores} == {"rwr", "pearson"}
     assert all(row["source_device_id"] != row["target_device_id"] for row in scores)
     assert all(isfinite(float(row["score"])) for row in scores)
+
+
+def test_rssi_plot_uses_window_capture_order(tmp_path, monkeypatch):
+    observations = tmp_path / "observations.jsonl"
+    poses = tmp_path / "poses.json"
+    windows = tmp_path / "windows.json"
+    stops = ["2", "10", "0"]
+    rows = []
+    manifest = []
+    for index, pose_id in enumerate(stops):
+        start = index * 1000
+        manifest.append(dict(trial_id="demo", pose_id=pose_id, pose_index=index,
+                             capture_start_ms=start, capture_end_ms=start + 100))
+        for offset in (10, 20, 30):
+            rows.append(dict(trial_id="demo", receiver_id="RX1", device_id="TX1",
+                             sample_index=len(rows), device_time_ms=start + offset,
+                             pose_id=pose_id, rssi_dbm=-60 + index))
+    observations.write_text("".join(json.dumps(row) + "\n" for row in rows))
+    poses.write_text(json.dumps(manifest))
+    assert main(list(map(str, ["prepare-windows", "--input", observations, "--poses",
+                               poses, "--out", windows]))) == 0
+    assert list(read_json(windows)["intervals"]) == sorted(stops)
+
+    save = plots._save
+
+    def check_figure(fig, path):
+        if path.name == "rssi_by_pose.png":
+            ax = fig.axes[0]
+            assert [label.get_text() for label in ax.get_xticklabels()] == stops
+            assert list(ax.lines[0].get_xdata()) == [0, 1, 2]
+            assert list(ax.lines[0].get_ydata()) == [-60, -59, -58]
+            assert ax.get_xlabel() == "Receiver pose (capture order)"
+        save(fig, path)
+
+    monkeypatch.setattr(plots, "_save", check_figure)
+    output = tmp_path / "results"
+    assert main(list(map(str, ["infer", "--input", observations, "--window-map", windows,
+                               "--config", CONFIG, "--out", output]))) == 0
+    assert (output / "rssi_by_pose.png").read_bytes().startswith(PNG_SIGNATURE)
 
 
 def test_wisniff_cli_summarizes_real_ambient_data_without_identifying_strings(tmp_path):

@@ -8,6 +8,7 @@ from unittest.mock import Mock
 
 import pytest
 
+from colocation.cli import main as colocation_cli
 import run_inference as runner
 
 
@@ -49,6 +50,54 @@ def test_convert_once_and_fuse_same_window_map(tmp_path, capsys):
     second = json.loads((epoch / "csi/groups.json").read_text())
     assert first["window_map_sha256"] == second["window_map_sha256"]
     assert "AND groups" in summary.read_text() and "OR groups" in summary.read_text()
+
+
+def test_offline_three_device_fusion_reuses_pair_mode_exports(tmp_path, capsys):
+    trial = tmp_path / "trio"
+    raw_trial(trial)
+    amplitudes = ",".join(["2"] * 52)
+    packets = []
+    for stop in range(3):
+        for index in range(9):
+            ms = stop * 1000 + 200 + index * 50
+            device = "ABC"[index % 3]
+            packets.append(f"{ms * 1000000}\tCSI,{ms},{-60 + stop},6,52,{device},{amplitudes}\n")
+    (trial / "raw_RX1.log").write_text("".join(packets))
+    capture = runner.canonical_capture(trial)
+    truth = capture / "truth.jsonl"
+    truth.write_text("".join(json.dumps(dict(trial_id="demo", device_id=d, group_id="1")) + "\n" for d in "ABC"))
+    results = tmp_path / "runs"
+    assert runner.main([str(trial), "--mode", "fusion", "--out", str(results)]) == 0
+    pair_summary = Path(capsys.readouterr().out.splitlines()[-1])
+    pair_epoch = pair_summary.parent / "epoch_1"
+    original = (pair_epoch / "fusion.json").read_bytes()
+
+    assert runner.main([str(trial), "--mode", "fusion-three", "--out", str(results)]) == 0
+    summary = Path(capsys.readouterr().out.splitlines()[-1])
+    epoch = summary.parent / "epoch_1"
+    assert summary.parent.name.startswith("fusion-three_")
+    assert "Experimental three-device fusion" in summary.read_text()
+    assert "RSSI three-device comparison" in summary.read_text()
+    for name in ("windows.json", "rssi/groups.json", "csi/groups.json"):
+        assert (epoch / name).read_bytes() == (pair_epoch / name).read_bytes()
+    assert (pair_epoch / "fusion.json").read_bytes() == original
+
+    predictions = epoch / "fusion_three.json"
+    result = json.loads(predictions.read_text())
+    assert all(method["groups"] == [["A", "B", "C"]] for method in result["methods"].values())
+    metrics = tmp_path / "metrics.json"
+    evaluate = ["evaluate-fusion", "--predictions", str(predictions),
+                "--truth", str(truth), "--out", str(metrics)]
+    assert colocation_cli(evaluate) == 0
+    report = json.loads(metrics.read_text())
+    assert report["trials"]["demo"]["exact_trios"]["and"]["recovered"] == 1
+    assert report["pooled_final_full"]["and"]["tp"] == 3
+    assert colocation_cli(evaluate) == 2
+    assert json.loads(metrics.read_text()) == report
+
+    assert colocation_cli(["fuse-three", "--graphs", str(epoch / "rssi/groups.json"),
+                           str(epoch / "csi/groups.json"), "--out", str(predictions)]) == 2
+    assert json.loads(predictions.read_text()) == result
 
 
 def test_missing_stream_and_partial_conversion(tmp_path, capsys):

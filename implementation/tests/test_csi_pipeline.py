@@ -3,13 +3,15 @@
 import json
 import random
 from dataclasses import replace
+from math import isnan
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-from colocation import csi, windows
+from colocation import csi, csi_commands, windows
 from colocation.cli import main
+from colocation.csi_commands import plot_device_graph
 from colocation.models import Observation
 from colocation.storage import read_json, write_json, write_observations
 
@@ -98,6 +100,8 @@ def test_capture_to_graph_and_direct_with_independent_truth(tmp_path, seed):
         == 0
     )
     methods = read_json(out / "groups.json")["methods"]
+    assert (out / "device_similarity_graph.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+    assert (out / "csi_band_fingerprints.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
     for name, m in methods.items():
         assert m["groups"] == [["A", "B"], ["C", "D"]]
         assert (out / f"{name}_similarity.png").stat().st_size > 0
@@ -136,6 +140,30 @@ def test_capture_to_graph_and_direct_with_independent_truth(tmp_path, seed):
     assert read_json(metrics)["methods"]["direct"]["metrics"]["pairwise_f1"] == 1
 
 
+def test_band_fingerprints_follow_capture_order_and_leave_gaps(tmp_path, monkeypatch):
+    features = [
+        dict(device="A", window="10", bands=[1.2, 1.3, 1.4, 1.5]),
+        dict(device="A", window="2", bands=[0.8, 0.9, 1.0, 1.1]),
+    ]
+    mapping = {"window_type": "pose", "intervals": {"0": [200, 250], "10": [300, 350], "2": [100, 150]}}
+    save = csi_commands._save
+
+    def check_figure(fig, path):
+        assert len(fig.axes) == 4
+        assert [tick.get_text() for tick in fig.axes[-1].get_xticklabels()] == ["2", "0", "10"]
+        for index, ax in enumerate(fig.axes):
+            first, missing, last = ax.lines[0].get_ydata()
+            assert (first, last) == (features[1]["bands"][index], features[0]["bands"][index])
+            assert isnan(missing)
+            assert ax.get_shared_y_axes().joined(ax, fig.axes[0])
+        save(fig, path)
+
+    monkeypatch.setattr(csi_commands, "_save", check_figure)
+    output = tmp_path / "csi_band_fingerprints.png"
+    csi_commands.plot_band_fingerprints(features, mapping, output)
+    assert output.is_file()
+
+
 def test_missing_and_tied_evidence(tmp_path):
 
     rows = [replace(r, pose_id=str(r.device_time_ms // 1000)) for r in recording(ambiguous=True)]
@@ -149,6 +177,9 @@ def test_missing_and_tied_evidence(tmp_path):
         assert result["status"]["A"] == "ambiguous"
         assert result["nominations"]["A"] is None
         assert all(pair["decision"] == "unknown" for pair in result["pair_evidence"])
+    graph_path = tmp_path / "device_similarity_graph.png"
+    plot_device_graph(methods["rwr"], list("ABCDE"), graph_path)
+    assert graph_path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
 
 
 def test_invalid_shape_counts_and_exact_thresholds():

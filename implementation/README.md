@@ -38,7 +38,9 @@ fi
 
 The window map records the input file hash and the assignment or exclusion for every original sample index. An RSSI run can consume the same file with `infer --window-map ...`. The native reader discovers a sibling `devices.jsonl` or `devices.json`. Use `--devices` to override it. For exploratory receiver-time windows, replace `--poses ...` with `--time-ms 1000`. A decreasing receiver timestamp requires splitting the recording into clock epochs. T2 contains two such decreases. For the older prefixed November CSV, use `convert-merged-csi --help` to produce native JSONL before assigning windows.
 
-Read `coverage.json` for RSSI and CSI packet counts by device and window. Read `features.json` for the median subcarrier shape, four continuous band medians, and four categories (0 = low, 1 = medium, 2 = high). `packet_means.json` keeps the original scales by sample index. The original input retains the packet magnitudes and timestamps. `groups.json` contains the RWwR and direct predictions, including abstentions, ties, scores, ranks, nominations and shared windows for every pair. `summary.json` records settings, exclusions and input provenance. Missing CSI counts toward RSSI coverage. Malformed CSI fields carry rejection reasons. A malformed packet identity, timestamp or invalid JSON stops ingestion with an error.
+Read `coverage.json` for RSSI and CSI packet counts by device and window. Read `features.json` for the median subcarrier shape, four continuous band medians, and four categories (0 = low, 1 = medium, 2 = high). `packet_means.json` keeps the original scales by sample index. The original input retains the packet magnitudes and timestamps. `groups.json` contains the RWwR and direct predictions, including abstentions, ties, scores, ranks, nominations and shared windows for every pair. `device_similarity_graph.png` draws the accepted CSI RWwR matches and labels devices with tied top scores or insufficient CSI. `summary.json` records settings, exclusions and input provenance. Missing CSI counts toward RSSI coverage. Malformed CSI fields carry rejection reasons. A malformed packet identity, timestamp or invalid JSON stops ingestion with an error.
+
+`csi_band_fingerprints.png` plots the four continuous band medians on a shared amplitude scale, with windows in receiver-clock order. A gap marks a device–window cell without enough valid CSI packets to form a fingerprint.
 
 For a reproducible four-device run with independent truth, run `python -m pytest -q tests/test_csi_pipeline.py`. The integration test uses both the hand-calculated fixture and a seed-9500 trial with gain and noise. The December recordings supply usable CSI for the reference transmitter only. On T3 the pipeline produces twelve reference fingerprints and abstains on cross-device grouping. See the [CSI low-level design](../docs/report2_steering/Report2_csi_lld.md).
 
@@ -79,6 +81,12 @@ python -m colocation.cli evaluate-fusion \
 In each trial, `views.full` includes every expected pair. `views.common` scores pairs that both signals assessed and keeps the original groups. Each view includes the four methods, candidate and final counts, coverage, conflict losses, and what OR added over AND. JSON uses `null` for an undefined ratio. The table displays N/A. `pooled_final_full` combines labeled counts with matching settings and window modes. `paired_final_differences` shows how the results vary by trial.
 
 The T3 stop windows have CSI for ESP alone. CSI withholds all ten pair decisions. OR keeps LAP1–PH2 on RSSI evidence, and AND finalizes zero pairs. The supplied truth file labels four of the five manifest devices. Run the unlabeled command above to inspect T3 coverage and conflicts. Choosing between AND and OR still requires repeated labeled trials with CSI from multiple devices.
+
+### Experimental three-device fusion
+
+Run `./run-inference CAPTURE --mode fusion-three --out RESULTS` from the repository root. The mode uses the pair-only fusion run's signal settings and ranks up to two partners per device from the exported scores. A trio must have all three links. An open chain or a connected set of four or more devices is withheld as ambiguous.
+
+Open `summary.md` and `epoch_N/fusion_three.json` in the new run directory. To evaluate it, pass that JSON and the independent truth file to `evaluate-fusion` using the command above and a fresh metrics path. Score it separately from the pair-only outputs. The report includes exact trio counts alongside pairwise metrics. [Low-level design](../docs/final_steering/three-device-fusion-lld.md)
 
 ## Report 1 RSSI analysis
 

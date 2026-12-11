@@ -5,7 +5,7 @@ from itertools import combinations
 
 import pytest
 
-from colocation import csi, fusion, fusion_evaluate, windows
+from colocation import csi, fusion, fusion_evaluate, fusion_three, windows
 from colocation.cli import main
 from colocation.pipeline import infer_observations
 from colocation.storage import read_json, write_json, write_observations
@@ -44,6 +44,134 @@ def export(signal, devices, accepted=(), absent=()):
 
 def labels(devices, groups, trial="trial"):
     return [dict(device_id=d, trial_id=trial, group_id=g) for d, g in zip(devices, groups)]
+
+
+def scored_export(signal, devices, scores):
+    data = export(signal, devices)
+    if signal == "rssi":
+        data["settings"]["grouping"] = {"min_directional_similarity": 0.0}
+    else:
+        data["settings"]["config"]["tie_tolerance"] = 1e-9
+    for row in data["methods"]["rwr"]["pair_evidence"]:
+        score = scores.get("".join(row["devices"]), 0)
+        row["scores"] = list(score) if isinstance(score, tuple) else [score, score]
+    return data
+
+
+@pytest.mark.parametrize("csi_links,and_groups", [
+    (("AB", "AC", "BC"), [["A", "B", "C"]]),
+    (("BC",), [["A"], ["B"], ["C"]]),
+])
+def test_three_device_fusion_closes_supported_triangle(csi_links, and_groups):
+    rssi_links = ("AB", "AC", "BC") if "AB" in csi_links else ("AB", "AC")
+    rssi = scored_export("rssi", "ABC", dict.fromkeys(rssi_links, (0.2, 0.1)))
+    csi_input = scored_export("csi", "ABC", dict.fromkeys(csi_links, (0.3, 0.4)))
+    result = fusion_three.combine(rssi, csi_input)
+    assert result["methods"]["and"]["groups"] == and_groups
+    assert result["methods"]["or"]["groups"] == [["A", "B", "C"]]
+    assert result["policy"]["max_devices_per_group"] == 3
+    report = fusion_evaluate.compare_trial(result, labels("ABC", "111"))
+    assert report["views"]["full"]["or"]["final"] == dict(predicted_pairs=3, tp=3, fp=0, fn=0,
+                                                         precision=1, recall=1, pairwise_f1=1)
+    assert report["exact_trios"]["or"] == dict(predicted=1, true=1, recovered=1)
+    assert fusion_evaluate.compare_trial(result)["exact_trios"]["or"]["recovered"] is None
+    for source in (rssi, csi_input):
+        rows = source["methods"]["rwr"]["pair_evidence"]
+        rows.reverse()
+        for row in rows:
+            for key in ("devices", "scores", "ranks", "shared_windows"):
+                row[key].reverse()
+    assert fusion_three.combine(csi_input, rssi) == result
+
+
+@pytest.mark.parametrize("extra_link,conflicted", [
+    (None, "ABC"),
+    ("CD", "ABCD"),
+])
+def test_three_device_fusion_withholds_open_and_oversized_components(extra_link, conflicted):
+    rssi_scores = dict.fromkeys(("AB", "AC", "EF"), 0.8)
+    csi_scores = {"EF": 0.8}
+    if extra_link:
+        rssi_scores["BC"] = 0.8
+        csi_scores[extra_link] = 0.8
+    result = fusion_three.combine(scored_export("rssi", "ABCDEF", rssi_scores),
+                                  scored_export("csi", "ABCDEF", csi_scores))
+    groups = result["methods"]["or"]
+    assert groups["groups"] == ([["D"], ["E", "F"]] if extra_link is None else [["E", "F"]])
+    assert groups["conflicts"][0]["devices"] == list(conflicted)
+    assert set(groups["abstentions"]) == set(conflicted)
+    assert len(groups["conflicts"][0]["edges"]) == (2 if extra_link is None else 4)
+
+
+def test_three_device_fusion_preserves_unknowns_and_gates_before_ranking():
+    rssi = scored_export("rssi", "ABC", dict.fromkeys(("AB", "AC", "BC"), 0.7))
+    csi_input = scored_export("csi", "ABC", {"AB": 0.3, "AC": 0.4, "BC": 0.9})
+    csi_input["usable_windows"].update(A=["p1", "p2", "p3", "p4"], C=["p1", "p2", "p4"])
+    for counts in rssi["packet_counts"].values():
+        counts["p4"] = 0
+    for device, counts in csi_input["packet_counts"].items():
+        counts.update({w: 3 if w in csi_input["usable_windows"][device] else 0 for w in ("p3", "p4")})
+    for row in csi_input["methods"]["rwr"]["pair_evidence"]:
+        a, b = row["devices"]
+        row["shared_windows"] = sorted(set(csi_input["usable_windows"][a]) & set(csi_input["usable_windows"][b]))
+        if len(row["shared_windows"]) < 3:
+            row.update(eligible=False, decision="unknown", reasons=["insufficient_shared_coverage"])
+
+    result = fusion_three.combine(rssi, csi_input)
+    row = next(p for p in result["pairs"] if p["devices"] == ["B", "C"])
+    assert (row["and"], row["or"]) == ("unknown", "yes")
+    assert row["evidence"]["csi"]["reasons"] == ["insufficient_shared_coverage"]
+    assert row["evidence"]["csi"]["ranks"] == [None, None]
+    assert result["methods"]["and"]["groups"] == []
+    assert result["methods"]["or"]["groups"] == [["A", "B", "C"]]
+
+    rssi["methods"]["rwr"]["pair_evidence"][-1]["scores"][0] = None
+    result = fusion_three.combine(rssi, csi_input)
+    row = next(p for p in result["pairs"] if p["devices"] == ["B", "C"])
+    assert (row["and"], row["or"]) == ("unknown", "unknown")
+    assert row["evidence"]["rssi"]["reasons"] == ["missing_score"]
+    assert result["methods"]["or"]["groups"] == []
+
+
+def test_three_device_fusion_withholds_cutoff_ties_and_keeps_wholly_fitting_ties():
+    rssi = scored_export("rssi", "ABCD", {"AB": 0.9, "AC": 0.7, "AD": 0.7})
+    csi_input = scored_export("csi", "ABCD", {"AB": 0.8, "AC": 0.8})
+    result = fusion_three.combine(rssi, csi_input)
+    assert result["inputs"]["rssi"]["nominations"]["A"] == ["B"]
+    assert result["inputs"]["rssi"]["tied_candidates"]["A"] == ["C", "D"]
+    assert result["inputs"]["csi"]["nominations"]["A"] == ["B", "C"]
+    assert result["inputs"]["csi"]["tied_candidates"]["A"] == []
+    assert result["pairs"][1]["evidence"]["rssi"]["reasons"] == ["tied_nomination_cutoff"]
+
+
+def test_three_device_fusion_rejects_incompatible_or_malformed_exports():
+    rssi = scored_export("rssi", "ABC", {})
+    csi_input = scored_export("csi", "ABC", {})
+    with pytest.raises(ValueError, match="window_map_sha256"):
+        fusion_three.combine(rssi, dict(csi_input, window_map_sha256="different"))
+    with pytest.raises(ValueError, match="recording_sha256"):
+        fusion_three.combine(rssi, dict(csi_input, recording_sha256="different"))
+    rows = csi_input["methods"]["rwr"]["pair_evidence"]
+    for bad in (True, "0.5", float("nan"), float("inf"), 10**500):
+        rows[0]["scores"][0] = bad
+        with pytest.raises(ValueError, match="finite numeric scores"):
+            fusion_three.combine(rssi, csi_input)
+    rows.pop(0)
+    with pytest.raises(ValueError, match="missing pair evidence"):
+        fusion_three.combine(rssi, csi_input)
+
+
+def test_fusion_evaluation_pools_only_compatible_policies():
+    exports = [scored_export(signal, "ABC", dict.fromkeys(("AB", "AC", "BC"), 0.8))
+               for signal in fusion.SIGNALS]
+    experimental = fusion_three.combine(*exports)
+    pair_only = dict(fusion.combine(*exports), trial_id="pair-only")
+    truth = labels("ABC", "111")
+    report = fusion_evaluate.compare_trials([experimental, pair_only],
+                                           {"trial": truth, "pair-only": labels("ABC", "111", "pair-only")})
+    assert report["pooled_final_full"] is None
+    assert report["pooling_reason"] == "incompatible_settings_or_window_modes"
+    assert "exact trio recovery (experimental)" in fusion_evaluate.report_table(report)
 
 
 @pytest.mark.parametrize("rssi,csi_decision,both,either", [

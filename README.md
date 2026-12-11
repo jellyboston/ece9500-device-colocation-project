@@ -42,6 +42,8 @@ Substitute the path printed by the logger. Choose one mode per run.
 ./run-inference trials/hallway_20261204-143000 --mode fusion
 ```
 
+For the experimental three-device mode, run `./run-inference CAPTURE --mode fusion-three --out RESULTS` on a saved capture. It accepts a trio when all three links are supported and saves separate predictions for comparison with pair-only fusion. [Three-device fusion design](docs/final_steering/three-device-fusion-lld.md)
+
 Use `--out DIR` to organize standalone analysis results under `DIR/<trial-name>/<mode>_<timestamp>/`. Relative paths are resolved from your current directory. The runner takes the trial name from the capture folder and gives each rerun its own timestamp. With no `--out`, results go under `<trial>/results/`.
 
 ```sh
@@ -73,6 +75,7 @@ Open the `summary.md` path printed on success, for example `trials/hallway_20261
 | RSSI | `rssi/groups.json` for groups, `rssi/device_similarity.csv` for scores, and `rssi/observations_summary.json` for coverage. |
 | CSI | `csi/groups.json` for predictions and abstentions and `csi/coverage.json` for device counts per stop. An abstention means the method withheld a decision. |
 | Fusion | `fusion.json` reports AND (support from both signals) and OR (support from either signal), plus conflicts and abstentions. The two signal subfolders preserve their own evidence. |
+| Experimental three-device fusion | `fusion_three.json` reports the experimental RSSI, CSI, AND, and OR decisions. Run `evaluate-fusion` separately with a fresh metrics path for labeled scoring and exact trio counts. |
 
 An epoch without assignable stops gets a `SKIPPED.txt` entry when another epoch can be analyzed. A trial with no assignable stops fails. If an assessed CSI device lacks ground truth, the summary lists the devices missing labels and links the predictions. The evaluation file records the reason metrics were skipped.
 

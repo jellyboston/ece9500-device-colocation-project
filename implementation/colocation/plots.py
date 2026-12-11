@@ -22,11 +22,17 @@ def _save(fig, path) -> None:
     plt.close(fig)
 
 
-def plot_rssi_by_pose(rows, path, poses=None, *, window_type="pose") -> None:
+def plot_rssi_by_pose(rows, path, poses=None, *, window_type="pose", window_order=None) -> None:
     fig, ax = plt.subplots(figsize=(9, 5))
-    pose_ids = sorted({row.pose_id for row in rows})
-    if poses:
+    if window_order is not None:
+        pose_ids = window_order
+        axis = "Receiver pose (capture order)"
+    elif poses:
         pose_ids = [row.pose_id for row in sorted(poses, key=lambda row: row.pose_index)]
+        axis = "Receiver pose (manifest order)"
+    else:
+        pose_ids = sorted({row.pose_id for row in rows})
+        axis = "Receiver pose ID"
     order = {pose: index for index, pose in enumerate(pose_ids)}
     for device, receiver in sorted({(row.device_id, row.receiver_id) for row in rows}):
         values = sorted(
@@ -39,8 +45,10 @@ def plot_rssi_by_pose(rows, path, poses=None, *, window_type="pose") -> None:
     else:
         ax.text(0.5, 0.5, "No pose cells passed the packet-count gate", ha="center", transform=ax.transAxes)
     ax.set_xticks(range(len(pose_ids)), pose_ids, rotation=45)
-    axis = "Receiver-time window (exploratory)" if window_type == "time" else "Receiver pose (manifest order when available)"
-    title = "RSSI trajectory by receiver-time window" if window_type == "time" else "RSSI trajectory by receiver pose"
+    title = "RSSI trajectory by receiver pose"
+    if window_type == "time":
+        axis = "Receiver-time window (exploratory)"
+        title = "RSSI trajectory by receiver-time window"
     ax.set(xlabel=axis, ylabel="Median RSSI (dBm)", title=title)
     ax.grid(alpha=0.25)
     _save(fig, path)
@@ -77,14 +85,20 @@ def plot_bipartite_graph(graph, path, *, title="Weighted device–RSSI-state gra
     _save(fig, path)
 
 
-def plot_similarity_graph(graph, devices, groups, path, *, title="Predicted constellations from mutual RWwR matches") -> None:
+def plot_similarity_graph(graph, devices, groups, path, *, title="Predicted constellations from mutual RWwR matches",
+                          node_notes=None) -> None:
     graph = graph.copy()
     graph.add_nodes_from(devices)
     pos = nx.spring_layout(graph, seed=9500)
     palette = plt.get_cmap("tab10")
     colors = {device: palette(index % 10) for index, group in enumerate(groups) for device in group}
+    notes = node_notes or {}
+    labels = {node: f"{node}\n{notes[node]}" if node in notes else node for node in graph.nodes}
+    node_colors = ["#e2e8f0" if node in notes else colors.get(node, "#e2e8f0") for node in graph.nodes]
     fig, ax = plt.subplots(figsize=(7, 6))
-    nx.draw_networkx(graph, pos, ax=ax, node_color=[colors[node] for node in graph.nodes], node_size=1400, font_size=9, edge_color="#64748b", width=2)
+    nx.draw_networkx(graph, pos, ax=ax, labels=labels, node_color=node_colors, node_size=1400,
+                     font_size=9, edge_color="#64748b", width=2)
+    ax.margins(0.12)
     ax.set_title(title)
     ax.axis("off")
     _save(fig, path)
@@ -97,9 +111,10 @@ def plot_rssi_histogram(observations, path) -> None:
     _save(fig, path)
 
 
-def save_inference_figures(result, directory, poses=None, *, window_type="pose") -> None:
+def save_inference_figures(result, directory, poses=None, *, window_type="pose", window_order=None) -> None:
     directory = Path(directory)
-    plot_rssi_by_pose(result.pose_rssi, directory / "rssi_by_pose.png", poses, window_type=window_type)
+    plot_rssi_by_pose(result.pose_rssi, directory / "rssi_by_pose.png", poses,
+                      window_type=window_type, window_order=window_order)
     plot_bipartite_graph(result.bipartite_graph, directory / "rssistate_graph.png")
     plot_similarity_heatmap(result.rwr_scores, result.devices, directory / "similarity_heatmap.png")
     plot_similarity_graph(result.similarity_graph, result.devices, result.groups, directory / "device_similarity_graph.png")

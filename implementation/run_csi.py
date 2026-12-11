@@ -18,6 +18,8 @@ from colocation.windows import manifest_path, records
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 EXPERIMENTS = ROOT / "docs" / "report2_steering" / "experiments"
+FUSION_OUTPUTS = {"fusion": "fusion.json", "fusion-three": "fusion_three.json"}
+INFERENCE_MODES = ("rssi", "csi", *FUSION_OUTPUTS)
 
 
 def capture_directory(argument):
@@ -85,7 +87,7 @@ def evaluate_rssi(predictions, truth, output):
 
 
 def analyze(capture, pipeline="csi", *, output=None):
-    if pipeline not in ("rssi", "csi", "fusion"):
+    if pipeline not in INFERENCE_MODES:
         raise ValueError(f"Unknown pipeline: {pipeline}")
     source = capture / "observations.jsonl"
     poses_path = capture / "poses.jsonl"
@@ -141,7 +143,7 @@ def analyze(capture, pipeline="csi", *, output=None):
                 raise ValueError("Trial has no assignable stops")
             # Multi-epoch pose checks require a matching labeled packet for each stop.
             raise ValueError(f"Epoch {number} has labeled stops but no assigned packets")
-        if pipeline in ("rssi", "fusion"):
+        if pipeline == "rssi" or pipeline in FUSION_OUTPUTS:
             config = "report1_k3.json" if pipeline == "rssi" else "report1.json"
             run("infer", "--input", observations, "--window-map", windows,
                 *(("--devices", devices) if devices else ()),
@@ -157,9 +159,10 @@ def analyze(capture, pipeline="csi", *, output=None):
             *(("--devices", devices) if devices else ()),
             "--profile", HERE / "config/csi_profile.example.json",
             "--config", HERE / "config/report2_csi.json", "--out", epoch / "csi")
-        if pipeline == "fusion":
-            run("fuse", "--graphs", epoch / "rssi/groups.json", epoch / "csi/groups.json",
-                "--out", epoch / "fusion.json")
+        if pipeline in FUSION_OUTPUTS:
+            command = "fuse-three" if pipeline == "fusion-three" else "fuse"
+            run(command, "--graphs", epoch / "rssi/groups.json", epoch / "csi/groups.json",
+                "--out", epoch / FUSION_OUTPUTS[pipeline])
         elif truth.is_file():
             predictions = epoch / "csi/groups.json"
             assessed = {device for method in records(predictions)["methods"].values()
