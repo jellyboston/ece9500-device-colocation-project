@@ -1,0 +1,23 @@
+{
+  "labeled_devices": [
+    "LAP1",
+    "PH1",
+    "PH2",
+    "TB"
+  ],
+  "metrics": {
+    "count_absolute_error": 0,
+    "device_count": 4,
+    "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty",
+    "false_negative_pairs": 2,
+    "false_positive_pairs": 2,
+    "pairwise_f1": 0.3333333333333333,
+    "pairwise_precision": 0.3333333333333333,
+    "pairwise_recall": 0.3333333333333333,
+    "predicted_group_count": 2,
+    "true_group_count": 2,
+    "true_positive_pairs": 1
+  },
+  "scope": "devices with ground truth",
+  "unlabeled_devices": []
+}

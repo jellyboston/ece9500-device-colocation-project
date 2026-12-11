@@ -1,0 +1,22 @@
+@startuml
+!include ../uml/ece9500-theme.iuml
+
+skinparam TitleFontSize 23
+skinparam legendFontSize 17
+skinparam legendBorderColor #CBD5E1
+skinparam legendFontColor #334155
+skinparam CaptionFontSize 14
+skinparam CaptionFontColor #334155
+
+title Fusion candidates and final results across trials
+
+' Source: four personal-device fusion_three.json exports and independent truth.jsonl files.
+legend center
+|<ECE_BLUE> **Fusion rule** |<ECE_BLUE> **Correct / candidate links** |<ECE_BLUE> **Correct / reported pairs** |
+|<ECE_CREAM> **AND** |<ECE_CREAM> 2 / 6 |<ECE_CREAM> **2 / 4** |
+| **OR** | 10 / 22 | 0 / 1 |
+endlegend
+
+caption Three-device fusion · Four trials · 16 true pair occurrences.\nCandidate links are counted before the grouping rule. Reported pairs are counted after it.
+
+@enduml

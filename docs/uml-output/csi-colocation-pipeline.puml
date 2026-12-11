@@ -1,0 +1,47 @@
+@startuml
+!include ../uml/ece9500-theme.iuml
+
+<style>
+title {
+  HorizontalAlignment center
+}
+</style>
+
+' Activity sequence adapted from docs/report2_steering/csi_activity.puml.
+' Thresholds shown are the defaults in implementation/config/report2_csi.json.
+title ECE 9500 - Report 2\nCSI Colocation Inference Pipeline
+
+start
+
+partition ECE_BLUE "01  DATA SOURCES AND VALIDATION" {
+  :Read timestamped ESP32 packets\nand stationary capture intervals;
+  :Assign packets to stops on the receiver clock\nand group them by device and stop;
+  :Validate 52 amplitude magnitudes\n(0–255 with a positive packet mean);
+}
+
+partition ECE_GREEN "02  CSI PREPROCESSING" {
+  :Normalize each valid packet\nby dividing its magnitudes by its mean;
+  :Take per-subcarrier medians at each\ndevice–stop with at least 3 valid packets;
+  :Take the median within each of four\nconsecutive 13-subcarrier bands;
+  :Label band medians low, medium, or high\nLow below 0.75 · High at 1.25 and above;
+}
+
+partition ECE_LAVENDER "03  DEVICE SCORING AND PAIRING" {
+  :Connect devices with at least 3 usable stops\nto nodes keyed by stop and four-band pattern;
+  :Run Random Walk with Restart (RWwR)\nfrom each eligible device (restart probability 0.15);
+  :Require at least 3 usable stops per device\nand 3 shared stops per candidate pair;
+  :Compute direct similarity as 1 / (1 + d),\nwhere d is mean absolute band difference\nacross the shared stops;
+  :Select mutual first choices per method\nwith positive scores and unique top ranks;
+}
+
+partition ECE_CREAM "04  OUTPUT AND EVALUATION" {
+  :Export groups, scores, coverage,\nand device status for both methods;
+  if (Independent truth covers\nall assessed devices?) then (Yes)
+    :Report assessed fraction, pairwise\nprecision, recall, F1, and\ngroup-count error;
+  else (No)
+    :Report predictions\nand coverage;
+  endif
+}
+
+stop
+@enduml

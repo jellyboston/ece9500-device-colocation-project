@@ -1,0 +1,27 @@
+@startuml
+!include ../uml/ece9500-theme.iuml
+
+skinparam TitleFontSize 23
+skinparam legendFontSize 17
+skinparam legendBorderColor #CBD5E1
+skinparam legendFontColor #334155
+skinparam CaptionFontSize 14
+skinparam CaptionFontColor #334155
+
+title Fusion pairwise F1 across trials
+
+' Source: final-evaluation/results-analysis/trial-results.csv
+' Cohort: dec7_people. Methods: fusion3_and and fusion3_or.
+' Each mean uses four unrounded per-trial values.
+legend center
+|<ECE_BLUE> **Recording** |<ECE_BLUE> **Stops** |<ECE_BLUE> **AND** |<ECE_BLUE> **OR** |
+| 20:41 · Square route | 11 | 0.40 | 0.00 |
+| 20:56 · Square route | 11 | 0.33 | 0.00 |
+| 21:08 · Square route | 11 | 0.00 | 0.00 |
+| 21:15 · Ten-stop route | 10 | 0.00 | 0.00 |
+|<ECE_CREAM> **Mean across trials** |<ECE_CREAM>  |<ECE_CREAM> **0.18** |<ECE_CREAM> **0.00** |
+endlegend
+
+caption Three-device fusion mode. Each trial contributes equally to the mean.
+
+@enduml

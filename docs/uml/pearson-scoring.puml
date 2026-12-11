@@ -1,0 +1,36 @@
+@startuml
+!include ece9500-theme.iuml
+
+title ECE 9500 - Pearson Correlation Baseline\nDirect RSSI similarity without graph inference
+
+start
+partition ECE_BLUE "01  INPUTS" {
+  :RSSI observations indexed by\ndevice and receiver stop;
+}
+partition ECE_GREEN "02  SHARED PREPROCESSING" {
+  :Compute median RSSI for each\ndevice at each receiver stop;
+  :Apply packet and pose\ncoverage checks;
+}
+partition ECE_LAVENDER "03  PAIRWISE SCORING AND MATCHING" {
+  while (Unscored device pairs remain?) is (Yes)
+    :Align the two devices' median RSSI\nreadings at shared stops;
+    if (Enough shared stops and\nnonconstant series?) then (Yes)
+      :Compute Pearson correlation\nand retain the pair score;
+    else (No)
+      ECE_ROSE:Skip pair (no valid score);
+    endif
+  endwhile (No)
+  :Identify each device's highest-scoring\npositive match;
+  :Pair devices only if the\nbest positive match is mutual;
+}
+partition ECE_CREAM "04  OUTPUT" {
+  :Return baseline_groups;
+}
+stop
+
+legend bottom
+Pearson uses shared per-stop RSSI summaries.
+It bypasses fingerprint binning, graph construction, and random walks.
+The saved baseline allows pairs only.
+endlegend
+@enduml

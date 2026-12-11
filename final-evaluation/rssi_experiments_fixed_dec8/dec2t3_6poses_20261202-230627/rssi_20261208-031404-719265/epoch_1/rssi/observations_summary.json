@@ -1,0 +1,115 @@
+{
+  "baseline": {
+    "groups": [
+      [
+        "LAP1"
+      ],
+      [
+        "PH1",
+        "PH2"
+      ],
+      [
+        "TB"
+      ]
+    ],
+    "max_devices_per_group": 2,
+    "method": "pearson"
+  },
+  "device_count": 4,
+  "eligible_device_count": 4,
+  "grouping": {
+    "candidate_clique_count": 2,
+    "candidate_lists": {
+      "LAP1": [
+        "PH2",
+        "TB"
+      ],
+      "PH1": [
+        "PH2",
+        "TB"
+      ],
+      "PH2": [
+        "PH1",
+        "TB"
+      ],
+      "TB": [
+        "PH2",
+        "PH1"
+      ]
+    },
+    "max_devices_per_group": 3,
+    "min_directional_similarity": 0.0,
+    "overlap_conflict_count": 0,
+    "overlap_policy": "descending_size_then_summed_bidirectional_score_then_lexicographic; greedy_disjoint",
+    "oversized_clique_count": 0
+  },
+  "observed_device_count": 4,
+  "pose_ids": [
+    "0",
+    "1",
+    "11",
+    "3",
+    "5",
+    "7",
+    "9"
+  ],
+  "quality": {
+    "aggregate_cell_count": 28,
+    "dropped_weak_cell_count": 0,
+    "dropped_weak_packet_count": 0,
+    "low_coverage_devices": [],
+    "per_device": {
+      "LAP1": {
+        "eligible": true,
+        "packet_count": 550,
+        "retained_pose_count": 7
+      },
+      "PH1": {
+        "eligible": true,
+        "packet_count": 1000,
+        "retained_pose_count": 7
+      },
+      "PH2": {
+        "eligible": true,
+        "packet_count": 2255,
+        "retained_pose_count": 7
+      },
+      "TB": {
+        "eligible": true,
+        "packet_count": 62,
+        "retained_pose_count": 7
+      }
+    },
+    "per_pose_packet_counts": {
+      "0": 605,
+      "1": 328,
+      "11": 438,
+      "3": 344,
+      "5": 1213,
+      "7": 480,
+      "9": 459
+    },
+    "retained_cell_count": 28,
+    "total_rows": 3867,
+    "warnings": []
+  },
+  "receiver_ids": [
+    "RX1"
+  ],
+  "rwr_diagnostics": {
+    "isolated_devices": [],
+    "iterations_by_device": {
+      "LAP1": 146,
+      "PH1": 146,
+      "PH2": 146,
+      "TB": 146
+    },
+    "stationary_mass": {
+      "LAP1": 0.9999999999999997,
+      "PH1": 0.9999999999999997,
+      "PH2": 0.9999999999999998,
+      "TB": 0.9999999999999998
+    }
+  },
+  "trial_id": "dec2t3_6poses_20261202-230627"
+}

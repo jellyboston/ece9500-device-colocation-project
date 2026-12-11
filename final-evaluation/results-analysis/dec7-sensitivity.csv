@@ -1,0 +1,65 @@
+trial,setting,method,assessed_pairs,predicted_personal_pairs,out_of_scope_pairs,tp,fp,fn,precision,recall,pairwise_f1,groups
+finalt1_10pose_20261207-211539,default,csi_rwr,15,1,0,0,1,4,0.0,0.0,0.0,DM_IPD / JAKE_IPD / JAKE_LAP+WILL_LAP / JAKE_PH / WILL_PH
+finalt1_10pose_20261207-211539,default,csi_direct,15,1,0,0,1,4,0.0,0.0,0.0,DM_IPD / JAKE_IPD / JAKE_LAP / JAKE_PH+WILL_LAP / WILL_PH
+finalt1_10pose_20261207-211539,shared5,csi_rwr,14,1,0,0,1,4,0.0,0.0,0.0,DM_IPD / JAKE_IPD / JAKE_LAP+WILL_LAP / JAKE_PH / WILL_PH
+finalt1_10pose_20261207-211539,shared5,csi_direct,14,1,0,0,1,4,0.0,0.0,0.0,DM_IPD / JAKE_IPD / JAKE_LAP / JAKE_PH+WILL_LAP / WILL_PH
+finalt1_10pose_20261207-211539,narrowbins,csi_rwr,15,1,0,0,1,4,0.0,0.0,0.0,DM_IPD / JAKE_IPD / JAKE_LAP+WILL_PH / JAKE_PH / WILL_LAP
+finalt1_10pose_20261207-211539,narrowbins,csi_direct,15,1,0,0,1,4,0.0,0.0,0.0,DM_IPD / JAKE_IPD / JAKE_LAP / JAKE_PH+WILL_LAP / WILL_PH
+finalt1_10pose_20261207-211539,original_outputs_personal_pairs_scored,rssi_pearson_k2,,0,1,0,0,4,,0.0,0.0,DM_IPD / JAKE_IPD+TX1 / JAKE_LAP / JAKE_PH / TX2 / WILL_LAP / WILL_PH
+finalt1_10pose_20261207-211539,original_outputs_personal_pairs_scored,rssi_pearson_k3,,1,1,0,1,4,0.0,0.0,0.0,DM_IPD / JAKE_IPD+TX1 / JAKE_LAP / JAKE_PH+WILL_LAP / TX2 / WILL_PH
+finalt1_10pose_20261207-211539,original_outputs_personal_pairs_scored,rssi_rwr_k2,,1,2,0,1,4,0.0,0.0,0.0,DM_IPD / JAKE_IPD / JAKE_LAP+TX1 / JAKE_PH+WILL_LAP / TX2+WILL_PH
+finalt1_10pose_20261207-211539,original_outputs_personal_pairs_scored,rssi_rwr_k3,,1,2,0,1,4,0.0,0.0,0.0,DM_IPD / JAKE_IPD / JAKE_LAP+TX1 / JAKE_PH+WILL_LAP / TX2+WILL_PH
+finalt1_10pose_20261207-211539,original_outputs_personal_pairs_scored,csi_direct,,0,1,0,0,4,,0.0,0.0,DM_IPD / JAKE_IPD / JAKE_LAP / JAKE_PH+TX1 / TX2 / WILL_LAP / WILL_PH
+finalt1_10pose_20261207-211539,original_outputs_personal_pairs_scored,csi_rwr,,1,1,0,1,4,0.0,0.0,0.0,DM_IPD / JAKE_IPD+TX1 / JAKE_LAP+WILL_LAP / JAKE_PH / TX2 / WILL_PH
+finalt1_10pose_20261207-211539,original_outputs_personal_pairs_scored,fusion2_and,,0,0,0,0,4,,0.0,0.0,DM_IPD / JAKE_IPD / JAKE_LAP / JAKE_PH / TX1 / TX2 / WILL_LAP / WILL_PH
+finalt1_10pose_20261207-211539,original_outputs_personal_pairs_scored,fusion2_or,,0,1,0,0,4,,0.0,0.0,DM_IPD / TX2+WILL_PH
+finalt1_10pose_20261207-211539,original_outputs_personal_pairs_scored,fusion3_and,,0,1,0,0,4,,0.0,0.0,DM_IPD / JAKE_IPD+TX1 / TX2 / WILL_PH
+finalt1_10pose_20261207-211539,original_outputs_personal_pairs_scored,fusion3_or,,0,0,0,0,4,,0.0,0.0,
+finalt1_20261207-205637,default,csi_rwr,10,2,0,1,1,3,0.5,0.25,0.3333333333333333,JAKE_IPD+JAKE_PH / JAKE_LAP+WILL_LAP / WILL_PH
+finalt1_20261207-205637,default,csi_direct,10,1,0,0,1,4,0.0,0.0,0.0,JAKE_IPD / JAKE_LAP+WILL_LAP / JAKE_PH / WILL_PH
+finalt1_20261207-205637,shared5,csi_rwr,10,2,0,1,1,3,0.5,0.25,0.3333333333333333,JAKE_IPD+JAKE_PH / JAKE_LAP+WILL_LAP / WILL_PH
+finalt1_20261207-205637,shared5,csi_direct,10,1,0,0,1,4,0.0,0.0,0.0,JAKE_IPD / JAKE_LAP+WILL_LAP / JAKE_PH / WILL_PH
+finalt1_20261207-205637,narrowbins,csi_rwr,10,1,0,0,1,4,0.0,0.0,0.0,JAKE_IPD+WILL_LAP / JAKE_LAP / JAKE_PH / WILL_PH
+finalt1_20261207-205637,narrowbins,csi_direct,10,1,0,0,1,4,0.0,0.0,0.0,JAKE_IPD / JAKE_LAP+WILL_LAP / JAKE_PH / WILL_PH
+finalt1_20261207-205637,original_outputs_personal_pairs_scored,rssi_pearson_k2,,0,1,0,0,4,,0.0,0.0,JAKE_IPD / JAKE_LAP+TX2 / JAKE_PH / TX1 / WILL_LAP / WILL_PH
+finalt1_20261207-205637,original_outputs_personal_pairs_scored,rssi_pearson_k3,,1,1,0,1,4,0.0,0.0,0.0,JAKE_IPD / JAKE_LAP+TX2 / JAKE_PH+WILL_LAP / TX1 / WILL_PH
+finalt1_20261207-205637,original_outputs_personal_pairs_scored,rssi_rwr_k2,,2,1,1,1,3,0.5,0.25,0.3333333333333333,JAKE_IPD+JAKE_PH / JAKE_LAP+WILL_LAP / TX1+TX2 / WILL_PH
+finalt1_20261207-205637,original_outputs_personal_pairs_scored,rssi_rwr_k3,,2,1,1,1,3,0.5,0.25,0.3333333333333333,JAKE_IPD+JAKE_PH / JAKE_LAP+WILL_LAP / TX1+TX2 / WILL_PH
+finalt1_20261207-205637,original_outputs_personal_pairs_scored,csi_direct,,1,1,0,1,4,0.0,0.0,0.0,JAKE_IPD / JAKE_LAP+WILL_LAP / JAKE_PH+TX2 / TX1 / WILL_PH
+finalt1_20261207-205637,original_outputs_personal_pairs_scored,csi_rwr,,1,2,0,1,4,0.0,0.0,0.0,JAKE_IPD / JAKE_LAP+WILL_LAP / JAKE_PH+TX2 / TX1+WILL_PH
+finalt1_20261207-205637,original_outputs_personal_pairs_scored,fusion2_and,,1,0,0,1,4,0.0,0.0,0.0,JAKE_IPD / JAKE_LAP+WILL_LAP / JAKE_PH / TX1 / TX2 / WILL_PH
+finalt1_20261207-205637,original_outputs_personal_pairs_scored,fusion2_or,,1,0,0,1,4,0.0,0.0,0.0,JAKE_LAP+WILL_LAP
+finalt1_20261207-205637,original_outputs_personal_pairs_scored,fusion3_and,,2,0,1,1,3,0.5,0.25,0.3333333333333333,JAKE_IPD+JAKE_PH / JAKE_LAP+WILL_LAP / TX1 / TX2 / WILL_PH
+finalt1_20261207-205637,original_outputs_personal_pairs_scored,fusion3_or,,0,0,0,0,4,,0.0,0.0,
+finalt1_20261207-210820,default,csi_rwr,15,2,0,0,2,4,0.0,0.0,0.0,DM_IPD+JAKE_IPD / JAKE_LAP+WILL_LAP / JAKE_PH / WILL_PH
+finalt1_20261207-210820,default,csi_direct,15,1,0,0,1,4,0.0,0.0,0.0,DM_IPD / JAKE_IPD / JAKE_LAP / JAKE_PH+WILL_PH / WILL_LAP
+finalt1_20261207-210820,shared5,csi_rwr,15,2,0,0,2,4,0.0,0.0,0.0,DM_IPD+JAKE_IPD / JAKE_LAP+WILL_LAP / JAKE_PH / WILL_PH
+finalt1_20261207-210820,shared5,csi_direct,15,1,0,0,1,4,0.0,0.0,0.0,DM_IPD / JAKE_IPD / JAKE_LAP / JAKE_PH+WILL_PH / WILL_LAP
+finalt1_20261207-210820,narrowbins,csi_rwr,9,0,0,0,0,4,,0.0,0.0,DM_IPD / JAKE_IPD / JAKE_LAP / JAKE_PH / WILL_LAP / WILL_PH
+finalt1_20261207-210820,narrowbins,csi_direct,15,1,0,0,1,4,0.0,0.0,0.0,DM_IPD / JAKE_IPD / JAKE_LAP / JAKE_PH+WILL_PH / WILL_LAP
+finalt1_20261207-210820,original_outputs_personal_pairs_scored,rssi_pearson_k2,,2,1,2,0,2,1.0,0.5,0.6666666666666666,DM_IPD / JAKE_IPD+JAKE_PH / JAKE_LAP+TX2 / TX1 / WILL_LAP+WILL_PH
+finalt1_20261207-210820,original_outputs_personal_pairs_scored,rssi_pearson_k3,,2,3,2,0,2,1.0,0.5,0.6666666666666666,DM_IPD / JAKE_IPD+JAKE_PH+TX1 / JAKE_LAP+TX2 / WILL_LAP+WILL_PH
+finalt1_20261207-210820,original_outputs_personal_pairs_scored,rssi_rwr_k2,,2,1,1,1,3,0.5,0.25,0.3333333333333333,DM_IPD / JAKE_IPD+JAKE_LAP / JAKE_PH+WILL_LAP / TX1+TX2 / WILL_PH
+finalt1_20261207-210820,original_outputs_personal_pairs_scored,rssi_rwr_k3,,2,1,1,1,3,0.5,0.25,0.3333333333333333,DM_IPD / JAKE_IPD+JAKE_LAP / JAKE_PH+WILL_LAP / TX1+TX2 / WILL_PH
+finalt1_20261207-210820,original_outputs_personal_pairs_scored,csi_direct,,1,1,0,1,4,0.0,0.0,0.0,DM_IPD+TX2 / JAKE_IPD / JAKE_LAP / JAKE_PH+WILL_PH / TX1 / WILL_LAP
+finalt1_20261207-210820,original_outputs_personal_pairs_scored,csi_rwr,,2,0,0,2,4,0.0,0.0,0.0,DM_IPD+JAKE_IPD / JAKE_LAP+WILL_LAP / JAKE_PH / TX1 / TX2 / WILL_PH
+finalt1_20261207-210820,original_outputs_personal_pairs_scored,fusion2_and,,0,0,0,0,4,,0.0,0.0,DM_IPD / JAKE_IPD / JAKE_LAP / JAKE_PH / TX1 / TX2 / WILL_LAP / WILL_PH
+finalt1_20261207-210820,original_outputs_personal_pairs_scored,fusion2_or,,0,1,0,0,4,,0.0,0.0,TX1+TX2 / WILL_PH
+finalt1_20261207-210820,original_outputs_personal_pairs_scored,fusion3_and,,1,0,0,1,4,0.0,0.0,0.0,DM_IPD / JAKE_IPD / JAKE_LAP / JAKE_PH+WILL_LAP / TX1 / TX2 / WILL_PH
+finalt1_20261207-210820,original_outputs_personal_pairs_scored,fusion3_or,,0,0,0,0,4,,0.0,0.0,
+finalt1_square_20261207-204133,default,csi_rwr,10,2,0,1,1,3,0.5,0.25,0.3333333333333333,JAKE_IPD+JAKE_PH / JAKE_LAP+WILL_LAP / WILL_PH
+finalt1_square_20261207-204133,default,csi_direct,10,2,0,2,0,2,1.0,0.5,0.6666666666666666,JAKE_IPD+JAKE_PH / JAKE_LAP / WILL_LAP+WILL_PH
+finalt1_square_20261207-204133,shared5,csi_rwr,9,2,0,1,1,3,0.5,0.25,0.3333333333333333,JAKE_IPD+JAKE_PH / JAKE_LAP+WILL_LAP / WILL_PH
+finalt1_square_20261207-204133,shared5,csi_direct,9,2,0,2,0,2,1.0,0.5,0.6666666666666666,JAKE_IPD+JAKE_PH / JAKE_LAP / WILL_LAP+WILL_PH
+finalt1_square_20261207-204133,narrowbins,csi_rwr,10,2,0,2,0,2,1.0,0.5,0.6666666666666666,JAKE_IPD+JAKE_PH / JAKE_LAP / WILL_LAP+WILL_PH
+finalt1_square_20261207-204133,narrowbins,csi_direct,10,2,0,2,0,2,1.0,0.5,0.6666666666666666,JAKE_IPD+JAKE_PH / JAKE_LAP / WILL_LAP+WILL_PH
+finalt1_square_20261207-204133,original_outputs_personal_pairs_scored,rssi_pearson_k2,,1,1,1,0,3,1.0,0.25,0.4,JAKE_IPD / JAKE_LAP+JAKE_PH / TX1 / TX2+WILL_LAP / WILL_PH
+finalt1_square_20261207-204133,original_outputs_personal_pairs_scored,rssi_pearson_k3,,1,2,1,0,3,1.0,0.25,0.4,JAKE_IPD+TX1 / JAKE_LAP+JAKE_PH / TX2+WILL_LAP / WILL_PH
+finalt1_square_20261207-204133,original_outputs_personal_pairs_scored,rssi_rwr_k2,,1,1,1,0,3,1.0,0.25,0.4,JAKE_IPD / JAKE_LAP+JAKE_PH / TX1+WILL_LAP / TX2 / WILL_PH
+finalt1_square_20261207-204133,original_outputs_personal_pairs_scored,rssi_rwr_k3,,1,1,1,0,3,1.0,0.25,0.4,JAKE_IPD / JAKE_LAP+JAKE_PH / TX1+WILL_LAP / TX2 / WILL_PH
+finalt1_square_20261207-204133,original_outputs_personal_pairs_scored,csi_direct,,2,0,2,0,2,1.0,0.5,0.6666666666666666,JAKE_IPD+JAKE_PH / JAKE_LAP / TX1 / TX2 / WILL_LAP+WILL_PH
+finalt1_square_20261207-204133,original_outputs_personal_pairs_scored,csi_rwr,,1,1,0,1,4,0.0,0.0,0.0,JAKE_IPD / JAKE_LAP+WILL_LAP / JAKE_PH / TX1+TX2 / WILL_PH
+finalt1_square_20261207-204133,original_outputs_personal_pairs_scored,fusion2_and,,0,0,0,0,4,,0.0,0.0,JAKE_IPD / JAKE_LAP / JAKE_PH / TX1 / TX2 / WILL_LAP / WILL_PH
+finalt1_square_20261207-204133,original_outputs_personal_pairs_scored,fusion2_or,,0,0,0,0,4,,0.0,0.0,JAKE_IPD / WILL_PH
+finalt1_square_20261207-204133,original_outputs_personal_pairs_scored,fusion3_and,,0,1,0,0,4,,0.0,0.0,JAKE_IPD / JAKE_LAP / JAKE_PH+TX2 / TX1 / WILL_LAP / WILL_PH
+finalt1_square_20261207-204133,original_outputs_personal_pairs_scored,fusion3_or,,0,0,0,0,4,,0.0,0.0,

@@ -1,0 +1,50 @@
+@startuml
+' Historical Report 1 reference; not a claim about the final implementation.
+!include ece9500-theme.iuml
+
+title ECE 9500 - Report 1\nRSSI Colocation Inference Pipeline
+
+start
+
+partition ECE_BLUE "01  DATA SOURCES" {
+  if (Input type?) then (Synthetic)
+    :Generate RSSI samples\nfor configurable devices and positions\n(testing software correctness);
+  else (Real ESP32)
+    :Collect timestamped RSSI packets\nand pose-change events;
+    :Join packets to stationary\npose windows;
+    :Reject ambiguous device IDs,\npositions, and timestamps;
+  endif
+  :Validate shared input schema\nand write observations.jsonl;
+}
+
+partition ECE_GREEN "02  RSSI PREPROCESSING" {
+  :Aggregate RSSI by\n(device ID, receiver ID, pose ID);
+  :Normalize each device's\nspatial RSSI trajectory;
+  :Assign configurable RSSI bins\nto form (pose, RSSI-state) labels;
+}
+
+partition ECE_LAVENDER "03  GRAPH INFERENCE" {
+  :Build weighted bipartite graph\n(devices and RF states);
+  :Run Random Walk with Restart\nfrom every device;
+  :Compute directed device-to-device\nsimilarity scores;
+  :Apply mutual top-(K-1) matching\nand a minimum similarity threshold;
+  :Find maximal cliques;\nresolve overlaps and retain singletons;
+}
+
+partition ECE_CREAM "04  OUTPUT AND EVALUATION" {
+  :Export predicted groups,\nsimilarity scores, and diagnostics;
+  if (Independent ground truth exists?) then (Yes)
+    :Evaluate pairwise precision, recall, F1\nand inferred person-count error;
+  else (No)
+    :Report predictions with quality\nwarnings;
+  endif
+}
+
+stop
+
+legend bottom
+Inference reads observations only. Ground-truth owner labels are used only for evaluation.
+WiSniff records without pose information are analyzed separately, not used for colocation inference.
+endlegend
+
+@enduml
