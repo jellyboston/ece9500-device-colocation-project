@@ -1,0 +1,30 @@
+{
+ "trial_id": "dec11_3ft_20261211-190604",
+ "mono_start_ns": 434487016113,
+ "utc_start": "2026-12-12T00:06:06.074675+00:00",
+ "ntp_synchronized": null,
+ "clock": "perf_counter_ns",
+ "completed": false,
+ "config": {
+  "trial": "dec11_3ft",
+  "rx": "/dev/ttyACM0",
+  "baud": 921600,
+  "nano": "/dev/ttyUSB0",
+  "nano_baud": 115200,
+  "poses": "/home/yale/ece9500-device-colocation-project/wisniff/src/pose/straight.csv",
+  "expect": [],
+  "ref": "TX1",
+  "out": "trials",
+  "mode": null
+ },
+ "streams": {
+  "RX1": {
+   "kind": "rx",
+   "port": "/dev/ttyACM0"
+  },
+  "UNO": {
+   "kind": "uno",
+   "port": "/dev/ttyUSB0"
+  }
+ }
+}
