@@ -5,14 +5,18 @@ from tempfile import TemporaryDirectory
 
 from statistics import fmean
 
+import networkx as nx
 import numpy as np
 
 from . import csi, windows
 from .fusion import export_context
 from .evaluate import score_groups
 from .models import reference_transmitter_ids
-from .plots import plt, _save
+from .plots import plt, _save, plot_similarity_graph
 from .storage import load_observations, read_json, write_json
+
+
+SUBCARRIER_INDICES = (*range(-26, 0), *range(1, 27))
 
 
 def add_commands(actions):
@@ -38,11 +42,60 @@ def add_commands(actions):
         ev.add_argument("--" + key, required=True, type=Path)
 
 
-def figures(features, methods, devices, out):
+def plot_device_graph(result, devices, path):
+    graph = nx.Graph()
+    graph.add_edges_from(pair["devices"] for pair in result["pair_evidence"] if pair["decision"] == "yes")
+    status_labels = {"ambiguous": "Tied top score", "insufficient_csi": "Insufficient CSI"}
+    notes = {device: status_labels[status] for device, status in result["status"].items()
+             if status in status_labels}
+    plot_similarity_graph(graph, devices, result["groups"], path,
+                          title="CSI device similarity graph (mutual RWwR matches)",
+                          node_notes=notes)
+
+
+def plot_band_fingerprints(features, mapping, path):
+    window_type = mapping["window_type"]
+    title = "CSI band fingerprints by stop" if window_type == "pose" else "CSI band fingerprints by time window"
+    if not features:
+        fig, ax = plt.subplots(figsize=(9, 4))
+        ax.set_title(title)
+        ax.text(0.5, 0.5, "No device–window cells passed the CSI packet-count gate",
+                ha="center", va="center", transform=ax.transAxes)
+        ax.set_axis_off()
+        _save(fig, path)
+        return
+
+    intervals = mapping["intervals"]
+    window_ids = sorted(intervals, key=intervals.get)
+    fingerprints = {(row["device"], row["window"]): row["bands"] for row in features}
+    fig, axes = plt.subplots(2, 2, figsize=(11, 6), sharex=True, sharey=True)
+    for device in sorted({row["device"] for row in features}):
+        bands = np.array([fingerprints.get((device, window), [np.nan] * 4) for window in window_ids])
+        for index, ax in enumerate(axes.flat):
+            ax.plot(bands[:, index], "o-", markersize=3, linewidth=1.4, label=device)
+
+    for index, ax in enumerate(axes.flat):
+        first, last = SUBCARRIER_INDICES[index * 13], SUBCARRIER_INDICES[index * 13 + 12]
+        ax.set_title(f"Band {index + 1} · Subcarriers {first:+d} to {last:+d}")
+        ax.grid(alpha=0.25)
+    ticks = np.linspace(0, len(window_ids) - 1, min(len(window_ids), 12), dtype=int)
+    for ax in axes[1]:
+        ax.set_xticks(ticks, [window_ids[index] for index in ticks], rotation=40, ha="right")
+    fig.suptitle(title)
+    fig.supxlabel("Receiver stop ID (capture order)" if window_type == "pose" else "Receiver-time window ID")
+    fig.supylabel("Median normalized amplitude")
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 0), ncol=min(len(labels), 5))
+    _save(fig, path)
+
+
+def figures(features, methods, devices, mapping, out):
+    plot_device_graph(methods["rwr"], devices, out / "device_similarity_graph.png")
+    plot_band_fingerprints(features, mapping, out / "csi_band_fingerprints.png")
     if features:
         f = features[0]
         fig, ax = plt.subplots()
-        ax.plot([*range(-26, 0), *range(1, 27)], f["shape"])
+        ax.plot(SUBCARRIER_INDICES, f["shape"])
         ax.set(
             xlabel="Subcarrier index",
             ylabel="Amplitude / packet mean",
@@ -126,7 +179,7 @@ def run_inference(args):
                 usable_windows=usable,
             ),
         )
-        figures(features, methods, devices, stage)
+        figures(features, methods, devices, mapping, stage)
         stage.replace(args.out)
     for name, result in methods.items():
         print(f"{name}: groups={result['groups']}, abstentions={result['abstentions']}")

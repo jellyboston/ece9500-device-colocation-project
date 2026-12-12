@@ -1,0 +1,30 @@
+@startuml
+!include ece9500-theme.iuml
+!pragma layout smetana
+skinparam nodesep 28
+skinparam ranksep 58
+skinparam rectangleBorderColor #94A3B8
+
+title
+How two devices connect to CSI state nodes
+<size:12>Synthetic example · L = low, M = medium, H = high</size>
+end title
+
+rectangle "Device A" as A ECE_BLUE
+rectangle "Device B" as B ECE_BLUE
+rectangle "<b>Stop 1</b>\nL · M · H · L" as S1 ECE_GREEN
+rectangle "<b>Stop 2</b>\nL · M · H · L" as S2 ECE_GREEN
+rectangle "<b>Stop 3</b>\nM · H · L · L" as S3a ECE_GREEN
+rectangle "<b>Stop 3</b>\nH · M · L · L" as S3b ECE_GREEN
+
+A -down- S3a
+A -down- S1
+A -down- S2
+B -down- S1
+B -down- S2
+B -down- S3b
+
+legend bottom
+Blue: device nodes    Green: CSI state nodes
+endlegend
+@enduml

@@ -7,7 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 import sys
 
-from . import csi_commands, fusion, fusion_evaluate, legacy_csi, windows
+from . import csi_commands, fusion, fusion_evaluate, fusion_three, legacy_csi, windows
 from .capture import ingest_capture, load_pose_events, load_pose_manifest, parse_capture_samples
 from .config import load_config
 from .evaluate import score_groups
@@ -77,9 +77,13 @@ def _parser() -> argparse.ArgumentParser:
     capture.add_argument("--out", required=True, type=Path)
     infer.add_argument("--window-map", type=Path, help="Use shared receiver-clock assignments")
     csi_commands.add_commands(actions)
-    fuse = actions.add_parser("fuse", help="Combine two graph exports from a shared window map")
-    fuse.add_argument("--graphs", type=Path, nargs=2, required=True, metavar=("GRAPH_1", "GRAPH_2"))
-    fuse.add_argument("--out", type=Path, required=True, help="Fusion predictions JSON")
+    for name, help_text in (
+        ("fuse", "Combine two graph exports from a shared window map"),
+        ("fuse-three", "Combine graph exports using experimental three-device fusion"),
+    ):
+        fuse = actions.add_parser(name, help=help_text)
+        fuse.add_argument("--graphs", type=Path, nargs=2, required=True, metavar=("GRAPH_1", "GRAPH_2"))
+        fuse.add_argument("--out", type=Path, required=True, help="Fusion predictions JSON")
     score = actions.add_parser("evaluate-fusion", help="Compare RSSI, CSI, AND and OR on the same trials")
     score.add_argument("--predictions", type=Path, nargs="+", required=True, help="One fusion JSON per trial")
     score.add_argument("--truth", type=Path, nargs="+", help="Independent JSON or JSONL labels, one file per labeled trial")
@@ -174,15 +178,22 @@ def _infer(args) -> None:
         for method, scores in (("rwr", result.rwr_scores), ("pearson", result.pearson_scores)):
             for (source, target), score in sorted(scores.items()):
                 writer.writerow([result.trial_id, source, target, method, repr(score)])
-    save_inference_figures(result, args.out, poses, window_type=mapping["window_type"] if args.window_map else "pose")
+    if args.window_map:
+        intervals = mapping["intervals"]
+        save_inference_figures(result, args.out, window_type=mapping["window_type"],
+                               window_order=sorted(intervals, key=intervals.get))
+    else:
+        save_inference_figures(result, args.out, poses)
     print(f"Predicted {len(result.groups)} groups from {len(result.devices)} devices: {result.groups}")
     for warning in result.summary["quality"]["warnings"]:
         print(f"Warning: {warning}")
 
 
 def _fuse(args):
-    result = fusion.combine(*(read_json(path) for path in args.graphs))
-    write_json(args.out, result)
+    experimental = args.command == "fuse-three"
+    combine = fusion_three.combine if experimental else fusion.combine
+    result = combine(*(read_json(path) for path in args.graphs))
+    write_json(args.out, result, exclusive=experimental)
     for rule in fusion.RULES:
         method = result["methods"][rule]
         print(f"{rule.upper()} groups={method['groups']}, abstentions={method['abstentions']}")
@@ -264,7 +275,7 @@ def main(argv=None) -> int:
     commands = {"synthesize": _synthesize, "infer": _infer, "evaluate": _evaluate, "summarize-wisniff": _summarize_wisniff, "ingest-csi": _ingest_csi, "ingest-capture": _ingest_capture}
     commands.update({"convert-merged-csi": legacy_csi.convert, "prepare-windows": windows.prepare, "infer-csi": csi_commands.run_inference,
                      "evaluate-csi": csi_commands.evaluate, "fuse": _fuse,
-                     "evaluate-fusion": fusion_evaluate.run})
+                     "fuse-three": _fuse, "evaluate-fusion": fusion_evaluate.run})
     paths_checked = False
     try:
         _check_output_paths(args)

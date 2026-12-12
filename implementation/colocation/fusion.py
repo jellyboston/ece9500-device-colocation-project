@@ -102,23 +102,26 @@ def _read_signal(export, devices):
     return pairs, details
 
 
-def _group(devices, rows, name):
+def _group(devices, rows, name, *, max_devices=2):
     graph = nx.Graph()
     unresolved = defaultdict(set)
+    signals = SIGNALS if name in RULES else (name,)
     for row in rows:
         a, b = row["devices"]
         decision = row[name]
         if decision == "yes":
-            graph.add_edge(a, b, supported_by=[s for s in SIGNALS if row[s] == "yes"])
+            graph.add_edge(a, b, supported_by=[s for s in signals if row[s] == "yes"])
         elif decision == "unknown":
-            for s in SIGNALS:
+            for s in signals:
                 if row[s] == "unknown":
                     for d in (a, b):
                         unresolved[d].update(row["evidence"][s]["reasons"])
     groups, conflicts, status, abstentions = [], [], {}, {}
     for component in nx.connected_components(graph):
         members = sorted(component)
-        if len(members) == 2:
+        if len(members) == 2 or (
+            max_devices == 3 and len(members) == 3 and graph.subgraph(component).number_of_edges() == 3
+        ):
             groups.append(members)
             status.update(dict.fromkeys(members, "paired"))
         else:
@@ -143,7 +146,7 @@ def _group(devices, rows, name):
                 conflicts=sorted(conflicts, key=lambda c: c["devices"]))
 
 
-def combine(first, second):
+def _read_inputs(first, second):
     for source in (first, second):
         if "device_mapping" not in source or "methods" not in source:
             raise ValueError("fusion requires current graph exports; rerun infer (K=2) and infer-csi with one --window-map")
@@ -170,6 +173,10 @@ def combine(first, second):
         tables[s], inputs[s] = _read_signal(sources[s], devices)
     if set(inputs["rssi"]["packet_counts"][devices[0]]) != set(inputs["csi"]["packet_counts"][devices[0]]):
         raise ValueError("graph exports count different windows")
+    return context, devices, tables, inputs, sources
+
+
+def _combine_pairs(devices, tables):
     rows = []
     for pair in combinations(devices, 2):
         rssi, csi = (tables[s][pair]["decision"] for s in SIGNALS)
@@ -177,6 +184,17 @@ def combine(first, second):
         both, either = sorted((rssi, csi), key=DECISIONS.index)
         rows.append({"devices": list(pair), "rssi": rssi, "csi": csi, "and": both, "or": either,
                      "evidence": {s: tables[s][pair] for s in SIGNALS}})
+    return rows
+
+
+def _decision_counts(rows):
+    agreements = Counter((row["rssi"], row["csi"]) for row in rows)
+    return {a: {b: agreements[a, b] for b in DECISIONS} for a in DECISIONS}
+
+
+def combine(first, second):
+    context, devices, tables, inputs, sources = _read_inputs(first, second)
+    rows = _combine_pairs(devices, tables)
     methods = {rule: _group(devices, rows, rule) for rule in RULES}
     for s in SIGNALS:
         # The single-signal baseline uses the source's actual groups and device statuses.
@@ -186,6 +204,4 @@ def combine(first, second):
                        for d, v in status.items() if v in ("ambiguous", f"insufficient_{s}")}
         methods[s] = dict(groups=sorted(sorted(g) for g in source["groups"]), status=status,
                           abstentions=abstentions, conflicts=[])
-    agreements = Counter((row["rssi"], row["csi"]) for row in rows)
-    return dict(**context, inputs=inputs, pairs=rows, methods=methods,
-                decision_counts={a: {b: agreements[a, b] for b in DECISIONS} for a in DECISIONS})
+    return dict(**context, inputs=inputs, pairs=rows, methods=methods, decision_counts=_decision_counts(rows))

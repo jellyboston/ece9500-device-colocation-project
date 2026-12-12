@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from run_csi import ROOT, analyze
+from run_csi import FUSION_OUTPUTS, INFERENCE_MODES, ROOT, analyze
 
 
 def trial_directory(path):
@@ -65,7 +65,8 @@ def canonical_capture(trial):
 
 
 def write_summary(trial, output, mode):
-    lines = [f"# {trial.name} — {mode.upper()} inference", "", f"Capture: `{trial}`"]
+    heading = "Experimental three-device fusion" if mode == "fusion-three" else f"{mode.upper()} inference"
+    lines = [f"# {trial.name} — {heading}", "", f"Capture: `{trial}`"]
     if (output / "truth.jsonl").is_file():
         lines.extend(["", "[Recorded ground truth](truth.jsonl)"])
     for epoch in sorted(output.glob("epoch_*"), key=lambda p: int(p.name.split("_")[1])):
@@ -74,10 +75,15 @@ def write_summary(trial, output, mode):
         if skipped.is_file():
             lines.append(f"[Skipped]({epoch.name}/SKIPPED.txt): {skipped.read_text().strip()}")
             continue
-        decision = epoch / ("fusion.json" if mode == "fusion" else f"{mode}/groups.json")
+        decision = epoch / FUSION_OUTPUTS.get(mode, f"{mode}/groups.json")
         data = json.loads(decision.read_text())
         if mode == "fusion":
             methods = [(rule.upper(), data["methods"][rule]) for rule in ("and", "or")]
+        elif mode == "fusion-three":
+            methods = [(label, data["methods"][key]) for key, label in (
+                ("rssi", "RSSI three-device comparison"), ("csi", "CSI three-device comparison"),
+                ("and", "AND"), ("or", "OR"),
+            )]
         elif mode == "csi":
             methods = [("CSI (RWwR)", data["methods"]["rwr"])]
         else:
@@ -103,7 +109,7 @@ def write_summary(trial, output, mode):
                 lines.append(f"Evaluation skipped: {metrics['reason']}.")
             else:
                 lines.append(f"[Evaluation]({epoch.name}/evaluation.json)")
-        elif mode != "fusion":
+        elif mode not in FUSION_OUTPUTS:
             lines.append("Evaluation unavailable: no ground truth supplied.")
     summary = output / "summary.md"
     summary.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -113,7 +119,7 @@ def write_summary(trial, output, mode):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path", type=Path, help="Trial folder, raw_RX1.log, or canonical folder")
-    parser.add_argument("--mode", required=True, choices=("rssi", "csi", "fusion"))
+    parser.add_argument("--mode", required=True, choices=INFERENCE_MODES)
     parser.add_argument("--out", type=Path, metavar="DIR",
                         help="Write results under DIR/<trial-name>/ (default: <trial>/results)")
     args = parser.parse_args(argv)

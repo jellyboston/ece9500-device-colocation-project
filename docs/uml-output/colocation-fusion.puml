@@ -1,0 +1,36 @@
+@startuml
+!include ../uml/ece9500-theme.iuml
+
+<style>
+title {
+  HorizontalAlignment center
+}
+</style>
+
+' Continuation of the RSSI and CSI activity diagrams.
+' Hypothetical decisions follow implementation/colocation/fusion.py.
+title ECE 9500 - Report 2\nRSSI and CSI Colocation Fusion
+
+start
+
+partition ECE_BLUE "01  INPUTS FROM RSSI AND CSI" {
+  :<b>Read the pair decisions exported by both methods</b>\nUse predictions from the same recording and stop map;
+  :<b>Example with five devices on one recorded walk</b>\n\n|= Device pair |= RSSI supports? |= CSI supports? |\n| A–B | Yes | No |\n| A–C | No | Yes |\n| D–E | Yes | Yes |\n\nBoth methods say No for every other pair;
+}
+
+partition ECE_LAVENDER "02  COMPARE THE FUSION RULES" {
+  split
+    :<b>AND requires support from both methods</b>\nD–E is the only candidate pair;
+    :<b>Finalize D–E</b>\nA, B, and C each remain unmatched;
+  split again
+    :<b>OR requires support from either method</b>\nA–B, A–C, and D–E are candidate pairs;
+    :<b>Finalize D–E and flag the conflict</b>\nA–B and A–C would give A two partners.\nGroups are limited to two devices.\nIf candidate pairs link three or more devices,\nmark all of them ambiguous and withhold\nevery pair in that connected set;
+  end split
+}
+
+partition ECE_CREAM "03  REPORT RESULTS" {
+  :<b>Export both sets of predictions</b>\n<b>AND groups</b>  [A], [B], [C], [D, E]\n<b>OR groups</b>  [D, E]\n<b>OR ambiguous</b>  A, B, C (both pairs withheld);
+}
+
+stop
+@enduml

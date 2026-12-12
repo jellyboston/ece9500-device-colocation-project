@@ -1,0 +1,27 @@
+@startuml
+!include ../uml/ece9500-theme.iuml
+
+skinparam TitleFontSize 23
+skinparam legendFontSize 17
+skinparam legendBorderColor #CBD5E1
+skinparam legendFontColor #334155
+skinparam CaptionFontSize 14
+skinparam CaptionFontColor #334155
+
+title RSSI pairwise F1 across Trials
+
+' Source: final-evaluation/results-analysis/trial-results.csv
+' Cohort: dec7_people. Shipped settings: rssi_pearson_k2 and rssi_rwr_k3.
+' Compute each mean from the four unrounded per-trial F1 values.
+legend center
+|<ECE_BLUE> **Recording** |<ECE_BLUE> **Stops** |<ECE_BLUE> **Pearson correlation** |<ECE_BLUE> **Graph walking (RWwR)** |
+| 20:41 · Square route | 11 | 0.33 | 0.33 |
+| 20:56 · Square route | 11 | 0.00 | 0.33 |
+| 21:08 · Square route | 11 | 0.67 | 0.33 |
+| 21:15 · Ten-stop route | 10 | 0.40 | 0.25 |
+|<ECE_CREAM> **Mean across trials** |<ECE_CREAM>  |<ECE_CREAM> **0.35** |<ECE_CREAM> **0.31** |
+endlegend
+
+caption Each trial contributes equally to the mean. Scores use final groups of personal devices.
+
+@enduml

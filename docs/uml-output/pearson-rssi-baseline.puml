@@ -1,0 +1,70 @@
+@startuml
+!include ../uml/ece9500-theme.iuml
+!pragma layout smetana
+skinparam nodesep 24
+skinparam ranksep 32
+skinparam padding 8
+
+' Reference: docs/uml/pearson-scoring.puml.
+' Implementation: implementation/colocation/{features,baseline,pipeline,grouping}.py.
+title
+Pearson correlation for RSSI colocation
+<size:12>Worked example with illustrative RSSI measurements</size>
+end title
+
+rectangle Coverage ECE_WHITE [
+<b>When a Pearson score is defined</b>
+
+Both devices need enough shared stops
+(default 3) and varying RSSI across them.
+
+<b>−1 · Perfect negative correlation</b>
+As one device’s RSSI rises, the other’s falls
+in exact proportion.
+
+<b>+1 · Perfect positive correlation</b>
+Both devices’ RSSI rises and falls together
+in exact proportion.
+]
+
+rectangle Shared ECE_WHITE [
+<b>RSSI medians by receiver stop</b>
+
+|= RX1 stop |= Device A |= Device B |
+| 2 | −50 dBm | −60 dBm |
+| 4 | −55 dBm | −65 dBm |
+| 6 | −45 dBm | −55 dBm |
+| 8 | −52 dBm | — |
+
+Use medians that pass coverage checks.
+Align by (receiver ID, pose ID).
+Stop 8 is unpaired.
+]
+
+rectangle Pearson ECE_LAVENDER [
+<b>Center and compare shared readings</b>
+
+Subtract each device’s mean over the
+three shared stops.
+A centered  [0, −5, +5] dB
+B centered  [0, −5, +5] dB
+
+<b>r = (x′ · y′) / (‖x′‖ ‖y′‖) = +1.00</b>
+
+A constant offset cancels during centering.
+Store the same score in both directions.
+]
+
+rectangle Matching ECE_CREAM [
+<b>From scores to baseline_groups</b>
+
+Pair A and B if each is the other’s highest
+positive match among all eligible devices.
+
+Unmatched devices form singleton groups.
+]
+
+Coverage -[hidden]right- Shared
+Shared -right-> Pearson
+Pearson -right-> Matching
+@enduml

@@ -1,0 +1,7 @@
+{
+  "devices_file": "/Users/bosto/ece9500-device-colocation-project/wisniff/src/trials/dec2t4_square_20261202-234934/canonical/devices.jsonl",
+  "input_file": "/Users/bosto/ece9500-device-colocation-project/wisniff/src/trials/dec2t4_square_20261202-234934/canonical/observations.jsonl",
+  "recording_sha256": "6e7759f4b9fbfbe04b468567a31628d80c1da180bf044562b03d97e41c231e2a",
+  "window_map_sha256": "a856f6ce5a0ec017c4eb94054609d8460a6b41ed265c0caaa42f4f68621f6872",
+  "window_type": "pose"
+}

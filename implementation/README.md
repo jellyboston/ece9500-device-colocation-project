@@ -10,7 +10,7 @@ From the repository root, run a December capture with the project's existing ana
 ./run-rssi t2
 ```
 
-Use `./run-csi t2` for T2. You can also pass a recording folder such as `./run-csi t3dec1_20261201-092011`; use the folder when several captures share a test number. The command reads the canonical observations and stops, splits receiver-clock resets, runs inference, and evaluates when `truth.jsonl` is present. It prints the results directory under `report2_steering/experiments/<test>_<run-date>/`. For each epoch, open `csi/coverage.json` for packet counts and `csi/groups.json` for pair decisions.
+Use `./run-csi t2` for T2. You can also pass a recording folder such as `./run-csi t3dec1_20261201-092011`; use the folder when several captures share a test number. The command reads the canonical observations and stops, splits receiver-clock resets, runs inference, and evaluates when `truth.jsonl` is present. It prints the results directory under `docs/report2_steering/experiments/<test>_<run-date>/`. For each epoch, open `csi/coverage.json` for packet counts and `csi/groups.json` for pair decisions.
 
 For labeled captures, both runners copy the canonical `truth.jsonl` into the printed run directory, alongside the `epoch_*` folders. This file contains the recorded device-to-group assignments for the whole trial. Each epoch is scored against that copy. Captures without labels still produce predictions.
 
@@ -38,9 +38,11 @@ fi
 
 The window map records the input file hash and the assignment or exclusion for every original sample index. An RSSI run can consume the same file with `infer --window-map ...`. The native reader discovers a sibling `devices.jsonl` or `devices.json`. Use `--devices` to override it. For exploratory receiver-time windows, replace `--poses ...` with `--time-ms 1000`. A decreasing receiver timestamp requires splitting the recording into clock epochs. T2 contains two such decreases. For the older prefixed November CSV, use `convert-merged-csi --help` to produce native JSONL before assigning windows.
 
-Read `coverage.json` for RSSI and CSI packet counts by device and window. Read `features.json` for the median subcarrier shape, four continuous band medians, and four categories (0 = low, 1 = medium, 2 = high). `packet_means.json` keeps the original scales by sample index. The original input retains the packet magnitudes and timestamps. `groups.json` contains the RWwR and direct predictions, including abstentions, ties, scores, ranks, nominations and shared windows for every pair. `summary.json` records settings, exclusions and input provenance. Missing CSI counts toward RSSI coverage. Malformed CSI fields carry rejection reasons. A malformed packet identity, timestamp or invalid JSON stops ingestion with an error.
+Read `coverage.json` for RSSI and CSI packet counts by device and window. Read `features.json` for the median subcarrier shape, four continuous band medians, and four categories (0 = low, 1 = medium, 2 = high). `packet_means.json` keeps the original scales by sample index. The original input retains the packet magnitudes and timestamps. `groups.json` contains the RWwR and direct predictions, including abstentions, ties, scores, ranks, nominations and shared windows for every pair. `device_similarity_graph.png` draws the accepted CSI RWwR matches and labels devices with tied top scores or insufficient CSI. `summary.json` records settings, exclusions and input provenance. Missing CSI counts toward RSSI coverage. Malformed CSI fields carry rejection reasons. A malformed packet identity, timestamp or invalid JSON stops ingestion with an error.
 
-For a reproducible four-device run with independent truth, run `python -m pytest -q tests/test_csi_pipeline.py`. The integration test uses both the hand-calculated fixture and a seed-9500 trial with gain and noise. The December recordings supply usable CSI for the reference transmitter only. On T3 the pipeline produces twelve reference fingerprints and abstains on cross-device grouping. See the [CSI low-level design](../report2_steering/Report2_csi_lld.md).
+`csi_band_fingerprints.png` plots the four continuous band medians on a shared amplitude scale, with windows in receiver-clock order. A gap marks a device–window cell without enough valid CSI packets to form a fingerprint.
+
+For a reproducible four-device run with independent truth, run `python -m pytest -q tests/test_csi_pipeline.py`. The integration test uses both the hand-calculated fixture and a seed-9500 trial with gain and noise. The December recordings supply usable CSI for the reference transmitter only. On T3 the pipeline produces twelve reference fingerprints and abstains on cross-device grouping. See the [CSI low-level design](../docs/report2_steering/Report2_csi_lld.md).
 
 ## Report 2 fusion quick start
 
@@ -50,7 +52,7 @@ Run these commands from `implementation/` with the analysis environment active. 
 python run_report2_fusion_demo.py --seed 9500 --out outputs/fusion_demo
 ```
 
-In this control, A–B and C–D are true pairs. OR recovers C–D from RSSI and adds the false CSI pair E–F. Both rules accept the false pair G–H. The synthetic final pairwise F1 scores are RSSI 0.80, CSI 0.40, AND 0.50, and OR 0.67. The separate six-device hand example in the design is also an automated test. [Fusion low-level design](../report2_steering/Report2_fusion_lld.md)
+In this control, A–B and C–D are true pairs. OR recovers C–D from RSSI and adds the false CSI pair E–F. Both rules accept the false pair G–H. The synthetic final pairwise F1 scores are RSSI 0.80, CSI 0.40, AND 0.50, and OR 0.67. The separate six-device hand example in the design is also an automated test. [Fusion low-level design](../docs/report2_steering/Report2_fusion_lld.md)
 
 For a capture, run `prepare-windows` and `infer-csi` as in the CSI quick start. Use the same `capture`, `result`, and window map for RSSI. Fusion needs graph exports generated by the current commands and an RSSI group-size limit of two.
 
@@ -80,9 +82,15 @@ In each trial, `views.full` includes every expected pair. `views.common` scores 
 
 The T3 stop windows have CSI for ESP alone. CSI withholds all ten pair decisions. OR keeps LAP1–PH2 on RSSI evidence, and AND finalizes zero pairs. The supplied truth file labels four of the five manifest devices. Run the unlabeled command above to inspect T3 coverage and conflicts. Choosing between AND and OR still requires repeated labeled trials with CSI from multiple devices.
 
+### Experimental three-device fusion
+
+Run `./run-inference CAPTURE --mode fusion-three --out RESULTS` from the repository root. The mode uses the pair-only fusion run's signal settings and ranks up to two partners per device from the exported scores. A trio must have all three links. An open chain or a connected set of four or more devices is withheld as ambiguous.
+
+Open `summary.md` and `epoch_N/fusion_three.json` in the new run directory. To evaluate it, pass that JSON and the independent truth file to `evaluate-fusion` using the command above and a fresh metrics path. Score it separately from the pair-only outputs. The report includes exact trio counts alongside pairwise metrics. [Low-level design](../docs/final_steering/three-device-fusion-lld.md)
+
 ## Report 1 RSSI analysis
 
-This package implements the RSSI-only software deliverable in the [implementation spec](../report1_steering/ECE9500_Report1_Low_Level_Spec_v2.md). The [teammate guide](../Report1_README.md) describes the command flags and experiment settings. The original report environment uses Python **3.11**; Python **3.13** uses a separate NumPy pin for compatibility.
+This package implements the RSSI-only software deliverable in the [implementation spec](../docs/report1_steering/ECE9500_Report1_Low_Level_Spec_v2.md). The [teammate guide](../docs/Report1_README.md) describes the command flags and experiment settings. The original report environment uses Python **3.11**; Python **3.13** uses a separate NumPy pin for compatibility.
 
 ## Set up and run
 

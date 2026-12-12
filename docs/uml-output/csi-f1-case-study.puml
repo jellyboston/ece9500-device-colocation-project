@@ -1,0 +1,23 @@
+@startuml
+!include ../uml/ece9500-theme.iuml
+
+skinparam TitleFontSize 23
+skinparam legendFontSize 17
+skinparam legendBorderColor #CBD5E1
+skinparam legendFontColor #334155
+skinparam CaptionFontSize 14
+skinparam CaptionFontColor #334155
+
+title CSI pairwise F1 across case-study trials
+
+' Source: two Dec 6 personal-device replays and provisional labels from wisniff/src/devices_dec6.csv.
+legend center
+|<ECE_BLUE> **Recording** |<ECE_BLUE> **Stops** |<ECE_BLUE> **Direct comparison** |<ECE_BLUE> **Graph walking (RWwR)** |
+| Case-study run · 16:35 | 8 | 0.00 | 0.25 |
+| Case-study run · 16:40 | 8 | 0.00 | 0.00 |
+|<ECE_CREAM> **Mean across trials** |<ECE_CREAM>  |<ECE_CREAM> **0.00** |<ECE_CREAM> **0.13** |
+endlegend
+
+caption Provisional scores use the device sheet as ground truth for both runs.\nEach trial contributes equally to the mean. TX1 and TX2 were excluded before inference.
+
+@enduml

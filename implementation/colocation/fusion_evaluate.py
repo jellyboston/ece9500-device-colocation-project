@@ -50,6 +50,20 @@ def _edge_counts(edges, actual):
     return counts
 
 
+def _exact_trios(methods, labels):
+    truth_groups = {}
+    for row in labels or []:
+        truth_groups.setdefault(row["group_id"], []).append(row["device_id"])
+    true_trios = {tuple(sorted(group)) for group in truth_groups.values() if len(group) == 3}
+    results = {}
+    for method, result in methods.items():
+        predicted = {tuple(sorted(group)) for group in result["groups"] if len(group) == 3}
+        results[method] = dict(predicted=len(predicted),
+                               true=len(true_trios) if labels is not None else None,
+                               recovered=len(predicted & true_trios) if labels is not None else None)
+    return results
+
+
 def compare_trial(prediction, labels=None):
     trial, devices = prediction["trial_id"], sorted(prediction["device_mapping"])
     excluded = set(prediction.get("excluded_reference_transmitters", []))
@@ -94,8 +108,11 @@ def compare_trial(prediction, labels=None):
         if actual is not None:
             comparison["final_difference"] = difference(views[name]["or"]["final"], views[name]["and"]["final"])
         views[name]["or_minus_and"] = comparison
-    return dict(trial_id=trial, has_truth=actual is not None, views=views, device_abstentions=device_abstentions,
-                decision_counts=prediction["decision_counts"])
+    result = dict(trial_id=trial, has_truth=actual is not None, views=views, device_abstentions=device_abstentions,
+                  decision_counts=prediction["decision_counts"])
+    if "policy" in prediction:
+        result.update(policy=prediction["policy"], exact_trios=_exact_trios(prediction["methods"], measured_labels))
+    return result
 
 
 def compare_trials(predictions, truths):
@@ -110,7 +127,7 @@ def compare_trials(predictions, truths):
             profile = csi["profile"]
             protocols.append((prediction["window_type"], prediction["width_ms"],
                               prediction["inputs"]["rssi"]["settings"], csi["config"],
-                              profile["channel"], profile["layout"]))
+                              profile["channel"], profile["layout"], prediction.get("policy")))
     if truths.keys() - trials.keys():
         raise ValueError("truth supplied for a trial with no predictions")
     labeled = [t for t in trials.values() if t["has_truth"]]
@@ -145,6 +162,14 @@ def report_table(report):
     lines = [f"Evaluated {report['trial_count']} trial(s). {report['labeled_trials']} had full labels. "
              f"{report['labeled_trials_with_common_pairs']} labeled trial(s) had jointly assessed pairs."]
     for trial in report["trials"].values():
+        if "policy" in trial:
+            lines.extend(["", f"### {trial['trial_id']} exact trio recovery (experimental)", "",
+                          "| Method | Predicted trios | True trios | Exact matches |", "|---|---|---|---|"])
+            for method in METHODS:
+                row = trial["exact_trios"][method]
+                true = row["true"] if trial["has_truth"] else "N/A"
+                recovered = row["recovered"] if trial["has_truth"] else "N/A"
+                lines.append(f"| {method.upper()} | {row['predicted']} | {true} | {recovered} |")
         for name, view in trial["views"].items():
             lines.extend(["", f"### {trial['trial_id']} ({name})", ""])
             columns = ["Method", "Stage", "Predicted pairs", "Decided / expected"]
@@ -202,5 +227,6 @@ def run(args):
             raise ValueError(f"duplicate truth file for {trial}")
         truths[trial] = rows
     report = compare_trials((read_json(path) for path in args.predictions), truths)
-    write_json(args.out, report)
+    experimental = any("policy" in trial for trial in report["trials"].values())
+    write_json(args.out, report, exclusive=experimental)
     print(report_table(report))

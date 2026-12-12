@@ -1,0 +1,54 @@
+{
+  "baseline_groups": [
+    [
+      "LAP1"
+    ],
+    [
+      "PH1"
+    ],
+    [
+      "PH2",
+      "TB"
+    ]
+  ],
+  "excluded_reference_transmitters": [
+    "ESP"
+  ],
+  "groups": [
+    [
+      "LAP1",
+      "PH2"
+    ],
+    [
+      "PH1",
+      "TB"
+    ]
+  ],
+  "metadata": {
+    "candidate_clique_count": 3,
+    "candidate_lists": {
+      "LAP1": [
+        "PH1",
+        "PH2"
+      ],
+      "PH1": [
+        "TB",
+        "LAP1"
+      ],
+      "PH2": [
+        "LAP1",
+        "TB"
+      ],
+      "TB": [
+        "PH1",
+        "LAP1"
+      ]
+    },
+    "max_devices_per_group": 3,
+    "min_directional_similarity": 0.0,
+    "overlap_conflict_count": 1,
+    "overlap_policy": "descending_size_then_summed_bidirectional_score_then_lexicographic; greedy_disjoint",
+    "oversized_clique_count": 0
+  },
+  "trial_id": "dec2t4_square_20261202-234934"
+}

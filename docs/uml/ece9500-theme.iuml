@@ -1,0 +1,75 @@
+' ECE 9500 Publication Theme v2
+' Include inside @startuml / @enduml.
+' Canonical pastel palette: use these aliases for local fills.
+!define ECE_BLUE #ECF3FE
+!define ECE_GREEN #EFF9F3
+!define ECE_LAVENDER #F0EDFC
+!define ECE_CREAM #FDF5E8
+!define ECE_ROSE #FCE8E8
+!define ECE_TEAL #E4F4F5
+!define ECE_NEUTRAL #F1F5F9
+!define ECE_WHITE #FFFFFF
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam defaultFontColor #334155
+skinparam defaultTextAlignment left
+skinparam roundCorner 24
+skinparam ArrowColor #64748B
+skinparam ArrowThickness 1
+skinparam ArrowFontColor #334155
+skinparam ArrowFontSize 14
+skinparam TitleFontName Arial
+skinparam TitleFontSize 16
+skinparam TitleFontStyle bold
+skinparam TitleFontColor #111111
+skinparam conditionStyle inside
+skinparam conditionEndStyle diamond
+
+' Activity actions and decisions use white inside and outside partitions.
+skinparam activity {
+  BackgroundColor ECE_WHITE
+  BorderColor #CBD5E1
+  BorderThickness 1
+  FontColor #334155
+  FontSize 14
+  StartColor #2563EB
+  EndColor #334155
+  BarColor #64748B
+  DiamondBackgroundColor ECE_WHITE
+  DiamondBorderColor #CBD5E1
+  DiamondFontColor #334155
+  DiamondFontSize 14
+}
+
+skinparam partition {
+  BorderColor #CBD5E1
+  BorderThickness 1
+  FontColor #334155
+  FontSize 14
+  FontStyle plain
+  BackgroundColor #F1F5F9
+}
+
+skinparam legend {
+  BackgroundColor #FFFFFF
+  BorderColor #334155
+  FontColor #222222
+  FontSize 14
+}
+
+' Matching defaults for other UML diagram types.
+skinparam componentStyle rectangle
+skinparam componentBackgroundColor #FFFFFF
+skinparam componentBorderColor #CBD5E1
+skinparam rectangleBackgroundColor #FFFFFF
+skinparam rectangleBorderColor #CBD5E1
+skinparam classBackgroundColor #FFFFFF
+skinparam classBorderColor #CBD5E1
+skinparam packageBackgroundColor #F1F5F9
+skinparam packageBorderColor #CBD5E1
+skinparam participantBackgroundColor #FFFFFF
+skinparam participantBorderColor #CBD5E1
+skinparam sequenceLifeLineBorderColor #CBD5E1

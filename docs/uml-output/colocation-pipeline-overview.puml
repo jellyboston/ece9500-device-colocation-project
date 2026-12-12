@@ -1,0 +1,38 @@
+@startuml
+!include ../uml/ece9500-theme.iuml
+
+<style>
+title {
+  HorizontalAlignment center
+}
+</style>
+
+' The split shows shared data feeding two analyses in fusion mode.
+' The runner executes RSSI, then CSI, then fusion.
+title ECE 9500\nDevice Colocation Pipeline Overview
+
+start
+
+partition ECE_BLUE "01  CAPTURE" {
+  :<b>Record one receiver walk</b>\nLog when Wi-Fi transmissions (packets) arrive\nand when the receiver starts and ends each stop;
+}
+
+partition ECE_GREEN "02  SHARED PREPARATION" {
+  :<b>Prepare the recording and build one stop map</b>\nA stop map lists when each stationary stop began\nand ended, and which packets arrived during it;
+}
+
+partition ECE_LAVENDER "03  DEVICE MATCHING AND FUSION" {
+  split
+    :<b>RSSI inference</b>\nReceived Signal Strength Indicator\nCompare signal strength across stops\nto predict which devices belong together;
+  split again
+    :<b>CSI inference</b>\nChannel State Information\nCompare signal patterns across Wi-Fi\nfrequencies at shared stops to predict pairs;
+  end split
+  :<b>Combine the two sets of pair decisions (fusion)</b>\nAND requires support from both methods\nOR requires support from either method;
+}
+
+partition ECE_CREAM "04  RESULTS" {
+  :<b>Report predicted groups</b>\nShow which devices appear to be together\nand flag conflicting or unresolved matches;
+}
+
+stop
+@enduml

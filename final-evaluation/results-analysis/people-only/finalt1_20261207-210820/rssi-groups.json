@@ -1,0 +1,73 @@
+{
+  "baseline_groups": [
+    [
+      "DM_IPD"
+    ],
+    [
+      "JAKE_IPD",
+      "JAKE_PH"
+    ],
+    [
+      "JAKE_LAP"
+    ],
+    [
+      "WILL_LAP",
+      "WILL_PH"
+    ]
+  ],
+  "excluded_reference_transmitters": [
+    "TX1",
+    "TX2"
+  ],
+  "groups": [
+    [
+      "DM_IPD"
+    ],
+    [
+      "JAKE_IPD",
+      "JAKE_LAP"
+    ],
+    [
+      "JAKE_PH",
+      "WILL_LAP"
+    ],
+    [
+      "WILL_PH"
+    ]
+  ],
+  "metadata": {
+    "candidate_clique_count": 5,
+    "candidate_lists": {
+      "DM_IPD": [
+        "WILL_LAP",
+        "JAKE_LAP"
+      ],
+      "JAKE_IPD": [
+        "JAKE_LAP",
+        "JAKE_PH"
+      ],
+      "JAKE_LAP": [
+        "JAKE_IPD",
+        "WILL_LAP"
+      ],
+      "JAKE_PH": [
+        "WILL_LAP",
+        "JAKE_IPD"
+      ],
+      "WILL_LAP": [
+        "JAKE_PH",
+        "DM_IPD"
+      ],
+      "WILL_PH": [
+        "JAKE_LAP",
+        "DM_IPD"
+      ]
+    },
+    "max_devices_per_group": 3,
+    "min_directional_similarity": 0.0,
+    "overlap_conflict_count": 2,
+    "overlap_policy": "descending_size_then_summed_bidirectional_score_then_lexicographic; greedy_disjoint",
+    "oversized_clique_count": 0
+  },
+  "trial_id": "finalt1_20261207-210820"
+}

@@ -28,13 +28,13 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from analysis.colocation.ingest import parse_csi_record
-from analysis.colocation.ingest import _integer, _rssi, _channel, _magnitudes, _identifier
-from analysis.colocation.models import PHASES
+from implementation.colocation.ingest import parse_csi_record
+from implementation.colocation.ingest import _integer, _rssi, _channel, _magnitudes, _identifier
+from implementation.colocation.models import PHASES
 
 PROTOCOL_VERSION = "csi-legacy-v1"
 LABELED_PROTOCOL = "rssi-labeled-v1"
-DEFAULT_OUTPUT = REPO_ROOT / "analysis" / "data" / "raw"
+DEFAULT_OUTPUT = REPO_ROOT / "implementation" / "data" / "raw"
 
 
 def utc_now() -> str:

@@ -1,0 +1,27 @@
+@startuml
+!include ../uml/ece9500-theme.iuml
+
+skinparam TitleFontSize 23
+skinparam legendFontSize 17
+skinparam legendBorderColor #CBD5E1
+skinparam legendFontColor #334155
+skinparam CaptionFontSize 14
+skinparam CaptionFontColor #334155
+
+title Overall colocation performance across trials
+
+' Source: final-evaluation/results-analysis/trial-results.csv, cohort dec7_people.
+legend center
+|<ECE_BLUE> **Method** |<ECE_BLUE> **Correct / reported pairs** |<ECE_BLUE> **Precision** |<ECE_BLUE> **Recall** |<ECE_BLUE> **Pooled F1** |
+|<ECE_CREAM> **RSSI Pearson (K=3)*** |<ECE_CREAM> **5 / 8** |<ECE_CREAM> **63%** |<ECE_CREAM> **31%** |<ECE_CREAM> **0.42** |
+| RSSI Pearson (K=2) | 4 / 6 | 67% | 25% | 0.36 |
+| RSSI graph walking (K=3) | 4 / 10 | 40% | 25% | 0.31 |
+| CSI direct comparison | 2 / 5 | 40% | 13% | 0.19 |
+| CSI graph walking | 2 / 7 | 29% | 13% | 0.17 |
+| Three-device fusion AND | 2 / 4 | 50% | 13% | 0.20 |
+| Three-device fusion OR | 0 / 1 | 0% | 0% | 0.00 |
+endlegend
+
+caption Four trials · 16 true pair occurrences · K is the maximum group size.\nPearson (K=3)* was evaluated in a configuration replay on the same trials.
+
+@enduml

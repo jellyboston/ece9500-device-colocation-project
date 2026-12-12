@@ -18,10 +18,12 @@ def _json_default(value):
     raise TypeError(f"cannot serialize {type(value).__name__}")
 
 
-def write_json(path: str | Path, value) -> None:
+def write_json(path: str | Path, value, *, exclusive=False) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, default=_json_default, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    payload = json.dumps(value, default=_json_default, indent=2, sort_keys=True, allow_nan=False) + "\n"
+    with path.open("x" if exclusive else "w", encoding="utf-8") as stream:
+        stream.write(payload)
 
 
 def write_observations(path: str | Path, observations: list[Observation]) -> None:

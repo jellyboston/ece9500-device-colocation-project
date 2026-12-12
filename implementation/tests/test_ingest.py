@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_supplied_wisniff_scan_preserves_counts_without_fabricating_metadata():
-    rows = load_wisniff(ROOT / "wisniff/data/wisniff_data.json")
+    rows = load_wisniff(ROOT / "wisniff/data/11-9/wisniff_data.json")
     assert len(rows) == 40
     assert len({row.device_id for row in rows}) == 18
     assert [row.sample_index for row in rows] == list(range(40))
