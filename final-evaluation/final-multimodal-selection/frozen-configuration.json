@@ -1,0 +1,56 @@
+{
+  "decision": "fixed_multimodal_candidate_with_frozen_pearson_fallback",
+  "elapsed_seconds": 71.80804087499928,
+  "frozen_configuration": {
+    "direct": {
+      "threshold": 0.48121016073721196,
+      "transform": "identity",
+      "weights": {
+        "csi_amplitude": 2.0,
+        "csi_iqr": 1.0,
+        "rssi": 1.0
+      }
+    },
+    "frozen_pearson_threshold": 0.6,
+    "full_rwr": {
+      "cross_layer_probability": 0.1,
+      "restart_probability": 0.1,
+      "threshold": 0.15348393977464725,
+      "top_k": "all",
+      "transform": "power_2"
+    },
+    "reduced_rwr": {
+      "cross_layer_probability": 0.1,
+      "layers": [
+        "rssi",
+        "csi_amplitude",
+        "csi_iqr"
+      ],
+      "representation": "pool13_median_packet__robust_log",
+      "restart_probability": 0.2,
+      "threshold": 0.1213642997533961,
+      "top_k": "all",
+      "transform": "above_chance"
+    }
+  },
+  "protocol": {
+    "cohort": "four repeatedly-used December 7 recordings",
+    "tx": "TX1/TX2 excluded before all processing",
+    "validation": "per-candidate leave-one-recording-out threshold fitting; no Dec. 11 input"
+  },
+  "selected": {
+    "f1": 0.8125,
+    "f1_sd": 0.213437474581095,
+    "fn": 3,
+    "fp": 3,
+    "layers": "all",
+    "mean_trial_f1": 0.8166666666666667,
+    "median_fold_threshold": 0.1213642997533961,
+    "method": "heterogeneous_rwr",
+    "precision": 0.8125,
+    "recall": 0.8125,
+    "representation": "pool13_median_packet__robust_log",
+    "tp": 13
+  },
+  "selection_rule": "all three layers; >=0.05 pooled-F1 improvement over frozen Pearson; stability guard"
+}

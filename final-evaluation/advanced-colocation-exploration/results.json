@@ -1,0 +1,1277 @@
+{
+  "protocol": "nested LORO; small predeclared grid; exploratory repeated development",
+  "methods": {
+    "frozen_complete": {
+      "finalt1_square_20261207-204133": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "JAKE_IPD",
+            "WILL_LAP"
+          ],
+          [
+            "JAKE_LAP",
+            "JAKE_PH"
+          ],
+          [
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.5,
+          "pairwise_recall": 0.25,
+          "pairwise_f1": 0.3333333333333333,
+          "count_absolute_error": 1,
+          "predicted_group_count": 3,
+          "true_group_count": 2,
+          "device_count": 5,
+          "true_positive_pairs": 1,
+          "false_positive_pairs": 1,
+          "false_negative_pairs": 3,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_20261207-205637": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "JAKE_IPD",
+            "JAKE_PH"
+          ],
+          [
+            "JAKE_LAP",
+            "WILL_LAP"
+          ],
+          [
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.5,
+          "pairwise_recall": 0.25,
+          "pairwise_f1": 0.3333333333333333,
+          "count_absolute_error": 1,
+          "predicted_group_count": 3,
+          "true_group_count": 2,
+          "device_count": 5,
+          "true_positive_pairs": 1,
+          "false_positive_pairs": 1,
+          "false_negative_pairs": 3,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_20261207-210820": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "DM_IPD",
+            "WILL_LAP",
+            "WILL_PH"
+          ],
+          [
+            "JAKE_IPD",
+            "JAKE_LAP",
+            "JAKE_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.6666666666666666,
+          "pairwise_recall": 1.0,
+          "pairwise_f1": 0.8,
+          "count_absolute_error": 1,
+          "predicted_group_count": 2,
+          "true_group_count": 3,
+          "device_count": 6,
+          "true_positive_pairs": 4,
+          "false_positive_pairs": 2,
+          "false_negative_pairs": 0,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_10pose_20261207-211539": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "DM_IPD"
+          ],
+          [
+            "JAKE_IPD",
+            "JAKE_LAP",
+            "JAKE_PH",
+            "WILL_LAP"
+          ],
+          [
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.5,
+          "pairwise_recall": 0.75,
+          "pairwise_f1": 0.6,
+          "count_absolute_error": 0,
+          "predicted_group_count": 3,
+          "true_group_count": 3,
+          "device_count": 6,
+          "true_positive_pairs": 3,
+          "false_positive_pairs": 3,
+          "false_negative_pairs": 1,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      }
+    },
+    "threshold_components": {
+      "finalt1_square_20261207-204133": {
+        "cut": 0.65,
+        "groups": [
+          [
+            "JAKE_IPD"
+          ],
+          [
+            "JAKE_LAP",
+            "JAKE_PH"
+          ],
+          [
+            "WILL_LAP"
+          ],
+          [
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 1.0,
+          "pairwise_recall": 0.25,
+          "pairwise_f1": 0.4,
+          "count_absolute_error": 2,
+          "predicted_group_count": 4,
+          "true_group_count": 2,
+          "device_count": 5,
+          "true_positive_pairs": 1,
+          "false_positive_pairs": 0,
+          "false_negative_pairs": 3,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_20261207-205637": {
+        "cut": 0.7,
+        "groups": [
+          [
+            "JAKE_IPD"
+          ],
+          [
+            "JAKE_LAP",
+            "WILL_LAP"
+          ],
+          [
+            "JAKE_PH"
+          ],
+          [
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.0,
+          "pairwise_recall": 0.0,
+          "pairwise_f1": 0.0,
+          "count_absolute_error": 2,
+          "predicted_group_count": 4,
+          "true_group_count": 2,
+          "device_count": 5,
+          "true_positive_pairs": 0,
+          "false_positive_pairs": 1,
+          "false_negative_pairs": 4,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_20261207-210820": {
+        "cut": 0.65,
+        "groups": [
+          [
+            "DM_IPD",
+            "JAKE_IPD",
+            "JAKE_LAP",
+            "JAKE_PH",
+            "WILL_LAP",
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.26666666666666666,
+          "pairwise_recall": 1.0,
+          "pairwise_f1": 0.4210526315789474,
+          "count_absolute_error": 2,
+          "predicted_group_count": 1,
+          "true_group_count": 3,
+          "device_count": 6,
+          "true_positive_pairs": 4,
+          "false_positive_pairs": 11,
+          "false_negative_pairs": 0,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_10pose_20261207-211539": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "DM_IPD",
+            "JAKE_IPD",
+            "JAKE_LAP",
+            "JAKE_PH",
+            "WILL_LAP"
+          ],
+          [
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.3,
+          "pairwise_recall": 0.75,
+          "pairwise_f1": 0.4285714285714285,
+          "count_absolute_error": 1,
+          "predicted_group_count": 2,
+          "true_group_count": 3,
+          "device_count": 6,
+          "true_positive_pairs": 3,
+          "false_positive_pairs": 7,
+          "false_negative_pairs": 1,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      }
+    },
+    "global_partition": {
+      "finalt1_square_20261207-204133": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "JAKE_IPD",
+            "WILL_LAP"
+          ],
+          [
+            "JAKE_LAP",
+            "JAKE_PH"
+          ],
+          [
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.5,
+          "pairwise_recall": 0.25,
+          "pairwise_f1": 0.3333333333333333,
+          "count_absolute_error": 1,
+          "predicted_group_count": 3,
+          "true_group_count": 2,
+          "device_count": 5,
+          "true_positive_pairs": 1,
+          "false_positive_pairs": 1,
+          "false_negative_pairs": 3,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_20261207-205637": {
+        "cut": 0.65,
+        "groups": [
+          [
+            "JAKE_IPD"
+          ],
+          [
+            "JAKE_LAP",
+            "JAKE_PH",
+            "WILL_LAP"
+          ],
+          [
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.3333333333333333,
+          "pairwise_recall": 0.25,
+          "pairwise_f1": 0.28571428571428575,
+          "count_absolute_error": 1,
+          "predicted_group_count": 3,
+          "true_group_count": 2,
+          "device_count": 5,
+          "true_positive_pairs": 1,
+          "false_positive_pairs": 2,
+          "false_negative_pairs": 3,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_20261207-210820": {
+        "cut": 0.65,
+        "groups": [
+          [
+            "DM_IPD",
+            "WILL_LAP",
+            "WILL_PH"
+          ],
+          [
+            "JAKE_IPD",
+            "JAKE_LAP",
+            "JAKE_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.6666666666666666,
+          "pairwise_recall": 1.0,
+          "pairwise_f1": 0.8,
+          "count_absolute_error": 1,
+          "predicted_group_count": 2,
+          "true_group_count": 3,
+          "device_count": 6,
+          "true_positive_pairs": 4,
+          "false_positive_pairs": 2,
+          "false_negative_pairs": 0,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_10pose_20261207-211539": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "DM_IPD"
+          ],
+          [
+            "JAKE_IPD",
+            "JAKE_LAP",
+            "JAKE_PH",
+            "WILL_LAP"
+          ],
+          [
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.5,
+          "pairwise_recall": 0.75,
+          "pairwise_f1": 0.6,
+          "count_absolute_error": 0,
+          "predicted_group_count": 3,
+          "true_group_count": 3,
+          "device_count": 6,
+          "true_positive_pairs": 3,
+          "false_positive_pairs": 3,
+          "false_negative_pairs": 1,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      }
+    },
+    "common_median_complete": {
+      "finalt1_square_20261207-204133": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "JAKE_IPD",
+            "WILL_LAP",
+            "WILL_PH"
+          ],
+          [
+            "JAKE_LAP",
+            "JAKE_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.5,
+          "pairwise_recall": 0.5,
+          "pairwise_f1": 0.5,
+          "count_absolute_error": 0,
+          "predicted_group_count": 2,
+          "true_group_count": 2,
+          "device_count": 5,
+          "true_positive_pairs": 2,
+          "false_positive_pairs": 2,
+          "false_negative_pairs": 2,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_20261207-205637": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "JAKE_IPD"
+          ],
+          [
+            "JAKE_LAP",
+            "WILL_LAP"
+          ],
+          [
+            "JAKE_PH",
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.0,
+          "pairwise_recall": 0.0,
+          "pairwise_f1": 0.0,
+          "count_absolute_error": 1,
+          "predicted_group_count": 3,
+          "true_group_count": 2,
+          "device_count": 5,
+          "true_positive_pairs": 0,
+          "false_positive_pairs": 2,
+          "false_negative_pairs": 4,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_20261207-210820": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "DM_IPD",
+            "WILL_LAP",
+            "WILL_PH"
+          ],
+          [
+            "JAKE_IPD",
+            "JAKE_LAP",
+            "JAKE_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.6666666666666666,
+          "pairwise_recall": 1.0,
+          "pairwise_f1": 0.8,
+          "count_absolute_error": 1,
+          "predicted_group_count": 2,
+          "true_group_count": 3,
+          "device_count": 6,
+          "true_positive_pairs": 4,
+          "false_positive_pairs": 2,
+          "false_negative_pairs": 0,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_10pose_20261207-211539": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "DM_IPD",
+            "JAKE_PH"
+          ],
+          [
+            "JAKE_IPD",
+            "JAKE_LAP"
+          ],
+          [
+            "WILL_LAP",
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.6666666666666666,
+          "pairwise_recall": 0.5,
+          "pairwise_f1": 0.5714285714285715,
+          "count_absolute_error": 0,
+          "predicted_group_count": 3,
+          "true_group_count": 3,
+          "device_count": 6,
+          "true_positive_pairs": 2,
+          "false_positive_pairs": 1,
+          "false_negative_pairs": 2,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      }
+    },
+    "common_mean_complete": {
+      "finalt1_square_20261207-204133": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "JAKE_IPD",
+            "WILL_LAP",
+            "WILL_PH"
+          ],
+          [
+            "JAKE_LAP",
+            "JAKE_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.5,
+          "pairwise_recall": 0.5,
+          "pairwise_f1": 0.5,
+          "count_absolute_error": 0,
+          "predicted_group_count": 2,
+          "true_group_count": 2,
+          "device_count": 5,
+          "true_positive_pairs": 2,
+          "false_positive_pairs": 2,
+          "false_negative_pairs": 2,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_20261207-205637": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "JAKE_IPD",
+            "JAKE_LAP",
+            "WILL_LAP"
+          ],
+          [
+            "JAKE_PH",
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.25,
+          "pairwise_recall": 0.25,
+          "pairwise_f1": 0.25,
+          "count_absolute_error": 0,
+          "predicted_group_count": 2,
+          "true_group_count": 2,
+          "device_count": 5,
+          "true_positive_pairs": 1,
+          "false_positive_pairs": 3,
+          "false_negative_pairs": 3,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_20261207-210820": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "DM_IPD",
+            "WILL_LAP",
+            "WILL_PH"
+          ],
+          [
+            "JAKE_IPD",
+            "JAKE_LAP",
+            "JAKE_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.6666666666666666,
+          "pairwise_recall": 1.0,
+          "pairwise_f1": 0.8,
+          "count_absolute_error": 1,
+          "predicted_group_count": 2,
+          "true_group_count": 3,
+          "device_count": 6,
+          "true_positive_pairs": 4,
+          "false_positive_pairs": 2,
+          "false_negative_pairs": 0,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_10pose_20261207-211539": {
+        "cut": 0.6,
+        "groups": [
+          [
+            "DM_IPD",
+            "JAKE_PH"
+          ],
+          [
+            "JAKE_IPD",
+            "JAKE_LAP"
+          ],
+          [
+            "WILL_LAP",
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.6666666666666666,
+          "pairwise_recall": 0.5,
+          "pairwise_f1": 0.5714285714285715,
+          "count_absolute_error": 0,
+          "predicted_group_count": 3,
+          "true_group_count": 3,
+          "device_count": 6,
+          "true_positive_pairs": 2,
+          "false_positive_pairs": 1,
+          "false_negative_pairs": 2,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      }
+    },
+    "weighted_complete": {
+      "finalt1_square_20261207-204133": {
+        "cut": 0.6,
+        "groups": [
+          [
+            "JAKE_IPD"
+          ],
+          [
+            "JAKE_LAP",
+            "JAKE_PH"
+          ],
+          [
+            "WILL_LAP"
+          ],
+          [
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 1.0,
+          "pairwise_recall": 0.25,
+          "pairwise_f1": 0.4,
+          "count_absolute_error": 2,
+          "predicted_group_count": 4,
+          "true_group_count": 2,
+          "device_count": 5,
+          "true_positive_pairs": 1,
+          "false_positive_pairs": 0,
+          "false_negative_pairs": 3,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_20261207-205637": {
+        "cut": 0.6,
+        "groups": [
+          [
+            "JAKE_IPD",
+            "JAKE_PH"
+          ],
+          [
+            "JAKE_LAP",
+            "WILL_LAP"
+          ],
+          [
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.5,
+          "pairwise_recall": 0.25,
+          "pairwise_f1": 0.3333333333333333,
+          "count_absolute_error": 1,
+          "predicted_group_count": 3,
+          "true_group_count": 2,
+          "device_count": 5,
+          "true_positive_pairs": 1,
+          "false_positive_pairs": 1,
+          "false_negative_pairs": 3,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_20261207-210820": {
+        "cut": 0.6,
+        "groups": [
+          [
+            "DM_IPD",
+            "WILL_LAP"
+          ],
+          [
+            "JAKE_IPD",
+            "JAKE_LAP",
+            "JAKE_PH"
+          ],
+          [
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.75,
+          "pairwise_recall": 0.75,
+          "pairwise_f1": 0.75,
+          "count_absolute_error": 0,
+          "predicted_group_count": 3,
+          "true_group_count": 3,
+          "device_count": 6,
+          "true_positive_pairs": 3,
+          "false_positive_pairs": 1,
+          "false_negative_pairs": 1,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_10pose_20261207-211539": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "DM_IPD"
+          ],
+          [
+            "JAKE_IPD",
+            "JAKE_LAP",
+            "JAKE_PH",
+            "WILL_LAP"
+          ],
+          [
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.5,
+          "pairwise_recall": 0.75,
+          "pairwise_f1": 0.6,
+          "count_absolute_error": 0,
+          "predicted_group_count": 3,
+          "true_group_count": 3,
+          "device_count": 6,
+          "true_positive_pairs": 3,
+          "false_positive_pairs": 3,
+          "false_negative_pairs": 1,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      }
+    },
+    "margin_global": {
+      "finalt1_square_20261207-204133": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "JAKE_IPD",
+            "WILL_LAP"
+          ],
+          [
+            "JAKE_LAP",
+            "JAKE_PH"
+          ],
+          [
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.5,
+          "pairwise_recall": 0.25,
+          "pairwise_f1": 0.3333333333333333,
+          "count_absolute_error": 1,
+          "predicted_group_count": 3,
+          "true_group_count": 2,
+          "device_count": 5,
+          "true_positive_pairs": 1,
+          "false_positive_pairs": 1,
+          "false_negative_pairs": 3,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_20261207-205637": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "JAKE_IPD",
+            "JAKE_PH"
+          ],
+          [
+            "JAKE_LAP",
+            "WILL_LAP"
+          ],
+          [
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.5,
+          "pairwise_recall": 0.25,
+          "pairwise_f1": 0.3333333333333333,
+          "count_absolute_error": 1,
+          "predicted_group_count": 3,
+          "true_group_count": 2,
+          "device_count": 5,
+          "true_positive_pairs": 1,
+          "false_positive_pairs": 1,
+          "false_negative_pairs": 3,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_20261207-210820": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "DM_IPD"
+          ],
+          [
+            "JAKE_IPD",
+            "JAKE_PH"
+          ],
+          [
+            "JAKE_LAP"
+          ],
+          [
+            "WILL_LAP",
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 1.0,
+          "pairwise_recall": 0.5,
+          "pairwise_f1": 0.6666666666666666,
+          "count_absolute_error": 1,
+          "predicted_group_count": 4,
+          "true_group_count": 3,
+          "device_count": 6,
+          "true_positive_pairs": 2,
+          "false_positive_pairs": 0,
+          "false_negative_pairs": 2,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_10pose_20261207-211539": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "DM_IPD"
+          ],
+          [
+            "JAKE_IPD",
+            "JAKE_LAP"
+          ],
+          [
+            "JAKE_PH"
+          ],
+          [
+            "WILL_LAP"
+          ],
+          [
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 1.0,
+          "pairwise_recall": 0.25,
+          "pairwise_f1": 0.4,
+          "count_absolute_error": 2,
+          "predicted_group_count": 5,
+          "true_group_count": 3,
+          "device_count": 6,
+          "true_positive_pairs": 1,
+          "false_positive_pairs": 0,
+          "false_negative_pairs": 3,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      }
+    },
+    "stability_global": {
+      "finalt1_square_20261207-204133": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "JAKE_IPD",
+            "WILL_LAP"
+          ],
+          [
+            "JAKE_LAP",
+            "JAKE_PH"
+          ],
+          [
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.5,
+          "pairwise_recall": 0.25,
+          "pairwise_f1": 0.3333333333333333,
+          "count_absolute_error": 1,
+          "predicted_group_count": 3,
+          "true_group_count": 2,
+          "device_count": 5,
+          "true_positive_pairs": 1,
+          "false_positive_pairs": 1,
+          "false_negative_pairs": 3,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_20261207-205637": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "JAKE_IPD"
+          ],
+          [
+            "JAKE_LAP",
+            "JAKE_PH",
+            "WILL_LAP"
+          ],
+          [
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.3333333333333333,
+          "pairwise_recall": 0.25,
+          "pairwise_f1": 0.28571428571428575,
+          "count_absolute_error": 1,
+          "predicted_group_count": 3,
+          "true_group_count": 2,
+          "device_count": 5,
+          "true_positive_pairs": 1,
+          "false_positive_pairs": 2,
+          "false_negative_pairs": 3,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_20261207-210820": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "DM_IPD",
+            "WILL_LAP",
+            "WILL_PH"
+          ],
+          [
+            "JAKE_IPD",
+            "JAKE_LAP",
+            "JAKE_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.6666666666666666,
+          "pairwise_recall": 1.0,
+          "pairwise_f1": 0.8,
+          "count_absolute_error": 1,
+          "predicted_group_count": 2,
+          "true_group_count": 3,
+          "device_count": 6,
+          "true_positive_pairs": 4,
+          "false_positive_pairs": 2,
+          "false_negative_pairs": 0,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_10pose_20261207-211539": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "DM_IPD"
+          ],
+          [
+            "JAKE_IPD",
+            "JAKE_LAP",
+            "JAKE_PH"
+          ],
+          [
+            "WILL_LAP"
+          ],
+          [
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 1.0,
+          "pairwise_recall": 0.75,
+          "pairwise_f1": 0.8571428571428571,
+          "count_absolute_error": 1,
+          "predicted_group_count": 4,
+          "true_group_count": 3,
+          "device_count": 6,
+          "true_positive_pairs": 3,
+          "false_positive_pairs": 0,
+          "false_negative_pairs": 1,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      }
+    },
+    "common_median_global": {
+      "finalt1_square_20261207-204133": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "JAKE_IPD",
+            "JAKE_LAP",
+            "JAKE_PH",
+            "WILL_LAP",
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.4,
+          "pairwise_recall": 1.0,
+          "pairwise_f1": 0.5714285714285715,
+          "count_absolute_error": 1,
+          "predicted_group_count": 1,
+          "true_group_count": 2,
+          "device_count": 5,
+          "true_positive_pairs": 4,
+          "false_positive_pairs": 6,
+          "false_negative_pairs": 0,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_20261207-205637": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "JAKE_IPD",
+            "JAKE_LAP",
+            "JAKE_PH",
+            "WILL_LAP",
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.4,
+          "pairwise_recall": 1.0,
+          "pairwise_f1": 0.5714285714285715,
+          "count_absolute_error": 1,
+          "predicted_group_count": 1,
+          "true_group_count": 2,
+          "device_count": 5,
+          "true_positive_pairs": 4,
+          "false_positive_pairs": 6,
+          "false_negative_pairs": 0,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_20261207-210820": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "DM_IPD",
+            "WILL_LAP",
+            "WILL_PH"
+          ],
+          [
+            "JAKE_IPD",
+            "JAKE_LAP",
+            "JAKE_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.6666666666666666,
+          "pairwise_recall": 1.0,
+          "pairwise_f1": 0.8,
+          "count_absolute_error": 1,
+          "predicted_group_count": 2,
+          "true_group_count": 3,
+          "device_count": 6,
+          "true_positive_pairs": 4,
+          "false_positive_pairs": 2,
+          "false_negative_pairs": 0,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "finalt1_10pose_20261207-211539": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "DM_IPD",
+            "JAKE_IPD",
+            "JAKE_LAP",
+            "JAKE_PH",
+            "WILL_LAP",
+            "WILL_PH"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.26666666666666666,
+          "pairwise_recall": 1.0,
+          "pairwise_f1": 0.4210526315789474,
+          "count_absolute_error": 2,
+          "predicted_group_count": 1,
+          "true_group_count": 3,
+          "device_count": 6,
+          "true_positive_pairs": 4,
+          "false_positive_pairs": 11,
+          "false_negative_pairs": 0,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      }
+    }
+  },
+  "summary": {
+    "frozen_complete": {
+      "tp": 9,
+      "fp": 7,
+      "fn": 7,
+      "precision": 0.5625,
+      "recall": 0.5625,
+      "f1": 0.5625
+    },
+    "threshold_components": {
+      "tp": 8,
+      "fp": 19,
+      "fn": 8,
+      "precision": 0.2962962962962963,
+      "recall": 0.5,
+      "f1": 0.37209302325581395
+    },
+    "global_partition": {
+      "tp": 9,
+      "fp": 8,
+      "fn": 7,
+      "precision": 0.5294117647058824,
+      "recall": 0.5625,
+      "f1": 0.5454545454545454
+    },
+    "common_median_complete": {
+      "tp": 8,
+      "fp": 7,
+      "fn": 8,
+      "precision": 0.5333333333333333,
+      "recall": 0.5,
+      "f1": 0.5161290322580645
+    },
+    "common_mean_complete": {
+      "tp": 9,
+      "fp": 8,
+      "fn": 7,
+      "precision": 0.5294117647058824,
+      "recall": 0.5625,
+      "f1": 0.5454545454545454
+    },
+    "weighted_complete": {
+      "tp": 8,
+      "fp": 5,
+      "fn": 8,
+      "precision": 0.6153846153846154,
+      "recall": 0.5,
+      "f1": 0.5517241379310345
+    },
+    "margin_global": {
+      "tp": 5,
+      "fp": 2,
+      "fn": 11,
+      "precision": 0.7142857142857143,
+      "recall": 0.3125,
+      "f1": 0.43478260869565216
+    },
+    "stability_global": {
+      "tp": 9,
+      "fp": 5,
+      "fn": 7,
+      "precision": 0.6428571428571429,
+      "recall": 0.5625,
+      "f1": 0.6
+    },
+    "common_median_global": {
+      "tp": 16,
+      "fp": 25,
+      "fn": 0,
+      "precision": 0.3902439024390244,
+      "recall": 1.0,
+      "f1": 0.5614035087719298
+    }
+  },
+  "dec2_3_global_partition": {
+    "results": {
+      "dec2t3_20261202-225136": {
+        "cut": 0.55,
+        "groups": [
+          [
+            "LAP1",
+            "TB"
+          ],
+          [
+            "PH1"
+          ],
+          [
+            "PH2"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 1.0,
+          "pairwise_recall": 0.3333333333333333,
+          "pairwise_f1": 0.5,
+          "count_absolute_error": 1,
+          "predicted_group_count": 3,
+          "true_group_count": 2,
+          "device_count": 4,
+          "true_positive_pairs": 1,
+          "false_positive_pairs": 0,
+          "false_negative_pairs": 2,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "dec2t3_3poses_20261202-231304": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "LAP1",
+            "PH2",
+            "TB"
+          ],
+          [
+            "PH1"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 1.0,
+          "pairwise_recall": 1.0,
+          "pairwise_f1": 1.0,
+          "count_absolute_error": 0,
+          "predicted_group_count": 2,
+          "true_group_count": 2,
+          "device_count": 4,
+          "true_positive_pairs": 3,
+          "false_positive_pairs": 0,
+          "false_negative_pairs": 0,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "dec2t3_6poses_20261202-230627": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "LAP1",
+            "PH1",
+            "PH2"
+          ],
+          [
+            "TB"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.3333333333333333,
+          "pairwise_recall": 0.3333333333333333,
+          "pairwise_f1": 0.3333333333333333,
+          "count_absolute_error": 0,
+          "predicted_group_count": 2,
+          "true_group_count": 2,
+          "device_count": 4,
+          "true_positive_pairs": 1,
+          "false_positive_pairs": 2,
+          "false_negative_pairs": 2,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "dec2t4_square_20261202-234934": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "LAP1",
+            "PH1",
+            "PH2",
+            "TB"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.5,
+          "pairwise_recall": 1.0,
+          "pairwise_f1": 0.6666666666666666,
+          "count_absolute_error": 1,
+          "predicted_group_count": 1,
+          "true_group_count": 2,
+          "device_count": 4,
+          "true_positive_pairs": 3,
+          "false_positive_pairs": 3,
+          "false_negative_pairs": 0,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      },
+      "dec2t5_square_20261203-000234": {
+        "cut": 0.5,
+        "groups": [
+          [
+            "LAP1",
+            "PH1",
+            "PH2",
+            "TB"
+          ]
+        ],
+        "metrics": {
+          "pairwise_precision": 0.5,
+          "pairwise_recall": 1.0,
+          "pairwise_f1": 0.6666666666666666,
+          "count_absolute_error": 1,
+          "predicted_group_count": 1,
+          "true_group_count": 2,
+          "device_count": 4,
+          "true_positive_pairs": 3,
+          "false_positive_pairs": 3,
+          "false_negative_pairs": 0,
+          "empty_pair_convention": "precision=1 only if both pair sets empty; recall=1 if truth pairs empty"
+        }
+      }
+    },
+    "pooled": {
+      "tp": 11,
+      "fp": 8,
+      "fn": 4,
+      "precision": 0.5789473684210527,
+      "recall": 0.7333333333333333,
+      "f1": 0.6470588235294118
+    }
+  }
+}

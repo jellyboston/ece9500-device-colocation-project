@@ -4,10 +4,11 @@ import argparse
 from collections import Counter
 import csv
 from dataclasses import replace
+from itertools import combinations
 from pathlib import Path
 import sys
 
-from . import csi_commands, fusion, fusion_evaluate, fusion_three, legacy_csi, windows
+from . import continuous, csi, csi_commands, fusion, fusion_evaluate, fusion_three, legacy_csi, windows
 from .capture import ingest_capture, load_pose_events, load_pose_manifest, parse_capture_samples
 from .config import load_config
 from .evaluate import score_groups
@@ -76,6 +77,18 @@ def _parser() -> argparse.ArgumentParser:
     capture.add_argument("--config", required=True, type=Path)
     capture.add_argument("--out", required=True, type=Path)
     infer.add_argument("--window-map", type=Path, help="Use shared receiver-clock assignments")
+    continuous_infer = actions.add_parser(
+        "infer-continuous",
+        help="Use continuous Pearson/Spearman RSSI, full-tone CSI, and complete-linkage grouping",
+    )
+    for key in ("input", "window-map", "config", "profile", "out"):
+        continuous_infer.add_argument("--" + key, type=Path, required=True)
+    continuous_infer.add_argument("--devices", type=Path)
+    continuous_evaluate = actions.add_parser(
+        "evaluate-continuous", help="Evaluate every continuous inference variant against independent truth"
+    )
+    for key in ("predictions", "truth", "out"):
+        continuous_evaluate.add_argument("--" + key, type=Path, required=True)
     csi_commands.add_commands(actions)
     for name, help_text in (
         ("fuse", "Combine two graph exports from a shared window map"),
@@ -222,6 +235,69 @@ def _evaluate(args) -> None:
     print(f"Pairwise F1={metrics['pairwise_f1']:.3f}; count absolute error={metrics['count_absolute_error']}.")
 
 
+def _infer_continuous(args) -> None:
+    config, profile = read_json(args.config), read_json(args.profile)
+    continuous.validate(config)
+    # The full-tone comparator has the same layout/channel constraint as the
+    # CSI pipeline; do not silently compare incompatible CSI recordings.
+    if profile.get("layout") != csi.LAYOUT or not profile.get("provenance"):
+        raise ValueError("declare the supported 52-tone CSI layout and its provenance")
+    channel = profile.get("channel")
+    if isinstance(channel, bool) or not isinstance(channel, int) or not 1 <= channel <= 14:
+        raise ValueError("continuous CSI profile channel must be an integer from 1 to 14")
+    errors = {}
+    raw = load_observations(args.input, csi_errors=errors)
+    if any(row.channel != channel for row in raw):
+        raise ValueError("recording channel differs from the declared profile")
+    rows, mapping = windows.mapped(raw, args.input, args.window_map)
+    manifest = windows.devices_for(args.input, args.devices)
+    if any(d.trial_id != mapping["trial_id"] for d in manifest) or len({d.device_id for d in manifest}) != len(manifest):
+        raise ValueError("duplicate device or incompatible trial in manifest")
+    excluded = reference_transmitter_ids(manifest)
+    devices = sorted(({d.device_id for d in manifest} | {row.device_id for row in raw}) - excluded)
+    rows = [row for row in rows if row.device_id not in excluded]
+    if not devices:
+        raise ValueError("no measured devices remain after excluding reference transmitters")
+    result = continuous.infer(rows, devices, mapping, config, errors)
+    if args.out.exists() and (not args.out.is_dir() or any(args.out.iterdir())):
+        raise ValueError("choose a new or empty continuous output directory")
+    args.out.mkdir(parents=True, exist_ok=True)
+    output = dict(
+        trial_id=mapping["trial_id"], receiver_id=mapping["receiver_id"], devices=devices,
+        methods=result["methods"], excluded_reference_transmitters=sorted(excluded),
+        window_map_sha256=windows.digest(args.window_map),
+    )
+    write_json(args.out / "groups.json", output)
+    write_json(args.out / "config_used.json", config)
+    write_json(args.out / "profile_used.json", profile)
+    write_json(args.out / "rssi_quality.json", result["quality"])
+    write_json(args.out / "csi_coverage.json", result["coverage"])
+    write_json(args.out / "provenance.json", dict(input=str(args.input), window_map=str(args.window_map),
+               recording_sha256=mapping["recording_sha256"], rejected_csi=errors))
+    with (args.out / "pair_scores.csv").open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["source_device_id", "target_device_id", "pearson", "spearman", "rssi_similarity", "csi_similarity", "fused_similarity"])
+        for a, b in combinations(devices, 2):
+            r, c, f = result["rssi_pairs"][a, b], result["csi_pairs"][a, b], result["fused_pairs"][a, b]
+            writer.writerow([a, b, r.get("pearson"), r.get("spearman"), r.get("mean_similarity"), c.get("similarity"), f.get("similarity")])
+    print("Continuous groups: " + "; ".join(f"{name}={method['groups']}" for name, method in result["methods"].items()))
+
+
+def _evaluate_continuous(args) -> None:
+    predictions, raw_truth = read_json(args.predictions), windows.records(args.truth)
+    truth = raw_truth.get("truth") if isinstance(raw_truth, dict) else raw_truth
+    if not isinstance(truth, list):
+        raise ValueError("truth must be a list of independent label records")
+    methods = predictions.get("methods")
+    if not isinstance(methods, dict):
+        raise ValueError("continuous predictions must contain methods")
+    output = {name: score_groups({"trial_id": predictions.get("trial_id"), "groups": method["groups"]}, truth)
+              for name, method in methods.items()}
+    write_json(args.out, {"trial_id": predictions.get("trial_id"), "methods": output})
+    for name, metrics in output.items():
+        print(f"{name}: F1={metrics['pairwise_f1']:.3f}")
+
+
 def _summarize_wisniff(args) -> None:
     observations = load_wisniff(args.input)
     if not observations:
@@ -272,7 +348,7 @@ def _ingest_capture(args) -> None:
 
 def main(argv=None) -> int:
     args = _parser().parse_args(argv)
-    commands = {"synthesize": _synthesize, "infer": _infer, "evaluate": _evaluate, "summarize-wisniff": _summarize_wisniff, "ingest-csi": _ingest_csi, "ingest-capture": _ingest_capture}
+    commands = {"synthesize": _synthesize, "infer": _infer, "evaluate": _evaluate, "infer-continuous": _infer_continuous, "evaluate-continuous": _evaluate_continuous, "summarize-wisniff": _summarize_wisniff, "ingest-csi": _ingest_csi, "ingest-capture": _ingest_capture}
     commands.update({"convert-merged-csi": legacy_csi.convert, "prepare-windows": windows.prepare, "infer-csi": csi_commands.run_inference,
                      "evaluate-csi": csi_commands.evaluate, "fuse": _fuse,
                      "fuse-three": _fuse, "evaluate-fusion": fusion_evaluate.run})

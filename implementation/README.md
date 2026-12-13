@@ -42,6 +42,23 @@ Read `coverage.json` for RSSI and CSI packet counts by device and window. Read `
 
 `csi_band_fingerprints.png` plots the four continuous band medians on a shared amplitude scale, with windows in receiver-clock order. A gap marks a device–window cell without enough valid CSI packets to form a fingerprint.
 
+### Continuous alternative (graph-free)
+
+`infer-continuous` is an optional, separate method; it does not change the historical RSSI, CSI, RWwR, Pearson, or fusion outputs. It retains median RSSI aggregation, per-device RSSI centering, receiver-clock windows, CSI packet validation, and reference-transmitter exclusion. It uses Pearson and Spearman on continuous shared RSSI traces, full normalized 52-tone CSI RMS similarity, a weighted score, and complete-linkage clustering. Every pair must pass the configured shared-window gate; below-threshold devices remain singletons.
+
+```sh
+python -m colocation.cli infer-continuous --input "$capture/observations.jsonl" \
+  --window-map "$result/windows.json" --devices "$capture/devices.jsonl" \
+  --config config/continuous.example.json --profile config/csi_profile.example.json \
+  --out "$result/continuous"
+python -m colocation.cli evaluate-continuous --predictions "$result/continuous/groups.json" \
+  --truth "$result/truth.jsonl" --out "$result/continuous-evaluation.json"
+```
+
+The command emits all ablations (`rssi_pearson`, `rssi_spearman`, `rssi_mean`, `csi_full`, and `fused`) with pair scores and final groups. Do not choose the threshold or weights on the trial being reported. The supplied [nested leave-one-recording-out experiment](../final-evaluation/continuous-algorithm-experiment/Report.md) shows the required selection protocol and the December 7 results.
+
+For the experimental December 7 follow-up, `config/continuous.rssi-pearson-loro.json` freezes the setting selected in every leave-one-out fold: RSSI-only Pearson, three shared usable stops, and similarity threshold 0.60. It is a candidate for an independent test, not a deployment default.
+
 For a reproducible four-device run with independent truth, run `python -m pytest -q tests/test_csi_pipeline.py`. The integration test uses both the hand-calculated fixture and a seed-9500 trial with gain and noise. The December recordings supply usable CSI for the reference transmitter only. On T3 the pipeline produces twelve reference fingerprints and abstains on cross-device grouping. See the [CSI low-level design](../docs/report2_steering/Report2_csi_lld.md).
 
 ## Report 2 fusion quick start

@@ -1,0 +1,734 @@
+{
+  "runs": [
+    {
+      "cohort": "development_dec2_3",
+      "recording": "dec2t3_20261202-225136",
+      "window": "pose",
+      "methods": {
+        "rwr": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 2,
+          "precision": 0.3333333333333333,
+          "recall": 0.3333333333333333,
+          "f1": 0.3333333333333333
+        },
+        "pearson": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5
+        },
+        "threshold_components": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5
+        },
+        "frozen_complete": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5
+        },
+        "stability_global": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5
+        },
+        "weighted_complete": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5
+        }
+      }
+    },
+    {
+      "cohort": "development_dec2_3",
+      "recording": "dec2t3_3poses_20261202-231304",
+      "window": "pose",
+      "methods": {
+        "rwr": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 2,
+          "precision": 0.5,
+          "recall": 0.3333333333333333,
+          "f1": 0.4
+        },
+        "pearson": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5
+        },
+        "threshold_components": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "frozen_complete": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5
+        },
+        "stability_global": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "weighted_complete": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5
+        }
+      }
+    },
+    {
+      "cohort": "development_dec2_3",
+      "recording": "dec2t3_6poses_20261202-230627",
+      "window": "pose",
+      "methods": {
+        "rwr": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 2,
+          "precision": 0.3333333333333333,
+          "recall": 0.3333333333333333,
+          "f1": 0.3333333333333333
+        },
+        "pearson": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "threshold_components": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "frozen_complete": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "stability_global": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "weighted_complete": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      }
+    },
+    {
+      "cohort": "development_dec2_3",
+      "recording": "dec2t4_square_20261202-234934",
+      "window": "pose",
+      "methods": {
+        "rwr": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 2,
+          "precision": 0.3333333333333333,
+          "recall": 0.3333333333333333,
+          "f1": 0.3333333333333333
+        },
+        "pearson": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5
+        },
+        "threshold_components": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 2,
+          "precision": 0.3333333333333333,
+          "recall": 0.3333333333333333,
+          "f1": 0.3333333333333333
+        },
+        "frozen_complete": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 2,
+          "precision": 0.3333333333333333,
+          "recall": 0.3333333333333333,
+          "f1": 0.3333333333333333
+        },
+        "stability_global": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5
+        },
+        "weighted_complete": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5
+        }
+      }
+    },
+    {
+      "cohort": "development_dec2_3",
+      "recording": "dec2t5_square_20261203-000234",
+      "window": "pose",
+      "methods": {
+        "rwr": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 2,
+          "precision": 0.3333333333333333,
+          "recall": 0.3333333333333333,
+          "f1": 0.3333333333333333
+        },
+        "pearson": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5
+        },
+        "threshold_components": {
+          "tp": 3,
+          "fp": 3,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666
+        },
+        "frozen_complete": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "stability_global": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5
+        },
+        "weighted_complete": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 3,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      }
+    },
+    {
+      "cohort": "heldout_dec11_verified",
+      "recording": "dec11_1ft_20261211-192128",
+      "window": "pose",
+      "methods": {
+        "rwr": {
+          "tp": 0,
+          "fp": 3,
+          "fn": 5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "pearson": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 4,
+          "precision": 0.5,
+          "recall": 0.2,
+          "f1": 0.28571428571428575
+        },
+        "threshold_components": {
+          "tp": 5,
+          "fp": 16,
+          "fn": 0,
+          "precision": 0.23809523809523808,
+          "recall": 1.0,
+          "f1": 0.3846153846153846
+        },
+        "frozen_complete": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 4,
+          "precision": 0.5,
+          "recall": 0.2,
+          "f1": 0.28571428571428575
+        },
+        "stability_global": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 4,
+          "precision": 0.5,
+          "recall": 0.2,
+          "f1": 0.28571428571428575
+        },
+        "weighted_complete": {
+          "tp": 2,
+          "fp": 3,
+          "fn": 3,
+          "precision": 0.4,
+          "recall": 0.4,
+          "f1": 0.4000000000000001
+        }
+      }
+    },
+    {
+      "cohort": "heldout_dec11_time_exploratory",
+      "recording": "dec11_3ft_20261211-190604",
+      "window": "time",
+      "methods": {
+        "rwr": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 4,
+          "precision": 0.3333333333333333,
+          "recall": 0.2,
+          "f1": 0.25
+        },
+        "pearson": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "threshold_components": {
+          "tp": 5,
+          "fp": 16,
+          "fn": 0,
+          "precision": 0.23809523809523808,
+          "recall": 1.0,
+          "f1": 0.3846153846153846
+        },
+        "frozen_complete": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 4,
+          "precision": 0.3333333333333333,
+          "recall": 0.2,
+          "f1": 0.25
+        },
+        "stability_global": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 4,
+          "precision": 1.0,
+          "recall": 0.2,
+          "f1": 0.33333333333333337
+        },
+        "weighted_complete": {
+          "tp": 1,
+          "fp": 4,
+          "fn": 4,
+          "precision": 0.2,
+          "recall": 0.2,
+          "f1": 0.20000000000000004
+        }
+      }
+    },
+    {
+      "cohort": "heldout_dec11_verified",
+      "recording": "dec11_4ft_20261211-191506",
+      "window": "pose",
+      "methods": {
+        "rwr": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.6,
+          "f1": 0.7499999999999999
+        },
+        "pearson": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 3,
+          "precision": 1.0,
+          "recall": 0.4,
+          "f1": 0.5714285714285715
+        },
+        "threshold_components": {
+          "tp": 5,
+          "fp": 16,
+          "fn": 0,
+          "precision": 0.23809523809523808,
+          "recall": 1.0,
+          "f1": 0.3846153846153846
+        },
+        "frozen_complete": {
+          "tp": 4,
+          "fp": 3,
+          "fn": 1,
+          "precision": 0.5714285714285714,
+          "recall": 0.8,
+          "f1": 0.6666666666666666
+        },
+        "stability_global": {
+          "tp": 4,
+          "fp": 3,
+          "fn": 1,
+          "precision": 0.5714285714285714,
+          "recall": 0.8,
+          "f1": 0.6666666666666666
+        },
+        "weighted_complete": {
+          "tp": 2,
+          "fp": 5,
+          "fn": 3,
+          "precision": 0.2857142857142857,
+          "recall": 0.4,
+          "f1": 0.3333333333333333
+        }
+      }
+    },
+    {
+      "cohort": "heldout_dec11_time_exploratory",
+      "recording": "dec11_7ft_real_20261211-185550",
+      "window": "time",
+      "methods": {
+        "rwr": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "pearson": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 3,
+          "precision": 0.6666666666666666,
+          "recall": 0.4,
+          "f1": 0.5
+        },
+        "threshold_components": {
+          "tp": 2,
+          "fp": 5,
+          "fn": 3,
+          "precision": 0.2857142857142857,
+          "recall": 0.4,
+          "f1": 0.3333333333333333
+        },
+        "frozen_complete": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 3,
+          "precision": 0.6666666666666666,
+          "recall": 0.4,
+          "f1": 0.5
+        },
+        "stability_global": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "weighted_complete": {
+          "tp": 2,
+          "fp": 5,
+          "fn": 3,
+          "precision": 0.2857142857142857,
+          "recall": 0.4,
+          "f1": 0.3333333333333333
+        }
+      }
+    },
+    {
+      "cohort": "heldout_dec11_verified",
+      "recording": "dec11_14ft_20261211-192759",
+      "window": "pose",
+      "methods": {
+        "rwr": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 4,
+          "precision": 0.5,
+          "recall": 0.2,
+          "f1": 0.28571428571428575
+        },
+        "pearson": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 4,
+          "precision": 0.5,
+          "recall": 0.2,
+          "f1": 0.28571428571428575
+        },
+        "threshold_components": {
+          "tp": 5,
+          "fp": 16,
+          "fn": 0,
+          "precision": 0.23809523809523808,
+          "recall": 1.0,
+          "f1": 0.3846153846153846
+        },
+        "frozen_complete": {
+          "tp": 4,
+          "fp": 2,
+          "fn": 1,
+          "precision": 0.6666666666666666,
+          "recall": 0.8,
+          "f1": 0.7272727272727272
+        },
+        "stability_global": {
+          "tp": 2,
+          "fp": 5,
+          "fn": 3,
+          "precision": 0.2857142857142857,
+          "recall": 0.4,
+          "f1": 0.3333333333333333
+        },
+        "weighted_complete": {
+          "tp": 2,
+          "fp": 5,
+          "fn": 3,
+          "precision": 0.2857142857142857,
+          "recall": 0.4,
+          "f1": 0.3333333333333333
+        }
+      }
+    }
+  ],
+  "cohort_summary": {
+    "development_dec2_3": {
+      "rwr": {
+        "tp": 5,
+        "fp": 9,
+        "fn": 10,
+        "precision": 0.35714285714285715,
+        "recall": 0.3333333333333333,
+        "f1": 0.3448275862068966
+      },
+      "pearson": {
+        "tp": 4,
+        "fp": 1,
+        "fn": 11,
+        "precision": 0.8,
+        "recall": 0.26666666666666666,
+        "f1": 0.4
+      },
+      "threshold_components": {
+        "tp": 8,
+        "fp": 6,
+        "fn": 7,
+        "precision": 0.5714285714285714,
+        "recall": 0.5333333333333333,
+        "f1": 0.5517241379310345
+      },
+      "frozen_complete": {
+        "tp": 6,
+        "fp": 3,
+        "fn": 9,
+        "precision": 0.6666666666666666,
+        "recall": 0.4,
+        "f1": 0.5
+      },
+      "stability_global": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 12,
+        "precision": 0.75,
+        "recall": 0.2,
+        "f1": 0.3157894736842105
+      },
+      "weighted_complete": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 12,
+        "precision": 0.6,
+        "recall": 0.2,
+        "f1": 0.3
+      }
+    },
+    "heldout_dec11_time_exploratory": {
+      "rwr": {
+        "tp": 1,
+        "fp": 4,
+        "fn": 9,
+        "precision": 0.2,
+        "recall": 0.1,
+        "f1": 0.13333333333333333
+      },
+      "pearson": {
+        "tp": 2,
+        "fp": 3,
+        "fn": 8,
+        "precision": 0.4,
+        "recall": 0.2,
+        "f1": 0.26666666666666666
+      },
+      "threshold_components": {
+        "tp": 7,
+        "fp": 21,
+        "fn": 3,
+        "precision": 0.25,
+        "recall": 0.7,
+        "f1": 0.3684210526315789
+      },
+      "frozen_complete": {
+        "tp": 3,
+        "fp": 3,
+        "fn": 7,
+        "precision": 0.5,
+        "recall": 0.3,
+        "f1": 0.375
+      },
+      "stability_global": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 9,
+        "precision": 1.0,
+        "recall": 0.1,
+        "f1": 0.18181818181818182
+      },
+      "weighted_complete": {
+        "tp": 3,
+        "fp": 9,
+        "fn": 7,
+        "precision": 0.25,
+        "recall": 0.3,
+        "f1": 0.2727272727272727
+      }
+    },
+    "heldout_dec11_verified": {
+      "rwr": {
+        "tp": 4,
+        "fp": 4,
+        "fn": 11,
+        "precision": 0.5,
+        "recall": 0.26666666666666666,
+        "f1": 0.34782608695652173
+      },
+      "pearson": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 11,
+        "precision": 0.6666666666666666,
+        "recall": 0.26666666666666666,
+        "f1": 0.38095238095238093
+      },
+      "threshold_components": {
+        "tp": 15,
+        "fp": 48,
+        "fn": 0,
+        "precision": 0.23809523809523808,
+        "recall": 1.0,
+        "f1": 0.38461538461538464
+      },
+      "frozen_complete": {
+        "tp": 9,
+        "fp": 6,
+        "fn": 6,
+        "precision": 0.6,
+        "recall": 0.6,
+        "f1": 0.6
+      },
+      "stability_global": {
+        "tp": 7,
+        "fp": 9,
+        "fn": 8,
+        "precision": 0.4375,
+        "recall": 0.4666666666666667,
+        "f1": 0.45161290322580644
+      },
+      "weighted_complete": {
+        "tp": 6,
+        "fp": 13,
+        "fn": 9,
+        "precision": 0.3157894736842105,
+        "recall": 0.4,
+        "f1": 0.35294117647058826
+      }
+    }
+  },
+  "excluded": [
+    {
+      "recording": "t2dec1_20261201-085348",
+      "reason": "unsupported operand type(s) for -: 'NoneType' and 'float'"
+    },
+    {
+      "recording": "t2nov30_20261201-012839",
+      "reason": "/Users/isabella/Code/ece9500-device-colocation-project/wisniff/src/trials/t2nov30_20261201-012839/canonical/observations.jsonl, line 20: Expecting property name enclosed in double quotes: line 2 column 1 (char 77)"
+    },
+    {
+      "recording": "t3dec1_20261201-092011",
+      "reason": "unsupported operand type(s) for -: 'NoneType' and 'float'"
+    }
+  ],
+  "inventory_exclusions": [
+    {
+      "recording": "dec6_*",
+      "reason": "RSSI placement truth not verified; device sheet is provisional"
+    },
+    {
+      "recording": "u_patrol04_dec11_longer_stops",
+      "reason": "no supplied placement truth"
+    },
+    {
+      "recording": "final_trials_dec8/rssi archives",
+      "reason": "reprocessings of raw Dec 7 or Dec 2\u20133 captures; not unique recordings"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+cohort,trial,method,actual_group_count,predicted_group_count,signed_error,absolute_error,count_range_low,count_range_high,clustering_metrics
+dec7_development,finalt1_square_20261207-204133,spectral_eigengap_count_only,2,1,-1,1,2,3,not_applicable_count_only
+dec7_development,finalt1_20261207-205637,spectral_eigengap_count_only,2,1,-1,1,2,3,not_applicable_count_only
+dec7_development,finalt1_20261207-210820,spectral_eigengap_count_only,3,1,-2,2,2,4,not_applicable_count_only
+dec7_development,finalt1_10pose_20261207-211539,spectral_eigengap_count_only,3,1,-2,2,2,3,not_applicable_count_only
+dec11_verified,dec11_1ft_20261211-192128,spectral_eigengap_count_only,3,1,-2,2,3,5,not_applicable_count_only
+dec11_time_bin_exploratory,dec11_3ft_20261211-190604,spectral_eigengap_count_only,3,1,-2,2,3,5,not_applicable_count_only
+dec11_verified,dec11_4ft_20261211-191506,spectral_eigengap_count_only,3,1,-2,2,3,6,not_applicable_count_only
+dec11_time_bin_exploratory,dec11_7ft_real_20261211-185550,spectral_eigengap_count_only,3,1,-2,2,3,5,not_applicable_count_only
+dec11_verified,dec11_14ft_20261211-192759,spectral_eigengap_count_only,3,1,-2,2,3,6,not_applicable_count_only
+dec11_verified,u_patrol04_dec11_20261211-174423,spectral_eigengap_count_only,3,1,-2,2,4,5,not_applicable_count_only

@@ -1,0 +1,9 @@
+method,held_out,settings,threshold,train_tp,train_fp,train_fn,train_f1,held_tp,held_fp,held_fn,held_f1
+heterogeneous_rwr,finalt1_square_20261207-204133,"{""cross_layer_probability"":0.1,""restart_probability"":0.2,""top_k"":""all"",""transform"":""power_2""}",0.14231904513783128,10,6,2,0.7142857142857143,4,6,0,0.5714285714285715
+heterogeneous_rwr,finalt1_20261207-205637,"{""cross_layer_probability"":0.1,""restart_probability"":0.1,""top_k"":""all"",""transform"":""power_2""}",0.15348393977464725,11,9,1,0.6875,4,6,0,0.5714285714285715
+heterogeneous_rwr,finalt1_20261207-210820,"{""cross_layer_probability"":0.1,""restart_probability"":0.1,""top_k"":""all"",""transform"":""power_2""}",0.164097099341666,10,9,2,0.6451612903225806,1,0,3,0.4
+heterogeneous_rwr,finalt1_10pose_20261207-211539,"{""cross_layer_probability"":0.3,""restart_probability"":0.35,""top_k"":""all"",""transform"":""power_2""}",0.11180961207601156,9,5,3,0.6923076923076923,1,1,3,0.3333333333333333
+direct_multimodal,finalt1_square_20261207-204133,"{""transform"":""identity"",""weights"":{""csi_amplitude"":2.0,""csi_iqr"":1.0,""rssi"":1.0}}",0.48121016073721196,8,4,4,0.6666666666666666,2,0,2,0.6666666666666666
+direct_multimodal,finalt1_20261207-205637,"{""transform"":""identity"",""weights"":{""csi_amplitude"":2.0,""csi_iqr"":1.0,""rssi"":1.0}}",0.48121016073721196,9,3,3,0.75,1,1,3,0.3333333333333333
+direct_multimodal,finalt1_20261207-210820,"{""transform"":""identity"",""weights"":{""csi_amplitude"":2.0,""csi_iqr"":1.0,""rssi"":1.0}}",0.4731326325476412,8,6,4,0.6153846153846154,4,2,0,0.8
+direct_multimodal,finalt1_10pose_20261207-211539,"{""transform"":""identity"",""weights"":{""csi_amplitude"":2.0,""csi_iqr"":1.0,""rssi"":1.0}}",0.5216122136034955,7,1,5,0.7,1,1,3,0.3333333333333333

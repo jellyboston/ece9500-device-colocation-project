@@ -1,0 +1,5 @@
+trial,receiver_coordinates,device_or_group_coordinates,spatial_error_supported,reason
+finalt1_square_20261207-204133,True,False,False,only squarepose.csv has recoverable receiver coordinates; no device/group position or room-region truth is shipped
+finalt1_20261207-205637,False,False,False,only squarepose.csv has recoverable receiver coordinates; no device/group position or room-region truth is shipped
+finalt1_20261207-210820,False,False,False,only squarepose.csv has recoverable receiver coordinates; no device/group position or room-region truth is shipped
+finalt1_10pose_20261207-211539,False,False,False,only squarepose.csv has recoverable receiver coordinates; no device/group position or room-region truth is shipped

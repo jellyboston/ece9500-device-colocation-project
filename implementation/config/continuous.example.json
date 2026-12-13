@@ -1,0 +1,20 @@
+{
+  "rssi": {
+    "min_packets_per_device_pose": 3,
+    "min_poses_per_device": 3,
+    "min_shared_poses": 3
+  },
+  "csi": {
+    "min_packets": 3,
+    "min_windows": 3,
+    "min_shared": 3
+  },
+  "weights": {
+    "rssi": 0.5,
+    "csi": 0.5,
+    "pearson": 0.5
+  },
+  "grouping": {
+    "min_similarity": 0.75
+  }
+}

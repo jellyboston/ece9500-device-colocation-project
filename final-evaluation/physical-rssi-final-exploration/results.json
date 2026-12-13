@@ -1,0 +1,2198 @@
+{
+  "feature_rows": [
+    {
+      "recording": "finalt1_square_20261207-204133",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_IPD",
+        "JAKE_LAP"
+      ],
+      "positive": true,
+      "pearson": 0.4310077267019383,
+      "diff_sd": 3.956554181058857,
+      "diff_mad": 2.9999999999999996,
+      "slope_error": 1.2284768211920531,
+      "local_min": 0.26793021959177155,
+      "shared": 9
+    },
+    {
+      "recording": "finalt1_square_20261207-204133",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_IPD",
+        "JAKE_PH"
+      ],
+      "positive": true,
+      "pearson": 0.503444084900748,
+      "diff_sd": 4.1182520563948,
+      "diff_mad": 2.0,
+      "slope_error": 0.9876543209876542,
+      "local_min": 0.4943127936536881,
+      "shared": 10
+    },
+    {
+      "recording": "finalt1_square_20261207-204133",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_IPD",
+        "WILL_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.6319873649725121,
+      "diff_sd": 2.932575659723036,
+      "diff_mad": 2.5,
+      "slope_error": 0.6419753086419752,
+      "local_min": 0.6405915036710641,
+      "shared": 10
+    },
+    {
+      "recording": "finalt1_square_20261207-204133",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_IPD",
+        "WILL_PH"
+      ],
+      "positive": false,
+      "pearson": 0.34424949525813525,
+      "diff_sd": 3.5619517121937516,
+      "diff_mad": 2.5,
+      "slope_error": 1.511627906976744,
+      "local_min": null,
+      "shared": 4
+    },
+    {
+      "recording": "finalt1_square_20261207-204133",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_LAP",
+        "JAKE_PH"
+      ],
+      "positive": true,
+      "pearson": 0.7037825464410504,
+      "diff_sd": 3.8678159211627436,
+      "diff_mad": 0.9999999999999999,
+      "slope_error": 0.5344352617079889,
+      "local_min": 0.4910657288763517,
+      "shared": 10
+    },
+    {
+      "recording": "finalt1_square_20261207-204133",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_LAP",
+        "WILL_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.4573028892441943,
+      "diff_sd": 4.784349485562275,
+      "diff_mad": 4.5,
+      "slope_error": 1.0826446280991735,
+      "local_min": 0.2193981432426409,
+      "shared": 10
+    },
+    {
+      "recording": "finalt1_square_20261207-204133",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_LAP",
+        "WILL_PH"
+      ],
+      "positive": false,
+      "pearson": 0.2656085568524221,
+      "diff_sd": 5.491812087098391,
+      "diff_mad": 2.0,
+      "slope_error": 1.3248587570621468,
+      "local_min": null,
+      "shared": 5
+    },
+    {
+      "recording": "finalt1_square_20261207-204133",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_PH",
+        "WILL_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.4223933058874843,
+      "diff_sd": 5.107117056432051,
+      "diff_mad": 3.0,
+      "slope_error": 1.129331683168317,
+      "local_min": 0.337901414080525,
+      "shared": 11
+    },
+    {
+      "recording": "finalt1_square_20261207-204133",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_PH",
+        "WILL_PH"
+      ],
+      "positive": false,
+      "pearson": 0.5142915487618758,
+      "diff_sd": 3.687817782917155,
+      "diff_mad": 2.0,
+      "slope_error": 0.9722222222222222,
+      "local_min": null,
+      "shared": 5
+    },
+    {
+      "recording": "finalt1_square_20261207-204133",
+      "cohort": "dec7",
+      "pair": [
+        "WILL_LAP",
+        "WILL_PH"
+      ],
+      "positive": true,
+      "pearson": 0.21994398319439806,
+      "diff_sd": 5.215361924162119,
+      "diff_mad": 4.0,
+      "slope_error": 1.4444444444444444,
+      "local_min": null,
+      "shared": 5
+    },
+    {
+      "recording": "finalt1_20261207-205637",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_IPD",
+        "JAKE_LAP"
+      ],
+      "positive": true,
+      "pearson": 0.638172629055922,
+      "diff_sd": 3.3350412291304585,
+      "diff_mad": 1.5,
+      "slope_error": 0.8219471554391811,
+      "local_min": 0.44602081036405866,
+      "shared": 10
+    },
+    {
+      "recording": "finalt1_20261207-205637",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_IPD",
+        "JAKE_PH"
+      ],
+      "positive": true,
+      "pearson": 0.6774967713137903,
+      "diff_sd": 3.361919094802848,
+      "diff_mad": 2.5,
+      "slope_error": 0.7143537253034992,
+      "local_min": 0.33806243109217604,
+      "shared": 10
+    },
+    {
+      "recording": "finalt1_20261207-205637",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_IPD",
+        "WILL_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.48549099416973523,
+      "diff_sd": 4.88492579268099,
+      "diff_mad": 3.5,
+      "slope_error": 1.0318971673411095,
+      "local_min": 0.4550341610613192,
+      "shared": 10
+    },
+    {
+      "recording": "finalt1_20261207-205637",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_IPD",
+        "WILL_PH"
+      ],
+      "positive": false,
+      "pearson": 0.037137869041419413,
+      "diff_sd": 6.917148167815274,
+      "diff_mad": 3.0,
+      "slope_error": 1.9155158407798538,
+      "local_min": 0.07233139827615015,
+      "shared": 7
+    },
+    {
+      "recording": "finalt1_20261207-205637",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_LAP",
+        "JAKE_PH"
+      ],
+      "positive": true,
+      "pearson": 0.6528056112224448,
+      "diff_sd": 3.3844564489065974,
+      "diff_mad": 2.0,
+      "slope_error": 0.6943887775551103,
+      "local_min": 0.2537026521237643,
+      "shared": 11
+    },
+    {
+      "recording": "finalt1_20261207-205637",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_LAP",
+        "WILL_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.7637381652246624,
+      "diff_sd": 3.2600765594620196,
+      "diff_mad": 2.000000000000001,
+      "slope_error": 0.3246492985971945,
+      "local_min": 0.6863603905822168,
+      "shared": 11
+    },
+    {
+      "recording": "finalt1_20261207-205637",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_LAP",
+        "WILL_PH"
+      ],
+      "positive": false,
+      "pearson": 0.2893720541489475,
+      "diff_sd": 4.8064582403602065,
+      "diff_mad": 2.0,
+      "slope_error": 1.693693693693694,
+      "local_min": 0.19070521293412906,
+      "shared": 7
+    },
+    {
+      "recording": "finalt1_20261207-205637",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_PH",
+        "WILL_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.6991731841236694,
+      "diff_sd": 3.654500225862142,
+      "diff_mad": 2.9999999999999996,
+      "slope_error": 0.48997995991983967,
+      "local_min": 0.5586201773109731,
+      "shared": 11
+    },
+    {
+      "recording": "finalt1_20261207-205637",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_PH",
+        "WILL_PH"
+      ],
+      "positive": false,
+      "pearson": 0.4767054586026097,
+      "diff_sd": 3.989782869648268,
+      "diff_mad": 1.9999999999999998,
+      "slope_error": 1.0933333333333333,
+      "local_min": 0.0006872855482379925,
+      "shared": 7
+    },
+    {
+      "recording": "finalt1_20261207-205637",
+      "cohort": "dec7",
+      "pair": [
+        "WILL_LAP",
+        "WILL_PH"
+      ],
+      "positive": true,
+      "pearson": 0.3545256355996892,
+      "diff_sd": 5.742786069211937,
+      "diff_mad": 3.0000000000000004,
+      "slope_error": 1.28,
+      "local_min": 0.07648781857904619,
+      "shared": 7
+    },
+    {
+      "recording": "finalt1_20261207-210820",
+      "cohort": "dec7",
+      "pair": [
+        "DM_IPD",
+        "JAKE_IPD"
+      ],
+      "positive": false,
+      "pearson": 0.3475362285159731,
+      "diff_sd": 4.756574397610112,
+      "diff_mad": 2.75,
+      "slope_error": 1.4059405940594059,
+      "local_min": 0.2391791416408961,
+      "shared": 8
+    },
+    {
+      "recording": "finalt1_20261207-210820",
+      "cohort": "dec7",
+      "pair": [
+        "DM_IPD",
+        "JAKE_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.18025835622291247,
+      "diff_sd": 5.901977069875257,
+      "diff_mad": 2.4999999999999996,
+      "slope_error": 2.1029572836801753,
+      "local_min": 0.003135373193994262,
+      "shared": 9
+    },
+    {
+      "recording": "finalt1_20261207-210820",
+      "cohort": "dec7",
+      "pair": [
+        "DM_IPD",
+        "JAKE_PH"
+      ],
+      "positive": false,
+      "pearson": 0.6586009041924308,
+      "diff_sd": 2.5055493963954847,
+      "diff_mad": 1.5,
+      "slope_error": 0.7524644030668127,
+      "local_min": 0.48170323494802003,
+      "shared": 9
+    },
+    {
+      "recording": "finalt1_20261207-210820",
+      "cohort": "dec7",
+      "pair": [
+        "DM_IPD",
+        "WILL_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.6820234328884112,
+      "diff_sd": 2.3465235646603197,
+      "diff_mad": 1.4999999999999998,
+      "slope_error": 0.7469879518072289,
+      "local_min": 0.5885013040492304,
+      "shared": 9
+    },
+    {
+      "recording": "finalt1_20261207-210820",
+      "cohort": "dec7",
+      "pair": [
+        "DM_IPD",
+        "WILL_PH"
+      ],
+      "positive": false,
+      "pearson": 0.6547804097040761,
+      "diff_sd": 3.248931448269655,
+      "diff_mad": 1.0000000000000002,
+      "slope_error": 0.6440677966101696,
+      "local_min": 0.34981214770347235,
+      "shared": 6
+    },
+    {
+      "recording": "finalt1_20261207-210820",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_IPD",
+        "JAKE_LAP"
+      ],
+      "positive": true,
+      "pearson": 0.7037789301121042,
+      "diff_sd": 3.968626966596886,
+      "diff_mad": 2.0,
+      "slope_error": 0.5251396648044693,
+      "local_min": 0.4871115184443383,
+      "shared": 8
+    },
+    {
+      "recording": "finalt1_20261207-210820",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_IPD",
+        "JAKE_PH"
+      ],
+      "positive": true,
+      "pearson": 0.8091044643148827,
+      "diff_sd": 2.6427968139832467,
+      "diff_mad": 2.5,
+      "slope_error": 0.6675977653631284,
+      "local_min": 0.6078327732034384,
+      "shared": 8
+    },
+    {
+      "recording": "finalt1_20261207-210820",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_IPD",
+        "WILL_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.33018635409797514,
+      "diff_sd": 4.175355523784771,
+      "diff_mad": 3.75,
+      "slope_error": 1.1634078212290504,
+      "local_min": 0.2642977396044841,
+      "shared": 8
+    },
+    {
+      "recording": "finalt1_20261207-210820",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_IPD",
+        "WILL_PH"
+      ],
+      "positive": false,
+      "pearson": 0.368213094498966,
+      "diff_sd": 5.259911279353167,
+      "diff_mad": 3.0,
+      "slope_error": 1.2125000000000001,
+      "local_min": 0.5,
+      "shared": 6
+    },
+    {
+      "recording": "finalt1_20261207-210820",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_LAP",
+        "JAKE_PH"
+      ],
+      "positive": true,
+      "pearson": 0.6167036443830083,
+      "diff_sd": 3.9102429592034307,
+      "diff_mad": 1.5,
+      "slope_error": 0.888157894736842,
+      "local_min": 0.5095901969241419,
+      "shared": 10
+    },
+    {
+      "recording": "finalt1_20261207-210820",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_LAP",
+        "WILL_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.2561797391639363,
+      "diff_sd": 4.867237409455184,
+      "diff_mad": 3.0,
+      "slope_error": 1.1973684210526316,
+      "local_min": 0.12480021309184713,
+      "shared": 10
+    },
+    {
+      "recording": "finalt1_20261207-210820",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_LAP",
+        "WILL_PH"
+      ],
+      "positive": false,
+      "pearson": 0.4797633196257884,
+      "diff_sd": 5.3213087234826215,
+      "diff_mad": 2.5,
+      "slope_error": 1.0305882352941176,
+      "local_min": 0.0010256421056633602,
+      "shared": 7
+    },
+    {
+      "recording": "finalt1_20261207-210820",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_PH",
+        "WILL_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.26423875429040755,
+      "diff_sd": 2.9597297173897488,
+      "diff_mad": 3.0,
+      "slope_error": 1.3982808022922637,
+      "local_min": 0.22559413715616367,
+      "shared": 10
+    },
+    {
+      "recording": "finalt1_20261207-210820",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_PH",
+        "WILL_PH"
+      ],
+      "positive": false,
+      "pearson": 0.10906076651225638,
+      "diff_sd": 4.927204455875563,
+      "diff_mad": 2.0,
+      "slope_error": 2.334745762711865,
+      "local_min": 0.1005831318203172,
+      "shared": 8
+    },
+    {
+      "recording": "finalt1_20261207-210820",
+      "cohort": "dec7",
+      "pair": [
+        "WILL_LAP",
+        "WILL_PH"
+      ],
+      "positive": true,
+      "pearson": 0.8367540325031615,
+      "diff_sd": 2.3754698783308417,
+      "diff_mad": 1.0,
+      "slope_error": 0.2916666666666665,
+      "local_min": 0.787673401162009,
+      "shared": 7
+    },
+    {
+      "recording": "finalt1_10pose_20261207-211539",
+      "cohort": "dec7",
+      "pair": [
+        "DM_IPD",
+        "JAKE_IPD"
+      ],
+      "positive": false,
+      "pearson": 0.6183918098276553,
+      "diff_sd": 5.31413210223457,
+      "diff_mad": 2.0,
+      "slope_error": 0.8040293040293041,
+      "local_min": null,
+      "shared": 5
+    },
+    {
+      "recording": "finalt1_10pose_20261207-211539",
+      "cohort": "dec7",
+      "pair": [
+        "DM_IPD",
+        "JAKE_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.5777651059781254,
+      "diff_sd": 4.6696419087073,
+      "diff_mad": 2.0000000000000004,
+      "slope_error": 0.9129172714078375,
+      "local_min": 0.07287468570086075,
+      "shared": 6
+    },
+    {
+      "recording": "finalt1_10pose_20261207-211539",
+      "cohort": "dec7",
+      "pair": [
+        "DM_IPD",
+        "JAKE_PH"
+      ],
+      "positive": false,
+      "pearson": 0.5638751048025727,
+      "diff_sd": 5.075431016179809,
+      "diff_mad": 2.0,
+      "slope_error": 0.9042553191489361,
+      "local_min": null,
+      "shared": 5
+    },
+    {
+      "recording": "finalt1_10pose_20261207-211539",
+      "cohort": "dec7",
+      "pair": [
+        "DM_IPD",
+        "WILL_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.2383529689381485,
+      "diff_sd": 6.1553951042064625,
+      "diff_mad": 5.0,
+      "slope_error": 1.3120464441219157,
+      "local_min": 0.042254036946735185,
+      "shared": 6
+    },
+    {
+      "recording": "finalt1_10pose_20261207-211539",
+      "cohort": "dec7",
+      "pair": [
+        "DM_IPD",
+        "WILL_PH"
+      ],
+      "positive": false,
+      "pearson": 0.17319677367591274,
+      "diff_sd": 6.7592529172978875,
+      "diff_mad": 2.5,
+      "slope_error": 1.4729729729729728,
+      "local_min": null,
+      "shared": 4
+    },
+    {
+      "recording": "finalt1_10pose_20261207-211539",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_IPD",
+        "JAKE_LAP"
+      ],
+      "positive": true,
+      "pearson": 0.8223803037081796,
+      "diff_sd": 3.148583847845501,
+      "diff_mad": 2.0,
+      "slope_error": 0.5565693430656935,
+      "local_min": 0.7950476381531099,
+      "shared": 9
+    },
+    {
+      "recording": "finalt1_10pose_20261207-211539",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_IPD",
+        "JAKE_PH"
+      ],
+      "positive": true,
+      "pearson": 0.672948265037865,
+      "diff_sd": 4.585558172131284,
+      "diff_mad": 5.0,
+      "slope_error": 0.7051742344244986,
+      "local_min": 0.595960151958818,
+      "shared": 8
+    },
+    {
+      "recording": "finalt1_10pose_20261207-211539",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_IPD",
+        "WILL_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.6201572199813516,
+      "diff_sd": 4.441665798068152,
+      "diff_mad": 4.0,
+      "slope_error": 0.8284671532846716,
+      "local_min": 0.52972686189768,
+      "shared": 9
+    },
+    {
+      "recording": "finalt1_10pose_20261207-211539",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_IPD",
+        "WILL_PH"
+      ],
+      "positive": false,
+      "pearson": 0.2677591775723786,
+      "diff_sd": 6.248199740725323,
+      "diff_mad": 2.999999999999999,
+      "slope_error": 1.5583941605839415,
+      "local_min": null,
+      "shared": 5
+    },
+    {
+      "recording": "finalt1_10pose_20261207-211539",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_LAP",
+        "JAKE_PH"
+      ],
+      "positive": true,
+      "pearson": 0.6535291947008803,
+      "diff_sd": 4.242640687119286,
+      "diff_mad": 3.0,
+      "slope_error": 0.5533536585365855,
+      "local_min": 0.3620936452719165,
+      "shared": 9
+    },
+    {
+      "recording": "finalt1_10pose_20261207-211539",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_LAP",
+        "WILL_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.6670227776536534,
+      "diff_sd": 3.6000000000000005,
+      "diff_mad": 2.0,
+      "slope_error": 0.5733882030178327,
+      "local_min": 0.18357440614647347,
+      "shared": 10
+    },
+    {
+      "recording": "finalt1_10pose_20261207-211539",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_LAP",
+        "WILL_PH"
+      ],
+      "positive": false,
+      "pearson": 0.16426066930713806,
+      "diff_sd": 6.48074069840786,
+      "diff_mad": 4.5,
+      "slope_error": 1.7984084880636608,
+      "local_min": 0.0008312557702086498,
+      "shared": 6
+    },
+    {
+      "recording": "finalt1_10pose_20261207-211539",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_PH",
+        "WILL_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.6567280554788514,
+      "diff_sd": 4.57313680605704,
+      "diff_mad": 1.0,
+      "slope_error": 0.7247838616714697,
+      "local_min": 0.6309249793239261,
+      "shared": 9
+    },
+    {
+      "recording": "finalt1_10pose_20261207-211539",
+      "cohort": "dec7",
+      "pair": [
+        "JAKE_PH",
+        "WILL_PH"
+      ],
+      "positive": false,
+      "pearson": 0.40795603261235536,
+      "diff_sd": 6.039223643997813,
+      "diff_mad": 3.5,
+      "slope_error": 1.1770833333333335,
+      "local_min": 0.13604827097985717,
+      "shared": 6
+    },
+    {
+      "recording": "finalt1_10pose_20261207-211539",
+      "cohort": "dec7",
+      "pair": [
+        "WILL_LAP",
+        "WILL_PH"
+      ],
+      "positive": true,
+      "pearson": 0.27742978268376284,
+      "diff_sd": 6.871842709362768,
+      "diff_mad": 4.0,
+      "slope_error": 1.4046511627906977,
+      "local_min": 0.0964084981245264,
+      "shared": 6
+    },
+    {
+      "recording": "dec2t3_20261202-225136",
+      "cohort": "dec2_3",
+      "pair": [
+        "LAP1",
+        "PH1"
+      ],
+      "positive": false,
+      "pearson": 0.5226275355362177,
+      "diff_sd": 2.699096879873368,
+      "diff_mad": 2.0,
+      "slope_error": 0.9686495176848875,
+      "local_min": 0.13859683883789953,
+      "shared": 11
+    },
+    {
+      "recording": "dec2t3_20261202-225136",
+      "cohort": "dec2_3",
+      "pair": [
+        "LAP1",
+        "PH2"
+      ],
+      "positive": true,
+      "pearson": 0.4877707288174694,
+      "diff_sd": 2.5873180855923104,
+      "diff_mad": 2.0,
+      "slope_error": 1.0128617363344052,
+      "local_min": 0.15940671192933376,
+      "shared": 11
+    },
+    {
+      "recording": "dec2t3_20261202-225136",
+      "cohort": "dec2_3",
+      "pair": [
+        "LAP1",
+        "TB"
+      ],
+      "positive": true,
+      "pearson": 0.6578170349040147,
+      "diff_sd": 2.3460887091934435,
+      "diff_mad": 1.9999999999999998,
+      "slope_error": 0.770096463022508,
+      "local_min": 0.6911176967891096,
+      "shared": 11
+    },
+    {
+      "recording": "dec2t3_20261202-225136",
+      "cohort": "dec2_3",
+      "pair": [
+        "PH1",
+        "PH2"
+      ],
+      "positive": false,
+      "pearson": 0.2484418081267028,
+      "diff_sd": 2.402650052073184,
+      "diff_mad": 1.0,
+      "slope_error": 1.3819095477386936,
+      "local_min": 0.06937306117758907,
+      "shared": 11
+    },
+    {
+      "recording": "dec2t3_20261202-225136",
+      "cohort": "dec2_3",
+      "pair": [
+        "PH1",
+        "TB"
+      ],
+      "positive": false,
+      "pearson": 0.45618996899905523,
+      "diff_sd": 2.3767120840729765,
+      "diff_mad": 1.9999999999999998,
+      "slope_error": 1.0921273031825796,
+      "local_min": 0.35407030901278597,
+      "shared": 11
+    },
+    {
+      "recording": "dec2t3_20261202-225136",
+      "cohort": "dec2_3",
+      "pair": [
+        "PH2",
+        "TB"
+      ],
+      "positive": true,
+      "pearson": 0.5230856175233436,
+      "diff_sd": 1.9917183909278766,
+      "diff_mad": 1.0,
+      "slope_error": 0.936046511627907,
+      "local_min": 0.06356421952801522,
+      "shared": 11
+    },
+    {
+      "recording": "dec2t3_3poses_20261202-231304",
+      "cohort": "dec2_3",
+      "pair": [
+        "LAP1",
+        "PH1"
+      ],
+      "positive": false,
+      "pearson": 0.15587639919415736,
+      "diff_sd": 3.344772040064913,
+      "diff_mad": 2.0,
+      "slope_error": 1.3000000000000003,
+      "local_min": null,
+      "shared": 4
+    },
+    {
+      "recording": "dec2t3_3poses_20261202-231304",
+      "cohort": "dec2_3",
+      "pair": [
+        "LAP1",
+        "PH2"
+      ],
+      "positive": true,
+      "pearson": 0.7064741604835056,
+      "diff_sd": 2.277608394786075,
+      "diff_mad": 1.0,
+      "slope_error": 0.8199999999999998,
+      "local_min": null,
+      "shared": 4
+    },
+    {
+      "recording": "dec2t3_3poses_20261202-231304",
+      "cohort": "dec2_3",
+      "pair": [
+        "LAP1",
+        "TB"
+      ],
+      "positive": true,
+      "pearson": 0.8535533905932737,
+      "diff_sd": 2.5,
+      "diff_mad": 2.5,
+      "slope_error": 2.220446049250313e-16,
+      "local_min": null,
+      "shared": 4
+    },
+    {
+      "recording": "dec2t3_3poses_20261202-231304",
+      "cohort": "dec2_3",
+      "pair": [
+        "PH1",
+        "PH2"
+      ],
+      "positive": false,
+      "pearson": 0.05263157894736853,
+      "diff_sd": 2.1213203435596424,
+      "diff_mad": 1.5,
+      "slope_error": 1.8947368421052633,
+      "local_min": null,
+      "shared": 4
+    },
+    {
+      "recording": "dec2t3_3poses_20261202-231304",
+      "cohort": "dec2_3",
+      "pair": [
+        "PH1",
+        "TB"
+      ],
+      "positive": false,
+      "pearson": 0.5,
+      "diff_sd": 3.6996621467371855,
+      "diff_mad": 1.0,
+      "slope_error": 1.0000000000000004,
+      "local_min": null,
+      "shared": 4
+    },
+    {
+      "recording": "dec2t3_3poses_20261202-231304",
+      "cohort": "dec2_3",
+      "pair": [
+        "PH2",
+        "TB"
+      ],
+      "positive": true,
+      "pearson": 0.4026671473215425,
+      "diff_sd": 3.897114317029974,
+      "diff_mad": 2.0,
+      "slope_error": 1.631578947368421,
+      "local_min": null,
+      "shared": 4
+    },
+    {
+      "recording": "dec2t3_6poses_20261202-230627",
+      "cohort": "dec2_3",
+      "pair": [
+        "LAP1",
+        "PH1"
+      ],
+      "positive": false,
+      "pearson": 0.5732306404737124,
+      "diff_sd": 3.421122861379442,
+      "diff_mad": 2.5,
+      "slope_error": 0.8653846153846154,
+      "local_min": 0.6257297201511003,
+      "shared": 7
+    },
+    {
+      "recording": "dec2t3_6poses_20261202-230627",
+      "cohort": "dec2_3",
+      "pair": [
+        "LAP1",
+        "PH2"
+      ],
+      "positive": true,
+      "pearson": 0.5,
+      "diff_sd": 2.878491668515698,
+      "diff_mad": 1.0,
+      "slope_error": 1.0,
+      "local_min": 0.1220355269907728,
+      "shared": 7
+    },
+    {
+      "recording": "dec2t3_6poses_20261202-230627",
+      "cohort": "dec2_3",
+      "pair": [
+        "LAP1",
+        "TB"
+      ],
+      "positive": true,
+      "pearson": 0.3138414914149614,
+      "diff_sd": 4.021625217216928,
+      "diff_mad": 3.9999999999999996,
+      "slope_error": 1.2884615384615383,
+      "local_min": 0.2745219830350334,
+      "shared": 7
+    },
+    {
+      "recording": "dec2t3_6poses_20261202-230627",
+      "cohort": "dec2_3",
+      "pair": [
+        "PH1",
+        "PH2"
+      ],
+      "positive": false,
+      "pearson": 0.7309841088399489,
+      "diff_sd": 2.233785110158841,
+      "diff_mad": 0.5,
+      "slope_error": 0.8292682926829269,
+      "local_min": 0.7217663812863718,
+      "shared": 7
+    },
+    {
+      "recording": "dec2t3_6poses_20261202-230627",
+      "cohort": "dec2_3",
+      "pair": [
+        "PH1",
+        "TB"
+      ],
+      "positive": false,
+      "pearson": 0.25502292518334135,
+      "diff_sd": 3.989782869648269,
+      "diff_mad": 1.0000000000000004,
+      "slope_error": 1.4130081300813009,
+      "local_min": 0.029478703948661866,
+      "shared": 7
+    },
+    {
+      "recording": "dec2t3_6poses_20261202-230627",
+      "cohort": "dec2_3",
+      "pair": [
+        "PH2",
+        "TB"
+      ],
+      "positive": true,
+      "pearson": 0.33558925689446995,
+      "diff_sd": 2.5694436783721355,
+      "diff_mad": 1.0000000000000002,
+      "slope_error": 1.75,
+      "local_min": 0.139711653938554,
+      "shared": 7
+    },
+    {
+      "recording": "dec2t4_square_20261202-234934",
+      "cohort": "dec2_3",
+      "pair": [
+        "LAP1",
+        "PH1"
+      ],
+      "positive": false,
+      "pearson": 0.497322671328453,
+      "diff_sd": 4.498888751680798,
+      "diff_mad": 3.25,
+      "slope_error": 1.007936507936508,
+      "local_min": 0.25306760083760266,
+      "shared": 10
+    },
+    {
+      "recording": "dec2t4_square_20261202-234934",
+      "cohort": "dec2_3",
+      "pair": [
+        "LAP1",
+        "PH2"
+      ],
+      "positive": true,
+      "pearson": 0.5993811019454361,
+      "diff_sd": 5.494542747126462,
+      "diff_mad": 5.5,
+      "slope_error": 0.5714285714285714,
+      "local_min": 0.13681243097396517,
+      "shared": 10
+    },
+    {
+      "recording": "dec2t4_square_20261202-234934",
+      "cohort": "dec2_3",
+      "pair": [
+        "LAP1",
+        "TB"
+      ],
+      "positive": true,
+      "pearson": 0.5878749550327493,
+      "diff_sd": 4.398863489584555,
+      "diff_mad": 3.0,
+      "slope_error": 0.7142857142857142,
+      "local_min": 0.2922499203864162,
+      "shared": 10
+    },
+    {
+      "recording": "dec2t4_square_20261202-234934",
+      "cohort": "dec2_3",
+      "pair": [
+        "PH1",
+        "PH2"
+      ],
+      "positive": false,
+      "pearson": 0.7220137089722687,
+      "diff_sd": 5.024937810560445,
+      "diff_mad": 4.0,
+      "slope_error": 0.35404624277456653,
+      "local_min": 0.08049077423241391,
+      "shared": 10
+    },
+    {
+      "recording": "dec2t4_square_20261202-234934",
+      "cohort": "dec2_3",
+      "pair": [
+        "PH1",
+        "TB"
+      ],
+      "positive": false,
+      "pearson": 0.6679828775467398,
+      "diff_sd": 4.504442251822083,
+      "diff_mad": 2.0,
+      "slope_error": 0.6315028901734105,
+      "local_min": 0.36420528521574946,
+      "shared": 10
+    },
+    {
+      "recording": "dec2t4_square_20261202-234934",
+      "cohort": "dec2_3",
+      "pair": [
+        "PH2",
+        "TB"
+      ],
+      "positive": true,
+      "pearson": 0.7615081231665553,
+      "diff_sd": 4.7791212581394085,
+      "diff_mad": 4.5,
+      "slope_error": 0.6056674632980541,
+      "local_min": 0.10005233951715403,
+      "shared": 10
+    },
+    {
+      "recording": "dec2t5_square_20261203-000234",
+      "cohort": "dec2_3",
+      "pair": [
+        "LAP1",
+        "PH1"
+      ],
+      "positive": false,
+      "pearson": 0.4538033999292541,
+      "diff_sd": 6.580463509510557,
+      "diff_mad": 2.0,
+      "slope_error": 1.112219451371571,
+      "local_min": 0.24200524899320713,
+      "shared": 10
+    },
+    {
+      "recording": "dec2t5_square_20261203-000234",
+      "cohort": "dec2_3",
+      "pair": [
+        "LAP1",
+        "PH2"
+      ],
+      "positive": true,
+      "pearson": 0.6810028817856758,
+      "diff_sd": 5.6964901474504455,
+      "diff_mad": 4.0,
+      "slope_error": 0.48004987531172094,
+      "local_min": 0.61057645923776,
+      "shared": 10
+    },
+    {
+      "recording": "dec2t5_square_20261203-000234",
+      "cohort": "dec2_3",
+      "pair": [
+        "LAP1",
+        "TB"
+      ],
+      "positive": true,
+      "pearson": 0.7424351156418809,
+      "diff_sd": 5.202163011671203,
+      "diff_mad": 4.5,
+      "slope_error": 0.29925187032418954,
+      "local_min": 0.5590521667748924,
+      "shared": 10
+    },
+    {
+      "recording": "dec2t5_square_20261203-000234",
+      "cohort": "dec2_3",
+      "pair": [
+        "PH1",
+        "PH2"
+      ],
+      "positive": false,
+      "pearson": 0.3440961848912958,
+      "diff_sd": 8.61408729930223,
+      "diff_mad": 3.4999999999999996,
+      "slope_error": 1.368726888536714,
+      "local_min": 0.046331511977203976,
+      "shared": 10
+    },
+    {
+      "recording": "dec2t5_square_20261203-000234",
+      "cohort": "dec2_3",
+      "pair": [
+        "PH1",
+        "TB"
+      ],
+      "positive": false,
+      "pearson": 0.7235324439806906,
+      "diff_sd": 5.6559702969517085,
+      "diff_mad": 4.25,
+      "slope_error": 0.4680401479133651,
+      "local_min": 0.4480445329793175,
+      "shared": 10
+    },
+    {
+      "recording": "dec2t5_square_20261203-000234",
+      "cohort": "dec2_3",
+      "pair": [
+        "PH2",
+        "TB"
+      ],
+      "positive": true,
+      "pearson": 0.6196103587468047,
+      "diff_sd": 7.117759478937175,
+      "diff_mad": 5.25,
+      "slope_error": 0.7592928377153219,
+      "local_min": 0.4820909301665363,
+      "shared": 10
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_LAP",
+        "DAN_PH"
+      ],
+      "positive": true,
+      "pearson": 0.7347018931466296,
+      "diff_sd": 4.0276819911981905,
+      "diff_mad": 2.0000000000000004,
+      "slope_error": 0.09163987138263652,
+      "local_min": 0.08472643978939698,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_LAP",
+        "ISA_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.1513676453300818,
+      "diff_sd": 4.929753455884226,
+      "diff_mad": 5.5,
+      "slope_error": 2.195337620578778,
+      "local_min": 0.09457358702258045,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_LAP",
+        "ISA_PH"
+      ],
+      "positive": false,
+      "pearson": 0.5358077674320434,
+      "diff_sd": 2.919707409660203,
+      "diff_mad": 2.5,
+      "slope_error": 0.9155948553054662,
+      "local_min": 0.8597741444197882,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_LAP",
+        "JAKE_IPD"
+      ],
+      "positive": false,
+      "pearson": 0.7744786842504181,
+      "diff_sd": 2.4845199749997664,
+      "diff_mad": 2.0,
+      "slope_error": 0.17524115755627023,
+      "local_min": 0.6083651808578764,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_LAP",
+        "JAKE_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.45747140171571926,
+      "diff_sd": 2.916534388534819,
+      "diff_mad": 1.5,
+      "slope_error": 1.0868167202572347,
+      "local_min": 0.035904519107742894,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_LAP",
+        "JAKE_PH"
+      ],
+      "positive": false,
+      "pearson": 0.17353073236166128,
+      "diff_sd": 7.63924241606182,
+      "diff_mad": 4.499999999999999,
+      "slope_error": 3.070739549839227,
+      "local_min": 0.07077860602428532,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_PH",
+        "ISA_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.09452322309614192,
+      "diff_sd": 7.5416538776236965,
+      "diff_mad": 3.0000000000000004,
+      "slope_error": 1.5978002378121288,
+      "local_min": 0.07354847607771514,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_PH",
+        "ISA_PH"
+      ],
+      "positive": false,
+      "pearson": 0.4164146819093384,
+      "diff_sd": 5.442176398337092,
+      "diff_mad": 3.0,
+      "slope_error": 1.0847205707491083,
+      "local_min": 0.17909434041696448,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_PH",
+        "JAKE_IPD"
+      ],
+      "positive": false,
+      "pearson": 0.5828249071405623,
+      "diff_sd": 4.998765279645331,
+      "diff_mad": 1.0000000000000004,
+      "slope_error": 0.8929845422116527,
+      "local_min": 0.030122388800873867,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_PH",
+        "JAKE_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.7194469320923769,
+      "diff_sd": 4.094561282819617,
+      "diff_mad": 1.0,
+      "slope_error": 0.8073721759809749,
+      "local_min": 0.7688793873239522,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_PH",
+        "JAKE_PH"
+      ],
+      "positive": false,
+      "pearson": 0.4877929235794165,
+      "diff_sd": 7.795218540795726,
+      "diff_mad": 6.0,
+      "slope_error": 1.033293697978597,
+      "local_min": 0.3767285157953003,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_LAP",
+        "ISA_PH"
+      ],
+      "positive": true,
+      "pearson": 0.5543072346373236,
+      "diff_sd": 3.864207391617601,
+      "diff_mad": 4.0,
+      "slope_error": 0.925328227571116,
+      "local_min": 0.08761893892313172,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_LAP",
+        "JAKE_IPD"
+      ],
+      "positive": false,
+      "pearson": 0.3370820796239201,
+      "diff_sd": 5.137612454087507,
+      "diff_mad": 3.0,
+      "slope_error": 1.2855579868708973,
+      "local_min": 0.3486975153526384,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_LAP",
+        "JAKE_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.4379805123447854,
+      "diff_sd": 4.1171127363664235,
+      "diff_mad": 2.0,
+      "slope_error": 1.073851203501094,
+      "local_min": 0.38178050189726026,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_LAP",
+        "JAKE_PH"
+      ],
+      "positive": false,
+      "pearson": 0.6904361538441459,
+      "diff_sd": 5.830951894845301,
+      "diff_mad": 5.0,
+      "slope_error": 0.295404814004376,
+      "local_min": 0.5319687782959581,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_PH",
+        "JAKE_IPD"
+      ],
+      "positive": false,
+      "pearson": 0.622572584461365,
+      "diff_sd": 3.265986323710904,
+      "diff_mad": 3.0000000000000004,
+      "slope_error": 0.6875,
+      "local_min": 0.7981060004427954,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_PH",
+        "JAKE_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.6142672407771135,
+      "diff_sd": 2.6874192494328497,
+      "diff_mad": 2.5,
+      "slope_error": 0.8020833333333334,
+      "local_min": 0.23628173157158672,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_PH",
+        "JAKE_PH"
+      ],
+      "positive": false,
+      "pearson": 0.44515905326851296,
+      "diff_sd": 6.86285402963656,
+      "diff_mad": 3.5,
+      "slope_error": 1.2951388888888888,
+      "local_min": 0.22472916345593713,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "JAKE_IPD",
+        "JAKE_LAP"
+      ],
+      "positive": true,
+      "pearson": 0.7453266907313291,
+      "diff_sd": 2.6246692913372702,
+      "diff_mad": 2.0,
+      "slope_error": 0.6666666666666667,
+      "local_min": 0.34660700223052593,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "JAKE_IPD",
+        "JAKE_PH"
+      ],
+      "positive": true,
+      "pearson": 0.46355887033122467,
+      "diff_sd": 7.067575063906333,
+      "diff_mad": 1.0,
+      "slope_error": 1.153846153846154,
+      "local_min": 0.4205548145541047,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_1ft_20261211-192128",
+      "cohort": "dec11",
+      "pair": [
+        "JAKE_LAP",
+        "JAKE_PH"
+      ],
+      "positive": true,
+      "pearson": 0.835249315555696,
+      "diff_sd": 5.094174838376733,
+      "diff_mad": 3.999999999999999,
+      "slope_error": 1.083333333333334,
+      "local_min": 0.8124875445903617,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_LAP",
+        "DAN_PH"
+      ],
+      "positive": true,
+      "pearson": 0.6505967905596554,
+      "diff_sd": 5.3771349478057155,
+      "diff_mad": 4.0,
+      "slope_error": 0.6278538812785388,
+      "local_min": 0.13820584774508593,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_LAP",
+        "ISA_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.10947328910723308,
+      "diff_sd": 6.855654600401044,
+      "diff_mad": 3.0,
+      "slope_error": 1.6267123287671237,
+      "local_min": 0.037422047186305096,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_LAP",
+        "ISA_PH"
+      ],
+      "positive": false,
+      "pearson": 0.10290667575157963,
+      "diff_sd": 8.569253104292818,
+      "diff_mad": 3.0000000000000004,
+      "slope_error": 1.9885844748858446,
+      "local_min": 0.046746358650523734,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_LAP",
+        "JAKE_IPD"
+      ],
+      "positive": false,
+      "pearson": 0.5461283026590473,
+      "diff_sd": 5.333333333333333,
+      "diff_mad": 3.0,
+      "slope_error": 0.9109589041095891,
+      "local_min": 0.17710186331778682,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_LAP",
+        "JAKE_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.2751577961758545,
+      "diff_sd": 5.995883361436462,
+      "diff_mad": 3.0000000000000004,
+      "slope_error": 1.3333333333333335,
+      "local_min": 0.0935121674595385,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_LAP",
+        "JAKE_PH"
+      ],
+      "positive": false,
+      "pearson": 0.2923252962239879,
+      "diff_sd": 8.717797887081348,
+      "diff_mad": 3.5,
+      "slope_error": 1.802083333333333,
+      "local_min": 0.06912050076948101,
+      "shared": 8
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_PH",
+        "ISA_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.5356945825336024,
+      "diff_sd": 5.7370358415224825,
+      "diff_mad": 4.999999999999999,
+      "slope_error": 0.9536390827517448,
+      "local_min": 0.4287463063454501,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_PH",
+        "ISA_PH"
+      ],
+      "positive": false,
+      "pearson": 0.49430959091345944,
+      "diff_sd": 7.104163272509236,
+      "diff_mad": 2.9999999999999996,
+      "slope_error": 1.0114656031904288,
+      "local_min": 0.6720052290384454,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_PH",
+        "JAKE_IPD"
+      ],
+      "positive": false,
+      "pearson": 0.8704640334527856,
+      "diff_sd": 3.3481153718487473,
+      "diff_mad": 2.0000000000000004,
+      "slope_error": 0.4212362911266201,
+      "local_min": 0.720997848043932,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_PH",
+        "JAKE_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.718950810118424,
+      "diff_sd": 4.546060565661952,
+      "diff_mad": 4.0,
+      "slope_error": 0.7372881355932204,
+      "local_min": 0.7695142743279388,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_PH",
+        "JAKE_PH"
+      ],
+      "positive": false,
+      "pearson": 0.6340166642974999,
+      "diff_sd": 7.176350047203662,
+      "diff_mad": 4.0,
+      "slope_error": 0.6377551020408162,
+      "local_min": 0.4318378796832534,
+      "shared": 8
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_LAP",
+        "ISA_PH"
+      ],
+      "positive": true,
+      "pearson": 0.8983088656452622,
+      "diff_sd": 3.1249691356500517,
+      "diff_mad": 1.0000000000000002,
+      "slope_error": 0.23581560283687897,
+      "local_min": 0.5546267780546923,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_LAP",
+        "JAKE_IPD"
+      ],
+      "positive": false,
+      "pearson": 0.5221109105524133,
+      "diff_sd": 4.944132324730441,
+      "diff_mad": 3.9999999999999996,
+      "slope_error": 0.946808510638298,
+      "local_min": 0.37304461123443355,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_LAP",
+        "JAKE_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.7523848208154359,
+      "diff_sd": 3.101174608211747,
+      "diff_mad": 3.0,
+      "slope_error": 0.5336879432624115,
+      "local_min": 0.3096874420018459,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_LAP",
+        "JAKE_PH"
+      ],
+      "positive": false,
+      "pearson": 0.6097357639843632,
+      "diff_sd": 6.533268228842284,
+      "diff_mad": 4.75,
+      "slope_error": 0.16896120150187754,
+      "local_min": 0.20408856176574552,
+      "shared": 8
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_PH",
+        "JAKE_IPD"
+      ],
+      "positive": false,
+      "pearson": 0.48004595450580456,
+      "diff_sd": 6.465482900433847,
+      "diff_mad": 6.0,
+      "slope_error": 1.030943025540275,
+      "local_min": 0.5562270273020172,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_PH",
+        "JAKE_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.6736179462367373,
+      "diff_sd": 4.863570806275398,
+      "diff_mad": 3.9999999999999996,
+      "slope_error": 0.7932220039292731,
+      "local_min": 0.2807354951732427,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_PH",
+        "JAKE_PH"
+      ],
+      "positive": false,
+      "pearson": 0.7012689376878293,
+      "diff_sd": 6.392133837772798,
+      "diff_mad": 5.0,
+      "slope_error": 0.40503432494279157,
+      "local_min": 0.3642758214923408,
+      "shared": 8
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "JAKE_IPD",
+        "JAKE_LAP"
+      ],
+      "positive": true,
+      "pearson": 0.8781640995632296,
+      "diff_sd": 2.543449587168799,
+      "diff_mad": 1.0000000000000002,
+      "slope_error": 0.41911764705882326,
+      "local_min": 0.9191721041747505,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "JAKE_IPD",
+        "JAKE_PH"
+      ],
+      "positive": true,
+      "pearson": 0.8571883723754731,
+      "diff_sd": 4.736823830374104,
+      "diff_mad": 1.0,
+      "slope_error": 0.17870722433460084,
+      "local_min": 0.8619668535292995,
+      "shared": 8
+    },
+    {
+      "recording": "dec11_4ft_20261211-191506",
+      "cohort": "dec11",
+      "pair": [
+        "JAKE_LAP",
+        "JAKE_PH"
+      ],
+      "positive": true,
+      "pearson": 0.9572758838617768,
+      "diff_sd": 4.3857011982122085,
+      "diff_mad": 2.5,
+      "slope_error": 1.294505494505493,
+      "local_min": 0.9492474282878555,
+      "shared": 8
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_LAP",
+        "DAN_PH"
+      ],
+      "positive": true,
+      "pearson": 0.5959514120601485,
+      "diff_sd": 6.226998490772391,
+      "diff_mad": 1.0000000000000004,
+      "slope_error": 0.30666666666666664,
+      "local_min": 0.3681026641038764,
+      "shared": 7
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_LAP",
+        "ISA_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.4731610244016346,
+      "diff_sd": 4.3147750753216885,
+      "diff_mad": 5.0,
+      "slope_error": 1.0841346153846154,
+      "local_min": 0.4064431001020314,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_LAP",
+        "ISA_PH"
+      ],
+      "positive": false,
+      "pearson": 0.772189722693339,
+      "diff_sd": 2.6649654437396615,
+      "diff_mad": 1.0000000000000002,
+      "slope_error": 0.3421052631578949,
+      "local_min": 0.37090055512641945,
+      "shared": 7
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_LAP",
+        "JAKE_IPD"
+      ],
+      "positive": false,
+      "pearson": 0.30741777837008916,
+      "diff_sd": 4.449996532111285,
+      "diff_mad": 2.0,
+      "slope_error": 1.5192307692307696,
+      "local_min": 0.4228809128451094,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_LAP",
+        "JAKE_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.3293222659565118,
+      "diff_sd": 3.80383172636082,
+      "diff_mad": 4.0,
+      "slope_error": 1.358173076923077,
+      "local_min": 0.15478756252978515,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_LAP",
+        "JAKE_PH"
+      ],
+      "positive": false,
+      "pearson": 0.25156414465626303,
+      "diff_sd": 5.645931562627778,
+      "diff_mad": 2.9999999999999996,
+      "slope_error": 1.9134615384615388,
+      "local_min": 0.16019275925357662,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_PH",
+        "ISA_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.896764595315382,
+      "diff_sd": 4.712120714991612,
+      "diff_mad": 4.999999999999999,
+      "slope_error": 0.7119509703779365,
+      "local_min": 0.2642977396044842,
+      "shared": 7
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_PH",
+        "ISA_PH"
+      ],
+      "positive": false,
+      "pearson": 0.905507236908162,
+      "diff_sd": 5.388877434122992,
+      "diff_mad": 5.999999999999999,
+      "slope_error": 0.6994091580502215,
+      "local_min": null,
+      "shared": 5
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_PH",
+        "JAKE_IPD"
+      ],
+      "positive": false,
+      "pearson": 0.7969703842583316,
+      "diff_sd": 5.111012519999519,
+      "diff_mad": 2.9999999999999996,
+      "slope_error": 0.6950970377936669,
+      "local_min": 0.5566138517072298,
+      "shared": 7
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_PH",
+        "JAKE_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.7997386020516678,
+      "diff_sd": 5.205962045225314,
+      "diff_mad": 4.0,
+      "slope_error": 0.7568947906026557,
+      "local_min": 0.25097087745412383,
+      "shared": 7
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "DAN_PH",
+        "JAKE_PH"
+      ],
+      "positive": false,
+      "pearson": 0.6962925581335104,
+      "diff_sd": 6.226998490772391,
+      "diff_mad": 5.000000000000001,
+      "slope_error": 0.7073544433094994,
+      "local_min": 0.2560249817628667,
+      "shared": 7
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_LAP",
+        "ISA_PH"
+      ],
+      "positive": true,
+      "pearson": 0.7338540899669217,
+      "diff_sd": 3.3806170189140663,
+      "diff_mad": 2.0,
+      "slope_error": 0.5969899665551839,
+      "local_min": 0.9907506464812492,
+      "shared": 7
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_LAP",
+        "JAKE_IPD"
+      ],
+      "positive": false,
+      "pearson": 0.694540382188195,
+      "diff_sd": 3.6750745352313836,
+      "diff_mad": 3.0,
+      "slope_error": 0.665362035225049,
+      "local_min": 0.044696748253374496,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_LAP",
+        "JAKE_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.5606582546257795,
+      "diff_sd": 4.0276819911981905,
+      "diff_mad": 2.0,
+      "slope_error": 0.9187866927592955,
+      "local_min": 0.35504481085154815,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_LAP",
+        "JAKE_PH"
+      ],
+      "positive": false,
+      "pearson": 0.5896789172298403,
+      "diff_sd": 4.96655480858378,
+      "diff_mad": 4.0,
+      "slope_error": 0.789628180039139,
+      "local_min": 0.3612742748780303,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_PH",
+        "JAKE_IPD"
+      ],
+      "positive": false,
+      "pearson": 0.5392469335950818,
+      "diff_sd": 4.337778985911137,
+      "diff_mad": 4.0,
+      "slope_error": 0.9121621621621621,
+      "local_min": 0.37990388464618463,
+      "shared": 7
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_PH",
+        "JAKE_LAP"
+      ],
+      "positive": false,
+      "pearson": 0.7219640016264304,
+      "diff_sd": 3.010186786529354,
+      "diff_mad": 1.0,
+      "slope_error": 0.605855855855856,
+      "local_min": 0.5870388279778489,
+      "shared": 7
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "ISA_PH",
+        "JAKE_PH"
+      ],
+      "positive": false,
+      "pearson": 0.5619660644223593,
+      "diff_sd": 5.082984821330627,
+      "diff_mad": 5.999999999999999,
+      "slope_error": 0.8153153153153155,
+      "local_min": 0.473792879081952,
+      "shared": 7
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "JAKE_IPD",
+        "JAKE_LAP"
+      ],
+      "positive": true,
+      "pearson": 0.6223598285209778,
+      "diff_sd": 3.381138678822875,
+      "diff_mad": 3.0,
+      "slope_error": 0.8095238095238095,
+      "local_min": 0.16634581440898466,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "JAKE_IPD",
+        "JAKE_PH"
+      ],
+      "positive": true,
+      "pearson": 0.8229911891533215,
+      "diff_sd": 3.2010800646417628,
+      "diff_mad": 1.0,
+      "slope_error": 0.1190476190476194,
+      "local_min": 0.6804428844075563,
+      "shared": 9
+    },
+    {
+      "recording": "dec11_14ft_20261211-192759",
+      "cohort": "dec11",
+      "pair": [
+        "JAKE_LAP",
+        "JAKE_PH"
+      ],
+      "positive": true,
+      "pearson": 0.7274246156643921,
+      "diff_sd": 3.7416573867739418,
+      "diff_mad": 3.0,
+      "slope_error": 0.20305676855895238,
+      "local_min": 0.23888351606645325,
+      "shared": 9
+    }
+  ],
+  "auc": {
+    "dec11": {
+      "pearson": 0.7847222222222222,
+      "diff_sd": 0.6777777777777778,
+      "diff_mad": 0.7597222222222222,
+      "slope_error": 0.7319444444444444,
+      "local_min": 0.6354609929078014
+    },
+    "dec7": {
+      "pearson": 0.7389705882352942,
+      "diff_sd": 0.6599264705882353,
+      "diff_mad": 0.5533088235294118,
+      "slope_error": 0.7150735294117647,
+      "local_min": 0.6938271604938272
+    },
+    "dec2_3": {
+      "pearson": 0.6733333333333333,
+      "diff_sd": 0.5155555555555555,
+      "diff_mad": 0.3844444444444444,
+      "slope_error": 0.6666666666666666,
+      "local_min": 0.5486111111111112
+    }
+  },
+  "fixed_penalty_sweep": {
+    "pearson_minus_0_diffsd": {
+      "tp": 24,
+      "fp": 16,
+      "fn": 22,
+      "f1": 0.5581395348837209
+    },
+    "pearson_minus_0.05_diffsd": {
+      "tp": 9,
+      "fp": 5,
+      "fn": 37,
+      "f1": 0.3
+    },
+    "pearson_minus_0.1_diffsd": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 44,
+      "f1": 0.08333333333333333
+    },
+    "pearson_minus_0.2_diffsd": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 46,
+      "f1": 0.0
+    }
+  }
+}

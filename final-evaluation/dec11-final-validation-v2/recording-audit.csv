@@ -1,0 +1,8 @@
+trial,ground_truth,window_type,eligible_pairwise,eligible_localization,note
+dec11_1ft_20261211-192128,independent device-group labels supplied,pose,True,False,receiver coordinates and target locations absent
+dec11_3ft_20261211-190604,independent device-group labels supplied,time,True,False,receiver coordinates and target locations absent
+dec11_4ft_20261211-191506,independent device-group labels supplied,pose,True,False,receiver coordinates and target locations absent
+dec11_7ft_real_20261211-185550,independent device-group labels supplied,time,True,False,receiver coordinates and target locations absent
+dec11_14ft_20261211-192759,independent device-group labels supplied,pose,True,False,receiver coordinates and target locations absent
+u_patrol04_dec11_20261211-174423,independent device-group labels supplied,pose,True,False,receiver coordinates and target locations absent
+dec11_upose_20261211-193713,no supplied placement/group truth,verified poses in raw canonical cache,False,False,not scored or used for calibration; no independent labels and no coordinates

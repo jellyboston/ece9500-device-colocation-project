@@ -37,7 +37,7 @@ def validate(config, profile):
         raise ValueError("invalid tie tolerance or restart probability")
 
 
-def extract(rows, devices, windows, config, rejected):
+def extract(rows, devices, windows, config, rejected, *, include_state=True):
     counts = defaultdict(Counter)
     packets = defaultdict(list)
     for row in rows:
@@ -74,16 +74,13 @@ def extract(rows, devices, windows, config, rejected):
                 continue
             shape = np.median(packets[key], axis=0)
             bands = np.median(shape.reshape(4, 13), axis=1).tolist()
-            features.append(
-                dict(
-                    device=device,
-                    window=window,
-                    shape=shape.tolist(),
-                    bands=bands,
-                    state=[bisect_right(config["thresholds"], x) for x in bands],
-                    packet_count=len(packets[key]),
-                )
-            )
+            feature = dict(device=device, window=window, shape=shape.tolist(), bands=bands,
+                           packet_count=len(packets[key]))
+            # The continuous alternative reuses the packet gate and normalized
+            # shapes but deliberately does not make or consume CSI states.
+            if include_state:
+                feature["state"] = [bisect_right(config["thresholds"], x) for x in bands]
+            features.append(feature)
     return coverage, features
 
 

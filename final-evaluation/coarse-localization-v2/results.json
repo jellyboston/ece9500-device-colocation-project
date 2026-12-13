@@ -1,0 +1,235 @@
+{
+  "support_audit": [
+    {
+      "trial": "finalt1_square_20261207-204133",
+      "receiver_coordinates": true,
+      "device_or_group_coordinates": false,
+      "spatial_error_supported": false,
+      "reason": "only squarepose.csv has recoverable receiver coordinates; no device/group position or room-region truth is shipped"
+    },
+    {
+      "trial": "finalt1_20261207-205637",
+      "receiver_coordinates": false,
+      "device_or_group_coordinates": false,
+      "spatial_error_supported": false,
+      "reason": "only squarepose.csv has recoverable receiver coordinates; no device/group position or room-region truth is shipped"
+    },
+    {
+      "trial": "finalt1_20261207-210820",
+      "receiver_coordinates": false,
+      "device_or_group_coordinates": false,
+      "spatial_error_supported": false,
+      "reason": "only squarepose.csv has recoverable receiver coordinates; no device/group position or room-region truth is shipped"
+    },
+    {
+      "trial": "finalt1_10pose_20261207-211539",
+      "receiver_coordinates": false,
+      "device_or_group_coordinates": false,
+      "spatial_error_supported": false,
+      "reason": "only squarepose.csv has recoverable receiver coordinates; no device/group position or room-region truth is shipped"
+    }
+  ],
+  "individual": [
+    {
+      "trial": "finalt1_square_20261207-204133",
+      "device": "JAKE_PH",
+      "samples": 11,
+      "strongest_x_m": 3.6,
+      "strongest_y_m": 0.6,
+      "centroid_x_m": 2.5271572493232157,
+      "centroid_y_m": 1.1212350373716198
+    },
+    {
+      "trial": "finalt1_square_20261207-204133",
+      "device": "WILL_LAP",
+      "samples": 11,
+      "strongest_x_m": 3.6,
+      "strongest_y_m": 0.0,
+      "centroid_x_m": 2.4547505811319947,
+      "centroid_y_m": 0.7960802615919137
+    },
+    {
+      "trial": "finalt1_square_20261207-204133",
+      "device": "JAKE_LAP",
+      "samples": 11,
+      "strongest_x_m": 3.6,
+      "strongest_y_m": 1.2,
+      "centroid_x_m": 2.441141279873944,
+      "centroid_y_m": 1.248031271963412
+    },
+    {
+      "trial": "finalt1_square_20261207-204133",
+      "device": "JAKE_IPD",
+      "samples": 10,
+      "strongest_x_m": 2.4,
+      "strongest_y_m": 0.0,
+      "centroid_x_m": 2.2336853571688255,
+      "centroid_y_m": 1.0051416192861997
+    },
+    {
+      "trial": "finalt1_square_20261207-204133",
+      "device": "WILL_PH",
+      "samples": 8,
+      "strongest_x_m": 1.2,
+      "strongest_y_m": 1.2,
+      "centroid_x_m": 2.5034480891089896,
+      "centroid_y_m": 1.2784449893609877
+    }
+  ],
+  "groups": [
+    {
+      "method": "oracle_truth",
+      "group_index": 0,
+      "devices": "JAKE_IPD--JAKE_LAP--JAKE_PH",
+      "devices_with_estimate": 3,
+      "x_m": 2.4058792935267816,
+      "y_m": 1.1285420498608545,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "oracle_truth",
+      "group_index": 1,
+      "devices": "WILL_LAP--WILL_PH",
+      "devices_with_estimate": 2,
+      "x_m": 2.475254795017045,
+      "y_m": 0.9991811995999448,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "original_rssi_rwr",
+      "group_index": 0,
+      "devices": "JAKE_IPD--WILL_LAP",
+      "devices_with_estimate": 2,
+      "x_m": 2.349481426863819,
+      "y_m": 0.8956332890653831,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "original_rssi_rwr",
+      "group_index": 1,
+      "devices": "JAKE_LAP--JAKE_PH",
+      "devices_with_estimate": 2,
+      "x_m": 2.48414926459858,
+      "y_m": 1.1846331546675157,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "original_rssi_rwr",
+      "group_index": 2,
+      "devices": "WILL_PH",
+      "devices_with_estimate": 1,
+      "x_m": 2.5034480891089896,
+      "y_m": 1.2784449893609877,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "original_pearson",
+      "group_index": 0,
+      "devices": "JAKE_IPD--WILL_LAP",
+      "devices_with_estimate": 2,
+      "x_m": 2.349481426863819,
+      "y_m": 0.8956332890653831,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "original_pearson",
+      "group_index": 1,
+      "devices": "JAKE_LAP--JAKE_PH",
+      "devices_with_estimate": 2,
+      "x_m": 2.48414926459858,
+      "y_m": 1.1846331546675157,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "original_pearson",
+      "group_index": 2,
+      "devices": "WILL_PH",
+      "devices_with_estimate": 1,
+      "x_m": 2.5034480891089896,
+      "y_m": 1.2784449893609877,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "frozen_pearson_complete",
+      "group_index": 0,
+      "devices": "JAKE_IPD--WILL_LAP",
+      "devices_with_estimate": 2,
+      "x_m": 2.349481426863819,
+      "y_m": 0.8956332890653831,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "frozen_pearson_complete",
+      "group_index": 1,
+      "devices": "JAKE_LAP--JAKE_PH",
+      "devices_with_estimate": 2,
+      "x_m": 2.48414926459858,
+      "y_m": 1.1846331546675157,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "frozen_pearson_complete",
+      "group_index": 2,
+      "devices": "WILL_PH",
+      "devices_with_estimate": 1,
+      "x_m": 2.5034480891089896,
+      "y_m": 1.2784449893609877,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "calibrated_direct_three_layer",
+      "group_index": 0,
+      "devices": "JAKE_IPD",
+      "devices_with_estimate": 1,
+      "x_m": 2.2336853571688255,
+      "y_m": 1.0051416192861997,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "calibrated_direct_three_layer",
+      "group_index": 1,
+      "devices": "JAKE_LAP--JAKE_PH",
+      "devices_with_estimate": 2,
+      "x_m": 2.48414926459858,
+      "y_m": 1.1846331546675157,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "calibrated_direct_three_layer",
+      "group_index": 2,
+      "devices": "WILL_LAP--WILL_PH",
+      "devices_with_estimate": 2,
+      "x_m": 2.475254795017045,
+      "y_m": 0.9991811995999448,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "full_tone_heterogeneous_rwr",
+      "group_index": 0,
+      "devices": "JAKE_IPD--JAKE_LAP--JAKE_PH--WILL_LAP--WILL_PH",
+      "devices_with_estimate": 5,
+      "x_m": 2.4317250685917817,
+      "y_m": 1.0803487919205157,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "reduced_csi_heterogeneous_rwr",
+      "group_index": 0,
+      "devices": "JAKE_IPD--JAKE_LAP--JAKE_PH--WILL_PH",
+      "devices_with_estimate": 4,
+      "x_m": 2.4253930526432232,
+      "y_m": 1.1585226377608813,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "reduced_csi_heterogeneous_rwr",
+      "group_index": 1,
+      "devices": "WILL_LAP",
+      "devices_with_estimate": 1,
+      "x_m": 2.4547505811319947,
+      "y_m": 0.7960802615919138,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    }
+  ],
+  "elapsed_seconds": 28.77029720799692
+}

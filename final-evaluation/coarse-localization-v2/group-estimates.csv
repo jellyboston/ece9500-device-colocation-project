@@ -1,0 +1,18 @@
+method,group_index,devices,devices_with_estimate,x_m,y_m,matching_status
+oracle_truth,0,JAKE_IPD--JAKE_LAP--JAKE_PH,3,2.4058792935267816,1.1285420498608545,no device/group location truth shipped; unavailable coordinate join is retained
+oracle_truth,1,WILL_LAP--WILL_PH,2,2.475254795017045,0.9991811995999448,no device/group location truth shipped; unavailable coordinate join is retained
+original_rssi_rwr,0,JAKE_IPD--WILL_LAP,2,2.349481426863819,0.8956332890653831,no device/group location truth shipped; unavailable coordinate join is retained
+original_rssi_rwr,1,JAKE_LAP--JAKE_PH,2,2.48414926459858,1.1846331546675157,no device/group location truth shipped; unavailable coordinate join is retained
+original_rssi_rwr,2,WILL_PH,1,2.5034480891089896,1.2784449893609877,no device/group location truth shipped; unavailable coordinate join is retained
+original_pearson,0,JAKE_IPD--WILL_LAP,2,2.349481426863819,0.8956332890653831,no device/group location truth shipped; unavailable coordinate join is retained
+original_pearson,1,JAKE_LAP--JAKE_PH,2,2.48414926459858,1.1846331546675157,no device/group location truth shipped; unavailable coordinate join is retained
+original_pearson,2,WILL_PH,1,2.5034480891089896,1.2784449893609877,no device/group location truth shipped; unavailable coordinate join is retained
+frozen_pearson_complete,0,JAKE_IPD--WILL_LAP,2,2.349481426863819,0.8956332890653831,no device/group location truth shipped; unavailable coordinate join is retained
+frozen_pearson_complete,1,JAKE_LAP--JAKE_PH,2,2.48414926459858,1.1846331546675157,no device/group location truth shipped; unavailable coordinate join is retained
+frozen_pearson_complete,2,WILL_PH,1,2.5034480891089896,1.2784449893609877,no device/group location truth shipped; unavailable coordinate join is retained
+calibrated_direct_three_layer,0,JAKE_IPD,1,2.2336853571688255,1.0051416192861997,no device/group location truth shipped; unavailable coordinate join is retained
+calibrated_direct_three_layer,1,JAKE_LAP--JAKE_PH,2,2.48414926459858,1.1846331546675157,no device/group location truth shipped; unavailable coordinate join is retained
+calibrated_direct_three_layer,2,WILL_LAP--WILL_PH,2,2.475254795017045,0.9991811995999448,no device/group location truth shipped; unavailable coordinate join is retained
+full_tone_heterogeneous_rwr,0,JAKE_IPD--JAKE_LAP--JAKE_PH--WILL_LAP--WILL_PH,5,2.4317250685917817,1.0803487919205157,no device/group location truth shipped; unavailable coordinate join is retained
+reduced_csi_heterogeneous_rwr,0,JAKE_IPD--JAKE_LAP--JAKE_PH--WILL_PH,4,2.4253930526432232,1.1585226377608813,no device/group location truth shipped; unavailable coordinate join is retained
+reduced_csi_heterogeneous_rwr,1,WILL_LAP,1,2.4547505811319947,0.7960802615919138,no device/group location truth shipped; unavailable coordinate join is retained

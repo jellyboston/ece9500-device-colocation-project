@@ -1,0 +1,189 @@
+{
+  "support_audit": [
+    {
+      "trial": "finalt1_square_20261207-204133",
+      "receiver_coordinates": true,
+      "device_or_group_coordinates": false,
+      "spatial_error_supported": false,
+      "reason": "only squarepose.csv has recoverable receiver coordinates; no device/group position or room-region truth is shipped"
+    },
+    {
+      "trial": "finalt1_20261207-205637",
+      "receiver_coordinates": false,
+      "device_or_group_coordinates": false,
+      "spatial_error_supported": false,
+      "reason": "only squarepose.csv has recoverable receiver coordinates; no device/group position or room-region truth is shipped"
+    },
+    {
+      "trial": "finalt1_20261207-210820",
+      "receiver_coordinates": false,
+      "device_or_group_coordinates": false,
+      "spatial_error_supported": false,
+      "reason": "only squarepose.csv has recoverable receiver coordinates; no device/group position or room-region truth is shipped"
+    },
+    {
+      "trial": "finalt1_10pose_20261207-211539",
+      "receiver_coordinates": false,
+      "device_or_group_coordinates": false,
+      "spatial_error_supported": false,
+      "reason": "only squarepose.csv has recoverable receiver coordinates; no device/group position or room-region truth is shipped"
+    }
+  ],
+  "individual": [],
+  "groups": [
+    {
+      "method": "oracle_truth",
+      "group_index": 0,
+      "devices": "JAKE_IPD--JAKE_LAP--JAKE_PH",
+      "devices_with_estimate": 0,
+      "x_m": null,
+      "y_m": null,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "oracle_truth",
+      "group_index": 1,
+      "devices": "WILL_LAP--WILL_PH",
+      "devices_with_estimate": 0,
+      "x_m": null,
+      "y_m": null,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "original_rssi_rwr",
+      "group_index": 0,
+      "devices": "JAKE_IPD--WILL_LAP",
+      "devices_with_estimate": 0,
+      "x_m": null,
+      "y_m": null,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "original_rssi_rwr",
+      "group_index": 1,
+      "devices": "JAKE_LAP--JAKE_PH",
+      "devices_with_estimate": 0,
+      "x_m": null,
+      "y_m": null,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "original_rssi_rwr",
+      "group_index": 2,
+      "devices": "WILL_PH",
+      "devices_with_estimate": 0,
+      "x_m": null,
+      "y_m": null,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "original_pearson",
+      "group_index": 0,
+      "devices": "JAKE_IPD--WILL_LAP",
+      "devices_with_estimate": 0,
+      "x_m": null,
+      "y_m": null,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "original_pearson",
+      "group_index": 1,
+      "devices": "JAKE_LAP--JAKE_PH",
+      "devices_with_estimate": 0,
+      "x_m": null,
+      "y_m": null,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "original_pearson",
+      "group_index": 2,
+      "devices": "WILL_PH",
+      "devices_with_estimate": 0,
+      "x_m": null,
+      "y_m": null,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "frozen_pearson_complete",
+      "group_index": 0,
+      "devices": "JAKE_IPD--WILL_LAP",
+      "devices_with_estimate": 0,
+      "x_m": null,
+      "y_m": null,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "frozen_pearson_complete",
+      "group_index": 1,
+      "devices": "JAKE_LAP--JAKE_PH",
+      "devices_with_estimate": 0,
+      "x_m": null,
+      "y_m": null,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "frozen_pearson_complete",
+      "group_index": 2,
+      "devices": "WILL_PH",
+      "devices_with_estimate": 0,
+      "x_m": null,
+      "y_m": null,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "calibrated_direct_three_layer",
+      "group_index": 0,
+      "devices": "JAKE_IPD",
+      "devices_with_estimate": 0,
+      "x_m": null,
+      "y_m": null,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "calibrated_direct_three_layer",
+      "group_index": 1,
+      "devices": "JAKE_LAP--JAKE_PH",
+      "devices_with_estimate": 0,
+      "x_m": null,
+      "y_m": null,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "calibrated_direct_three_layer",
+      "group_index": 2,
+      "devices": "WILL_LAP--WILL_PH",
+      "devices_with_estimate": 0,
+      "x_m": null,
+      "y_m": null,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "full_tone_heterogeneous_rwr",
+      "group_index": 0,
+      "devices": "JAKE_IPD--JAKE_LAP--JAKE_PH--WILL_LAP--WILL_PH",
+      "devices_with_estimate": 0,
+      "x_m": null,
+      "y_m": null,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "reduced_csi_heterogeneous_rwr",
+      "group_index": 0,
+      "devices": "JAKE_IPD--JAKE_LAP--JAKE_PH--WILL_PH",
+      "devices_with_estimate": 0,
+      "x_m": null,
+      "y_m": null,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    },
+    {
+      "method": "reduced_csi_heterogeneous_rwr",
+      "group_index": 1,
+      "devices": "WILL_LAP",
+      "devices_with_estimate": 0,
+      "x_m": null,
+      "y_m": null,
+      "matching_status": "no device/group location truth shipped; unavailable coordinate join is retained"
+    }
+  ],
+  "elapsed_seconds": 28.39768387499862
+}

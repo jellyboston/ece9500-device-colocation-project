@@ -1,0 +1,1290 @@
+{
+  "decision_counts": {
+    "no": {
+      "no": 4,
+      "unknown": 0,
+      "yes": 3
+    },
+    "unknown": {
+      "no": 0,
+      "unknown": 0,
+      "yes": 0
+    },
+    "yes": {
+      "no": 2,
+      "unknown": 0,
+      "yes": 1
+    }
+  },
+  "device_mapping": {
+    "JAKE_IPD": null,
+    "JAKE_LAP": null,
+    "JAKE_PH": null,
+    "WILL_LAP": null,
+    "WILL_PH": null
+  },
+  "excluded_reference_transmitters": [
+    "TX1",
+    "TX2"
+  ],
+  "inputs": {
+    "csi": {
+      "method": "rwr",
+      "nominations": {
+        "JAKE_IPD": [
+          "JAKE_PH",
+          "WILL_LAP"
+        ],
+        "JAKE_LAP": [
+          "WILL_LAP",
+          "JAKE_PH"
+        ],
+        "JAKE_PH": [
+          "JAKE_IPD",
+          "JAKE_LAP"
+        ],
+        "WILL_LAP": [
+          "JAKE_LAP",
+          "WILL_PH"
+        ],
+        "WILL_PH": [
+          "WILL_LAP",
+          "JAKE_LAP"
+        ]
+      },
+      "packet_counts": {
+        "JAKE_IPD": {
+          "P1": 154,
+          "P10": 13,
+          "P11": 11,
+          "P2": 439,
+          "P3": 370,
+          "P4": 0,
+          "P5": 28,
+          "P6": 5,
+          "P7": 26,
+          "P8": 17,
+          "P9": 26
+        },
+        "JAKE_LAP": {
+          "P1": 2,
+          "P10": 33,
+          "P11": 57,
+          "P2": 36,
+          "P3": 52,
+          "P4": 52,
+          "P5": 51,
+          "P6": 66,
+          "P7": 71,
+          "P8": 46,
+          "P9": 55
+        },
+        "JAKE_PH": {
+          "P1": 894,
+          "P10": 125,
+          "P11": 159,
+          "P2": 636,
+          "P3": 412,
+          "P4": 372,
+          "P5": 602,
+          "P6": 267,
+          "P7": 276,
+          "P8": 662,
+          "P9": 403
+        },
+        "WILL_LAP": {
+          "P1": 42,
+          "P10": 63,
+          "P11": 56,
+          "P2": 41,
+          "P3": 31,
+          "P4": 32,
+          "P5": 57,
+          "P6": 71,
+          "P7": 58,
+          "P8": 48,
+          "P9": 45
+        },
+        "WILL_PH": {
+          "P1": 0,
+          "P10": 0,
+          "P11": 6,
+          "P2": 2,
+          "P3": 0,
+          "P4": 151,
+          "P5": 1,
+          "P6": 4,
+          "P7": 2,
+          "P8": 4,
+          "P9": 4
+        }
+      },
+      "settings": {
+        "config": {
+          "min_packets": 3,
+          "min_shared": 3,
+          "min_windows": 3,
+          "restart_probability": 0.15,
+          "thresholds": [
+            0.75,
+            1.25
+          ],
+          "tie_tolerance": 1e-09
+        },
+        "profile": {
+          "channel": 6,
+          "layout": "wisniff-52-neg26-pos26-no-dc",
+          "provenance": "Operator assumption for exploratory inspection of the December channel 6 recordings"
+        }
+      },
+      "tied_candidates": {
+        "JAKE_IPD": [],
+        "JAKE_LAP": [],
+        "JAKE_PH": [],
+        "WILL_LAP": [],
+        "WILL_PH": []
+      },
+      "usable_windows": {
+        "JAKE_IPD": [
+          "P1",
+          "P10",
+          "P11",
+          "P2",
+          "P3",
+          "P5",
+          "P6",
+          "P7",
+          "P8",
+          "P9"
+        ],
+        "JAKE_LAP": [
+          "P10",
+          "P11",
+          "P2",
+          "P3",
+          "P4",
+          "P5",
+          "P6",
+          "P7",
+          "P8",
+          "P9"
+        ],
+        "JAKE_PH": [
+          "P1",
+          "P10",
+          "P11",
+          "P2",
+          "P3",
+          "P4",
+          "P5",
+          "P6",
+          "P7",
+          "P8",
+          "P9"
+        ],
+        "WILL_LAP": [
+          "P1",
+          "P10",
+          "P11",
+          "P2",
+          "P3",
+          "P4",
+          "P5",
+          "P6",
+          "P7",
+          "P8",
+          "P9"
+        ],
+        "WILL_PH": [
+          "P11",
+          "P4",
+          "P6",
+          "P8",
+          "P9"
+        ]
+      }
+    },
+    "rssi": {
+      "method": "rwr",
+      "nominations": {
+        "JAKE_IPD": [
+          "JAKE_LAP",
+          "WILL_LAP"
+        ],
+        "JAKE_LAP": [
+          "JAKE_PH",
+          "JAKE_IPD"
+        ],
+        "JAKE_PH": [
+          "JAKE_LAP",
+          "JAKE_IPD"
+        ],
+        "WILL_LAP": [
+          "JAKE_IPD",
+          "JAKE_PH"
+        ],
+        "WILL_PH": [
+          "JAKE_IPD",
+          "JAKE_LAP"
+        ]
+      },
+      "packet_counts": {
+        "JAKE_IPD": {
+          "P1": 154,
+          "P10": 13,
+          "P11": 11,
+          "P2": 439,
+          "P3": 370,
+          "P4": 0,
+          "P5": 28,
+          "P6": 5,
+          "P7": 26,
+          "P8": 17,
+          "P9": 26
+        },
+        "JAKE_LAP": {
+          "P1": 2,
+          "P10": 33,
+          "P11": 57,
+          "P2": 36,
+          "P3": 52,
+          "P4": 52,
+          "P5": 51,
+          "P6": 66,
+          "P7": 71,
+          "P8": 46,
+          "P9": 55
+        },
+        "JAKE_PH": {
+          "P1": 894,
+          "P10": 125,
+          "P11": 159,
+          "P2": 636,
+          "P3": 412,
+          "P4": 372,
+          "P5": 602,
+          "P6": 267,
+          "P7": 276,
+          "P8": 662,
+          "P9": 403
+        },
+        "WILL_LAP": {
+          "P1": 42,
+          "P10": 63,
+          "P11": 56,
+          "P2": 41,
+          "P3": 31,
+          "P4": 32,
+          "P5": 57,
+          "P6": 71,
+          "P7": 58,
+          "P8": 48,
+          "P9": 45
+        },
+        "WILL_PH": {
+          "P1": 0,
+          "P10": 0,
+          "P11": 6,
+          "P2": 2,
+          "P3": 0,
+          "P4": 151,
+          "P5": 1,
+          "P6": 4,
+          "P7": 2,
+          "P8": 4,
+          "P9": 4
+        }
+      },
+      "settings": {
+        "grouping": {
+          "max_devices_per_group": 2,
+          "min_directional_similarity": 0.0
+        },
+        "rssi": {
+          "max_packets_weight": 10,
+          "min_packets_per_device_pose": 3,
+          "min_poses_per_device": 3,
+          "min_shared_poses": 3,
+          "relative_bin_thresholds_db": [
+            -8,
+            -3,
+            3,
+            8
+          ]
+        },
+        "rwr": {
+          "max_iterations": 1000,
+          "restart_probability": 0.15,
+          "tolerance": 1e-10
+        }
+      },
+      "tied_candidates": {
+        "JAKE_IPD": [],
+        "JAKE_LAP": [],
+        "JAKE_PH": [],
+        "WILL_LAP": [],
+        "WILL_PH": []
+      },
+      "usable_windows": {
+        "JAKE_IPD": [
+          "P1",
+          "P10",
+          "P11",
+          "P2",
+          "P3",
+          "P5",
+          "P6",
+          "P7",
+          "P8",
+          "P9"
+        ],
+        "JAKE_LAP": [
+          "P10",
+          "P11",
+          "P2",
+          "P3",
+          "P4",
+          "P5",
+          "P6",
+          "P7",
+          "P8",
+          "P9"
+        ],
+        "JAKE_PH": [
+          "P1",
+          "P10",
+          "P11",
+          "P2",
+          "P3",
+          "P4",
+          "P5",
+          "P6",
+          "P7",
+          "P8",
+          "P9"
+        ],
+        "WILL_LAP": [
+          "P1",
+          "P10",
+          "P11",
+          "P2",
+          "P3",
+          "P4",
+          "P5",
+          "P6",
+          "P7",
+          "P8",
+          "P9"
+        ],
+        "WILL_PH": [
+          "P11",
+          "P4",
+          "P6",
+          "P8",
+          "P9"
+        ]
+      }
+    }
+  },
+  "methods": {
+    "and": {
+      "abstentions": {},
+      "conflicts": [],
+      "groups": [
+        [
+          "JAKE_IPD"
+        ],
+        [
+          "JAKE_LAP",
+          "JAKE_PH"
+        ],
+        [
+          "WILL_LAP"
+        ],
+        [
+          "WILL_PH"
+        ]
+      ],
+      "status": {
+        "JAKE_IPD": "unmatched",
+        "JAKE_LAP": "paired",
+        "JAKE_PH": "paired",
+        "WILL_LAP": "unmatched",
+        "WILL_PH": "unmatched"
+      }
+    },
+    "csi": {
+      "abstentions": {
+        "JAKE_IPD": [
+          "fusion_conflict"
+        ],
+        "JAKE_LAP": [
+          "fusion_conflict"
+        ],
+        "JAKE_PH": [
+          "fusion_conflict"
+        ],
+        "WILL_LAP": [
+          "fusion_conflict"
+        ],
+        "WILL_PH": [
+          "fusion_conflict"
+        ]
+      },
+      "conflicts": [
+        {
+          "devices": [
+            "JAKE_IPD",
+            "JAKE_LAP",
+            "JAKE_PH",
+            "WILL_LAP",
+            "WILL_PH"
+          ],
+          "edges": [
+            {
+              "devices": [
+                "JAKE_IPD",
+                "JAKE_PH"
+              ],
+              "supported_by": [
+                "csi"
+              ]
+            },
+            {
+              "devices": [
+                "JAKE_LAP",
+                "JAKE_PH"
+              ],
+              "supported_by": [
+                "csi"
+              ]
+            },
+            {
+              "devices": [
+                "JAKE_LAP",
+                "WILL_LAP"
+              ],
+              "supported_by": [
+                "csi"
+              ]
+            },
+            {
+              "devices": [
+                "WILL_LAP",
+                "WILL_PH"
+              ],
+              "supported_by": [
+                "csi"
+              ]
+            }
+          ]
+        }
+      ],
+      "groups": [],
+      "status": {
+        "JAKE_IPD": "ambiguous",
+        "JAKE_LAP": "ambiguous",
+        "JAKE_PH": "ambiguous",
+        "WILL_LAP": "ambiguous",
+        "WILL_PH": "ambiguous"
+      }
+    },
+    "or": {
+      "abstentions": {
+        "JAKE_IPD": [
+          "fusion_conflict"
+        ],
+        "JAKE_LAP": [
+          "fusion_conflict"
+        ],
+        "JAKE_PH": [
+          "fusion_conflict"
+        ],
+        "WILL_LAP": [
+          "fusion_conflict"
+        ],
+        "WILL_PH": [
+          "fusion_conflict"
+        ]
+      },
+      "conflicts": [
+        {
+          "devices": [
+            "JAKE_IPD",
+            "JAKE_LAP",
+            "JAKE_PH",
+            "WILL_LAP",
+            "WILL_PH"
+          ],
+          "edges": [
+            {
+              "devices": [
+                "JAKE_IPD",
+                "JAKE_LAP"
+              ],
+              "supported_by": [
+                "rssi"
+              ]
+            },
+            {
+              "devices": [
+                "JAKE_IPD",
+                "JAKE_PH"
+              ],
+              "supported_by": [
+                "csi"
+              ]
+            },
+            {
+              "devices": [
+                "JAKE_IPD",
+                "WILL_LAP"
+              ],
+              "supported_by": [
+                "rssi"
+              ]
+            },
+            {
+              "devices": [
+                "JAKE_LAP",
+                "JAKE_PH"
+              ],
+              "supported_by": [
+                "rssi",
+                "csi"
+              ]
+            },
+            {
+              "devices": [
+                "JAKE_LAP",
+                "WILL_LAP"
+              ],
+              "supported_by": [
+                "csi"
+              ]
+            },
+            {
+              "devices": [
+                "WILL_LAP",
+                "WILL_PH"
+              ],
+              "supported_by": [
+                "csi"
+              ]
+            }
+          ]
+        }
+      ],
+      "groups": [],
+      "status": {
+        "JAKE_IPD": "ambiguous",
+        "JAKE_LAP": "ambiguous",
+        "JAKE_PH": "ambiguous",
+        "WILL_LAP": "ambiguous",
+        "WILL_PH": "ambiguous"
+      }
+    },
+    "rssi": {
+      "abstentions": {
+        "JAKE_IPD": [
+          "fusion_conflict"
+        ],
+        "JAKE_LAP": [
+          "fusion_conflict"
+        ],
+        "JAKE_PH": [
+          "fusion_conflict"
+        ],
+        "WILL_LAP": [
+          "fusion_conflict"
+        ]
+      },
+      "conflicts": [
+        {
+          "devices": [
+            "JAKE_IPD",
+            "JAKE_LAP",
+            "JAKE_PH",
+            "WILL_LAP"
+          ],
+          "edges": [
+            {
+              "devices": [
+                "JAKE_IPD",
+                "JAKE_LAP"
+              ],
+              "supported_by": [
+                "rssi"
+              ]
+            },
+            {
+              "devices": [
+                "JAKE_IPD",
+                "WILL_LAP"
+              ],
+              "supported_by": [
+                "rssi"
+              ]
+            },
+            {
+              "devices": [
+                "JAKE_LAP",
+                "JAKE_PH"
+              ],
+              "supported_by": [
+                "rssi"
+              ]
+            }
+          ]
+        }
+      ],
+      "groups": [
+        [
+          "WILL_PH"
+        ]
+      ],
+      "status": {
+        "JAKE_IPD": "ambiguous",
+        "JAKE_LAP": "ambiguous",
+        "JAKE_PH": "ambiguous",
+        "WILL_LAP": "ambiguous",
+        "WILL_PH": "unmatched"
+      }
+    }
+  },
+  "pairs": [
+    {
+      "and": "no",
+      "csi": "no",
+      "devices": [
+        "JAKE_IPD",
+        "JAKE_LAP"
+      ],
+      "evidence": {
+        "csi": {
+          "decision": "no",
+          "eligible": true,
+          "ranks": [
+            3,
+            3
+          ],
+          "reasons": [
+            "matching_rule_declined"
+          ],
+          "scores": [
+            0.009212001696728955,
+            0.009212001696728957
+          ],
+          "shared_windows": [
+            "P10",
+            "P11",
+            "P2",
+            "P3",
+            "P5",
+            "P6",
+            "P7",
+            "P8",
+            "P9"
+          ]
+        },
+        "rssi": {
+          "decision": "yes",
+          "eligible": true,
+          "ranks": [
+            1,
+            2
+          ],
+          "reasons": [
+            "mutual_nomination"
+          ],
+          "scores": [
+            0.08585463669532829,
+            0.08585463669532827
+          ],
+          "shared_windows": [
+            "P10",
+            "P11",
+            "P2",
+            "P3",
+            "P5",
+            "P6",
+            "P7",
+            "P8",
+            "P9"
+          ]
+        }
+      },
+      "or": "yes",
+      "rssi": "yes"
+    },
+    {
+      "and": "no",
+      "csi": "yes",
+      "devices": [
+        "JAKE_IPD",
+        "JAKE_PH"
+      ],
+      "evidence": {
+        "csi": {
+          "decision": "yes",
+          "eligible": true,
+          "ranks": [
+            1,
+            1
+          ],
+          "reasons": [
+            "mutual_nomination"
+          ],
+          "scores": [
+            0.04553330738339091,
+            0.04553330738339089
+          ],
+          "shared_windows": [
+            "P1",
+            "P10",
+            "P11",
+            "P2",
+            "P3",
+            "P5",
+            "P6",
+            "P7",
+            "P8",
+            "P9"
+          ]
+        },
+        "rssi": {
+          "decision": "no",
+          "eligible": true,
+          "ranks": [
+            3,
+            2
+          ],
+          "reasons": [
+            "matching_rule_declined"
+          ],
+          "scores": [
+            0.07116980312230385,
+            0.07116980312230388
+          ],
+          "shared_windows": [
+            "P1",
+            "P10",
+            "P11",
+            "P2",
+            "P3",
+            "P5",
+            "P6",
+            "P7",
+            "P8",
+            "P9"
+          ]
+        }
+      },
+      "or": "yes",
+      "rssi": "no"
+    },
+    {
+      "and": "no",
+      "csi": "no",
+      "devices": [
+        "JAKE_IPD",
+        "WILL_LAP"
+      ],
+      "evidence": {
+        "csi": {
+          "decision": "no",
+          "eligible": true,
+          "ranks": [
+            2,
+            3
+          ],
+          "reasons": [
+            "matching_rule_declined"
+          ],
+          "scores": [
+            0.03883899464755147,
+            0.03883899464755147
+          ],
+          "shared_windows": [
+            "P1",
+            "P10",
+            "P11",
+            "P2",
+            "P3",
+            "P5",
+            "P6",
+            "P7",
+            "P8",
+            "P9"
+          ]
+        },
+        "rssi": {
+          "decision": "yes",
+          "eligible": true,
+          "ranks": [
+            2,
+            1
+          ],
+          "reasons": [
+            "mutual_nomination"
+          ],
+          "scores": [
+            0.07887819932870564,
+            0.07887819932870561
+          ],
+          "shared_windows": [
+            "P1",
+            "P10",
+            "P11",
+            "P2",
+            "P3",
+            "P5",
+            "P6",
+            "P7",
+            "P8",
+            "P9"
+          ]
+        }
+      },
+      "or": "yes",
+      "rssi": "yes"
+    },
+    {
+      "and": "no",
+      "csi": "no",
+      "devices": [
+        "JAKE_IPD",
+        "WILL_PH"
+      ],
+      "evidence": {
+        "csi": {
+          "decision": "no",
+          "eligible": true,
+          "ranks": [
+            4,
+            3
+          ],
+          "reasons": [
+            "matching_rule_declined"
+          ],
+          "scores": [
+            0.005435578431475234,
+            0.005435578431475232
+          ],
+          "shared_windows": [
+            "P11",
+            "P6",
+            "P8",
+            "P9"
+          ]
+        },
+        "rssi": {
+          "decision": "no",
+          "eligible": true,
+          "ranks": [
+            4,
+            1
+          ],
+          "reasons": [
+            "matching_rule_declined"
+          ],
+          "scores": [
+            0.04628976278597553,
+            0.04628976278597555
+          ],
+          "shared_windows": [
+            "P11",
+            "P6",
+            "P8",
+            "P9"
+          ]
+        }
+      },
+      "or": "no",
+      "rssi": "no"
+    },
+    {
+      "and": "yes",
+      "csi": "yes",
+      "devices": [
+        "JAKE_LAP",
+        "JAKE_PH"
+      ],
+      "evidence": {
+        "csi": {
+          "decision": "yes",
+          "eligible": true,
+          "ranks": [
+            2,
+            2
+          ],
+          "reasons": [
+            "mutual_nomination"
+          ],
+          "scores": [
+            0.03259577000560838,
+            0.032595770005608385
+          ],
+          "shared_windows": [
+            "P10",
+            "P11",
+            "P2",
+            "P3",
+            "P4",
+            "P5",
+            "P6",
+            "P7",
+            "P8",
+            "P9"
+          ]
+        },
+        "rssi": {
+          "decision": "yes",
+          "eligible": true,
+          "ranks": [
+            1,
+            1
+          ],
+          "reasons": [
+            "mutual_nomination"
+          ],
+          "scores": [
+            0.08838607265779032,
+            0.08838607265779037
+          ],
+          "shared_windows": [
+            "P10",
+            "P11",
+            "P2",
+            "P3",
+            "P4",
+            "P5",
+            "P6",
+            "P7",
+            "P8",
+            "P9"
+          ]
+        }
+      },
+      "or": "yes",
+      "rssi": "yes"
+    },
+    {
+      "and": "no",
+      "csi": "yes",
+      "devices": [
+        "JAKE_LAP",
+        "WILL_LAP"
+      ],
+      "evidence": {
+        "csi": {
+          "decision": "yes",
+          "eligible": true,
+          "ranks": [
+            1,
+            1
+          ],
+          "reasons": [
+            "mutual_nomination"
+          ],
+          "scores": [
+            0.060129880254387334,
+            0.06012988025438732
+          ],
+          "shared_windows": [
+            "P10",
+            "P11",
+            "P2",
+            "P3",
+            "P4",
+            "P5",
+            "P6",
+            "P7",
+            "P8",
+            "P9"
+          ]
+        },
+        "rssi": {
+          "decision": "no",
+          "eligible": true,
+          "ranks": [
+            3,
+            3
+          ],
+          "reasons": [
+            "matching_rule_declined"
+          ],
+          "scores": [
+            0.06523596197548055,
+            0.06523596197548055
+          ],
+          "shared_windows": [
+            "P10",
+            "P11",
+            "P2",
+            "P3",
+            "P4",
+            "P5",
+            "P6",
+            "P7",
+            "P8",
+            "P9"
+          ]
+        }
+      },
+      "or": "yes",
+      "rssi": "no"
+    },
+    {
+      "and": "no",
+      "csi": "no",
+      "devices": [
+        "JAKE_LAP",
+        "WILL_PH"
+      ],
+      "evidence": {
+        "csi": {
+          "decision": "no",
+          "eligible": true,
+          "ranks": [
+            4,
+            2
+          ],
+          "reasons": [
+            "matching_rule_declined"
+          ],
+          "scores": [
+            0.00841527138088571,
+            0.008415271380885703
+          ],
+          "shared_windows": [
+            "P11",
+            "P4",
+            "P6",
+            "P8",
+            "P9"
+          ]
+        },
+        "rssi": {
+          "decision": "no",
+          "eligible": true,
+          "ranks": [
+            4,
+            2
+          ],
+          "reasons": [
+            "matching_rule_declined"
+          ],
+          "scores": [
+            0.04604775730272209,
+            0.0460477573027221
+          ],
+          "shared_windows": [
+            "P11",
+            "P4",
+            "P6",
+            "P8",
+            "P9"
+          ]
+        }
+      },
+      "or": "no",
+      "rssi": "no"
+    },
+    {
+      "and": "no",
+      "csi": "no",
+      "devices": [
+        "JAKE_PH",
+        "WILL_LAP"
+      ],
+      "evidence": {
+        "csi": {
+          "decision": "no",
+          "eligible": true,
+          "ranks": [
+            3,
+            4
+          ],
+          "reasons": [
+            "matching_rule_declined"
+          ],
+          "scores": [
+            0.02918759697904092,
+            0.029187596979040935
+          ],
+          "shared_windows": [
+            "P1",
+            "P10",
+            "P11",
+            "P2",
+            "P3",
+            "P4",
+            "P5",
+            "P6",
+            "P7",
+            "P8",
+            "P9"
+          ]
+        },
+        "rssi": {
+          "decision": "no",
+          "eligible": true,
+          "ranks": [
+            3,
+            2
+          ],
+          "reasons": [
+            "matching_rule_declined"
+          ],
+          "scores": [
+            0.06605764612431783,
+            0.06605764612431782
+          ],
+          "shared_windows": [
+            "P1",
+            "P10",
+            "P11",
+            "P2",
+            "P3",
+            "P4",
+            "P5",
+            "P6",
+            "P7",
+            "P8",
+            "P9"
+          ]
+        }
+      },
+      "or": "no",
+      "rssi": "no"
+    },
+    {
+      "and": "no",
+      "csi": "no",
+      "devices": [
+        "JAKE_PH",
+        "WILL_PH"
+      ],
+      "evidence": {
+        "csi": {
+          "decision": "no",
+          "eligible": true,
+          "ranks": [
+            4,
+            4
+          ],
+          "reasons": [
+            "matching_rule_declined"
+          ],
+          "scores": [
+            0.004084850137915287,
+            0.004084850137915286
+          ],
+          "shared_windows": [
+            "P11",
+            "P4",
+            "P6",
+            "P8",
+            "P9"
+          ]
+        },
+        "rssi": {
+          "decision": "no",
+          "eligible": true,
+          "ranks": [
+            4,
+            3
+          ],
+          "reasons": [
+            "matching_rule_declined"
+          ],
+          "scores": [
+            0.04440274266603148,
+            0.04440274266603148
+          ],
+          "shared_windows": [
+            "P11",
+            "P4",
+            "P6",
+            "P8",
+            "P9"
+          ]
+        }
+      },
+      "or": "no",
+      "rssi": "no"
+    },
+    {
+      "and": "no",
+      "csi": "yes",
+      "devices": [
+        "WILL_LAP",
+        "WILL_PH"
+      ],
+      "evidence": {
+        "csi": {
+          "decision": "yes",
+          "eligible": true,
+          "ranks": [
+            2,
+            1
+          ],
+          "reasons": [
+            "mutual_nomination"
+          ],
+          "scores": [
+            0.05062829050863525,
+            0.050628290508635244
+          ],
+          "shared_windows": [
+            "P11",
+            "P4",
+            "P6",
+            "P8",
+            "P9"
+          ]
+        },
+        "rssi": {
+          "decision": "no",
+          "eligible": true,
+          "ranks": [
+            4,
+            4
+          ],
+          "reasons": [
+            "matching_rule_declined"
+          ],
+          "scores": [
+            0.03362900387017943,
+            0.03362900387017945
+          ],
+          "shared_windows": [
+            "P11",
+            "P4",
+            "P6",
+            "P8",
+            "P9"
+          ]
+        }
+      },
+      "or": "yes",
+      "rssi": "no"
+    }
+  ],
+  "policy": {
+    "group_policy": "complete_connected_components",
+    "max_devices_per_group": 3,
+    "max_nominations_per_device": 2,
+    "name": "fusion-three",
+    "rank_after_coverage_gate": true,
+    "tie_policy": "withhold_block_at_nomination_cutoff",
+    "version": 1
+  },
+  "receiver_id": "RX1",
+  "recording_sha256": "8a6011d1febc43772e148fc4c50603362f1f020a7274b3141638ae6bc2a44dff",
+  "trial_id": "finalt1_20261207-204133",
+  "width_ms": null,
+  "window_map_sha256": "1c5270640d01c33e447665b44507ec759644d6d000149518e8ef66b83a126027",
+  "window_type": "pose"
+}
